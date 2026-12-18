@@ -17,3 +17,5 @@ Numeric targets are proposed engineering budgets, not measured results; approve 
 | VYR-NFR-010 | P0 | SHALL maintain reproducible test evidence and versioned interfaces. | Record commit, OS, QEMU version, test inputs, outcomes and artifacts; API compatibility tests pass. |
 | VYR-NFR-011 | P1 | SHALL measure idle manager resource consumption. | Proposed target: <=300 MiB combined private working set excluding guest/QEMU processes after 5 minutes idle; report method. |
 | VYR-NFR-012 | P0 | SHALL support safe rollback of management updates. | Interrupt upgrade and verify previous executable and compatible metadata recover without guest data loss. |
+| VYR-NFR-013 | P0 | SHALL benchmark SQLCipher overhead against identical SQLite workload. | Report paired latency, throughput and memory results; meet approved inventory responsiveness budget. |
+| VYR-NFR-014 | P0 | SHALL pin SQLCipher and rusqlite versions and support tested schema and cipher migrations. | Upgrade representative encrypted fixture, verify data and rollback recovery; reject incompatible versions safely. |
