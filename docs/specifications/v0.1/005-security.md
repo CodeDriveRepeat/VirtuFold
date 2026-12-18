@@ -29,3 +29,11 @@ Assets: host integrity, VM disks and secrets, service identity, update trust, us
 | VYR-SEC-012 | P0 | SHALL scan dependencies and define vulnerability remediation and disclosure policy. | SBOM and scan attached; no unresolved critical/high release findings without documented approved exception and review date; critical isolation failures nonwaivable. |
 | VYR-SEC-013 | P0 | SHALL record security-relevant operations without guest content. | Verify audit events for elevation, access denial, device grants and configuration changes; redact secrets. |
 | VYR-SEC-014 | P0 | SHALL treat imported images and guest-controlled inputs as untrusted. | Fuzz parsers and test malformed images, oversized messages and unexpected QMP events; fail safely. |
+| VYR-SEC-015 | P0 | SHALL use SQLCipher Community Edition for persistent management metadata with AES-256 encryption and authenticated pages. | Verify cipher version, encrypted file cannot be read by stock SQLite, correct key opens database. |
+| VYR-SEC-016 | P0 | SHALL generate random 256-bit database keys and protect them using OS-backed service-identity key storage; never log or persist plaintext keys. | Unauthorized identity cannot unwrap key; inspect logs and configuration; test Windows DPAPI service identity. |
+| VYR-SEC-017 | P0 | SHALL provide recoverable key rotation and disaster recovery without plaintext export. | Rotate key, reject old key, restore authorized backup and inject interruption during rotation. |
+| VYR-SEC-018 | P0 | SHALL encrypt database backups and sensitive temporary artifacts; validate WAL and journal handling. | Inspect backup, WAL, journal and temporary files for plaintext fixture secrets; restore encrypted backup. |
+| VYR-SEC-019 | P0 | SHALL fail closed on missing key, wrong key, unavailable cipher or unexpected plaintext database. | Inject each condition; no plaintext fallback, overwrite or automatic destructive reset. |
+| VYR-SEC-020 | P0 | SHALL verify database integrity and detect tampering; document replay limitations. | Modify encrypted page and verify integrity failure; test recovery and document whole-file rollback threat. |
+
+Database encryption protects metadata at rest, not a compromised running service or guest disks, snapshots, TPM files or external logs. Whole-file replay requires separate controls. No post-quantum certification claim.
