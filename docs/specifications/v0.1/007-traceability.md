@@ -55,5 +55,13 @@ Version 0.1 | 2026-12-17 | Draft; approval pending
 | VYR-SEC-012 | [#3](https://github.com/CodeDriveRepeat/Veyra/issues/3) | T-SEC-012 | P0 | NOT RUN |
 | VYR-SEC-013 | [#3](https://github.com/CodeDriveRepeat/Veyra/issues/3) | T-SEC-013 | P0 | NOT RUN |
 | VYR-SEC-014 | [#3](https://github.com/CodeDriveRepeat/Veyra/issues/3) | T-SEC-014 | P0 | NOT RUN |
+| VYR-NFR-013 | [#6](https://github.com/CodeDriveRepeat/Veyra/issues/6) | T-NFR-013 | P0 | NOT RUN |
+| VYR-NFR-014 | [#9](https://github.com/CodeDriveRepeat/Veyra/issues/9) | T-NFR-014 | P0 | NOT RUN |
+| VYR-SEC-015 | [#3](https://github.com/CodeDriveRepeat/Veyra/issues/3) | T-SEC-015 | P0 | NOT RUN |
+| VYR-SEC-016 | [#3](https://github.com/CodeDriveRepeat/Veyra/issues/3) | T-SEC-016 | P0 | NOT RUN |
+| VYR-SEC-017 | [#3](https://github.com/CodeDriveRepeat/Veyra/issues/3) | T-SEC-017 | P0 | NOT RUN |
+| VYR-SEC-018 | [#3](https://github.com/CodeDriveRepeat/Veyra/issues/3) | T-SEC-018 | P0 | NOT RUN |
+| VYR-SEC-019 | [#3](https://github.com/CodeDriveRepeat/Veyra/issues/3) | T-SEC-019 | P0 | NOT RUN |
+| VYR-SEC-020 | [#3](https://github.com/CodeDriveRepeat/Veyra/issues/3) | T-SEC-020 | P0 | NOT RUN |
 
 Verification IDs map one-to-one to acceptance criteria in the normative requirement tables. QA owns evidence; technical writer maintains bidirectional traceability.
