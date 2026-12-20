@@ -1,6 +1,6 @@
 # Beta candidate fixes — 2026-12-20
 
-Candidate version: **0.3.1-beta.1**. The numeric version advances beyond the old 0.3.0 alpha installer metadata; prerelease identity is retained in filenames and package-specific metadata. The user requested fixes followed by Platform Qualification Engineer review before a beta release. This is candidate preparation, not a qualification approval.
+Candidate version: **0.3.1-beta.1**. The numeric version advances beyond the old 0.3.0 alpha installer metadata; prerelease identity is retained in filenames and package-specific metadata. The candidate includes runtime, accessibility and packaging fixes for independent platform qualification. This is candidate preparation, not a qualification approval.
 
 ## Changes and developer verification
 

@@ -10,4 +10,4 @@ https://www.qemu.org/docs/master/system/images.html
 https://www.qemu.org/docs/master/system/whpx.html
 
 ## Evidence limitations
-Upstream master documentation consulted; stable version not pinned. No native Windows execution, benchmarks, independent agent review or release qualification performed. Keep implementation and release gated.
+Upstream master documentation consulted; stable version not pinned. No native Windows execution, benchmarks, independent review or release qualification performed. Keep implementation and release gated.

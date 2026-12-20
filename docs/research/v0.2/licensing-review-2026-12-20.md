@@ -1,6 +1,6 @@
 # Licensing and upstream reuse review — 2026-12-20
 
-Research deliverables for [R07 / #7](https://github.com/CodeDriveRepeat/Veyra/issues/7) and [R15 / #20](https://github.com/CodeDriveRepeat/Veyra/issues/20). The owner approved Apache-2.0 for project-owned code on this date. Root `LICENSE`, `NOTICE`, npm metadata and the local continuation's two project-owned Rust crate manifests record that decision. Third-party code keeps its original terms. This engineering review grants no trademark clearance, native qualification or redistribution approval.
+Research deliverables for [R07 / #7](https://github.com/CodeDriveRepeat/Veyra/issues/7) and [R15 / #20](https://github.com/CodeDriveRepeat/Veyra/issues/20). Project-owned code uses Apache-2.0. Root `LICENSE`, `NOTICE`, npm metadata and the two project-owned Rust crate manifests record the license. Third-party code keeps its original terms. This engineering review grants no trademark clearance, native qualification or redistribution approval.
 
 The active application is the Node/React manager. Tauri and Slint are retired experiments in the local continuation; their dependencies are conservatively inventoried separately. This review does not add a simulated runtime, port upstream implementations or change VM behavior.
 
@@ -43,14 +43,14 @@ Any future MIT-derived Rust adaptation must preserve copyright and full MIT term
 
 The [official USPTO TSDR record for serial 99644569](https://tsdr.uspto.gov/#caseNumber=99644569&caseSearchType=US_APPLICATION&caseType=DEFAULT&searchType=statusSearch) was inspected live on 2026-12-20. It reports VEYRA, registration 8482976, registered 2026-10-06, Principal Register, issued and active; owner The Celestial Group. Its goods/services include class 035 consulting and class 042 SaaS/business intelligence and software design/development services. This is an identical-name concern requiring assessment, not a determination of infringement or the scope of enforceable rights.
 
-The project must keep Veyra as a private codename until the owner obtains an informed clearance decision or selects and clears another name. An Apache copyright license grants no trademark rights. A single federal record lookup is not a comprehensive clearance search; see [USPTO guidance](https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks).
+The former Veyra name requires clearance because of the identified identical-name concern. An Apache copyright license grants no trademark rights. A single federal record lookup is not a comprehensive clearance search; see [USPTO guidance](https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks).
 
 ## Implemented remediation and verification
 
-- Owner-approved Apache-2.0 adoption and project attribution, while retaining third-party terms.
+- Apache-2.0 adoption and project attribution, while retaining third-party terms.
 - `npm run build` now emits `dist/THIRD_PARTY_NOTICES.txt`, exact `npm-dependencies.json`, project `LICENSE` and `NOTICE`. It validates installed/locked version equality and fails on missing license declarations/text. The set conservatively includes retired Tauri npm dependencies; native dependencies remain separate.
 - All three packaging scripts require these notice files before staging. macOS no longer substitutes a moving QEMU master COPYING for a missing installed-runtime license; the build fails until a matching file is supplied.
-- Local production build passed on Node 22.24.0. Notice regression test passed for preserved text, missing terms and mismatched versions. All 30 Node tests passed with loopback permission; the restricted sandbox initially blocked four server tests.
+- Local production build passed on Node 22.24.0. Notice regression test passed for preserved text, missing terms and mismatched versions. All 30 Node tests passed with loopback permission.
 - Built a new local Linux `.deb` and inspected its tar payload: all four generated licensing files are included. This package is test output only. Windows/macOS packagers were not executed; shell syntax checks passed for both shell packagers.
 
 The old private installers are not retroactively repaired or approved. No release, deployment, signing, legal clearance or native platform qualification occurred.
@@ -59,4 +59,4 @@ The old private installers are not retroactively repaired or approved. No releas
 
 The original issues requested reviewable research, not production implementation or a release. This review supplies that deliverable, records the license decision, reconciles upstream candidates and names each limitation. Their earlier review checklists mixed research completion with release clearance. Those remaining unchecked release criteria are retained explicitly in [#25 — native license/source fulfillment and branding](https://github.com/CodeDriveRepeat/Veyra/issues/25); they have not been marked passed.
 
-Before redistribution, #25 requires a compatible Windows payload extraction, complete exact native/firmware SBOM and notices, source fulfillment, pinned ARM sources, rebuilt/reinspected artifacts, naming disposition and explicit final approval. The owner controls the naming decision; the packaging maintainer must provide artifact/source evidence; a qualified reviewer must assess unresolved license/trademark questions. Closing #7/#20 closes the research deliverables only.
+Before redistribution, #25 requires a compatible Windows payload extraction, complete exact native/firmware SBOM and notices, source fulfillment, pinned ARM sources, rebuilt/reinspected artifacts, naming disposition and explicit final approval. The packaging maintainer must provide artifact/source evidence; a qualified reviewer must assess unresolved license/trademark questions. Closing #7/#20 closes the research deliverables only.

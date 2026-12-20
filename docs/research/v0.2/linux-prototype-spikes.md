@@ -8,7 +8,7 @@ uses real libvirt/QEMU operations; see [its runtime audit](real-runtime-audit-20
 
 ## Boundary
 
-This work is an isolated, user-requested preview scaffold. It is not approval of the v0.2 draft specification or a production implementation. VM lifecycle remains simulated. `probe_capabilities` performs only filesystem metadata checks for `/dev/kvm` and QEMU executable names on `PATH`; it does not open the device, execute programs, inspect VM registries, connect to QMP, or change host state. The QMP prototype serializes a small allowlist of query command names; there is no transport or endpoint discovery.
+This work is an isolated preview scaffold. It is not approval of the v0.2 draft specification or a production implementation. VM lifecycle remains simulated. `probe_capabilities` performs only filesystem metadata checks for `/dev/kvm` and QEMU executable names on `PATH`; it does not open the device, execute programs, inspect VM registries, connect to QMP, or change host state. The QMP prototype serializes a small allowlist of query command names; there is no transport or endpoint discovery.
 
 ## SQLCipher integration research
 

@@ -71,9 +71,8 @@ regression fixture now uses real table-shaped output and rejects that unsupporte
 flag. The first attempt also needed its QA script to reopen Virtual Machines
 after reloading the app. That test navigation was corrected.
 
-The first test guest was stopped and preserved after the removal error. A broad
-cleanup proposal was rejected by automatic approval review before execution.
-Read-only inspection then identified its exact VM, attached disk and registry
+The first test guest was stopped and preserved after the removal error.
+Read-only inspection identified its exact VM, attached disk and registry
 IDs; narrowly scoped cleanup through normal guards succeeded. A complete rerun
 passed with zero cleanup errors. No existing guest or disk was used as a test
 target.

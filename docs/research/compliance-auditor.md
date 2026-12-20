@@ -11,4 +11,4 @@ https://tmsearch.uspto.gov/search/search-results/99644569
 https://www.trademarkelite.com/trademark/trademark-detail/99644569/VEYRA
 
 ## Evidence limitations
-Upstream master documentation consulted; stable version not pinned. No native Windows execution, benchmarks, independent agent review or release qualification performed. Keep implementation and release gated.
+Upstream master documentation consulted; stable version not pinned. No native Windows execution, benchmarks, independent review or release qualification performed. Keep implementation and release gated.

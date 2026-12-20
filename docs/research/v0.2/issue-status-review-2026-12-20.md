@@ -78,7 +78,7 @@ descriptions and states, including #4's `completed` reason.
 
 ## Licensing continuation — verified 2026-12-20
 
-[#7](https://github.com/CodeDriveRepeat/Veyra/issues/7) and [#20](https://github.com/CodeDriveRepeat/Veyra/issues/20) are now **closed, completed** for their research deliverables. The owner approved Apache-2.0 for project-owned code. [Draft PR #26](https://github.com/CodeDriveRepeat/Veyra/pull/26) contains the license adoption, frontend notice generation, exact artifact inventory, per-file upstream decisions and [dated review](licensing-review-2026-12-20.md). It remains unmerged.
+[#7](https://github.com/CodeDriveRepeat/Veyra/issues/7) and [#20](https://github.com/CodeDriveRepeat/Veyra/issues/20) are now **closed, completed** for their research deliverables. Project-owned code uses Apache-2.0. [Draft PR #26](https://github.com/CodeDriveRepeat/Veyra/pull/26) contains the license adoption, frontend notice generation, exact artifact inventory, per-file upstream decisions and [dated review](licensing-review-2026-12-20.md). It remains unmerged.
 
 The initial checklist mixed research completion with release acceptance. All unresolved native SBOM/notices/source fulfillment, Windows payload inspection, ARM pinning and branding clearance criteria remain unchecked under new [#25](https://github.com/CodeDriveRepeat/Veyra/issues/25), which is **open and blocked**. No distribution or trademark clearance is implied. Actual #15, Native HCS on Windows Home, remains open; the user clarified that R15 meant #20.
 

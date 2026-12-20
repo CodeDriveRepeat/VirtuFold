@@ -10,4 +10,4 @@ https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-security-and-acce
 https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipes
 
 ## Evidence limitations
-Upstream master documentation consulted; stable version not pinned. No native Windows execution, benchmarks, independent agent review or release qualification performed. Keep implementation and release gated.
+Upstream master documentation consulted; stable version not pinned. No native Windows execution, benchmarks, independent review or release qualification performed. Keep implementation and release gated.

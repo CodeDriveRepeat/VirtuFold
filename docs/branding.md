@@ -1,8 +1,8 @@
 # VirtuFold
 
-VirtuFold is the project name selected on 2026-12-20, replacing the private Veyra codename. “Virtu” suggests virtual computing; “fold” evokes multiple systems within one physical machine. Repository: [CodeDriveRepeat/VirtuFold](https://github.com/CodeDriveRepeat/VirtuFold).
+VirtuFold replaced the private Veyra codename on 2026-12-20. “Virtu” suggests virtual computing; “fold” evokes multiple systems within one physical machine. Repository: [CodeDriveRepeat/VirtuFold](https://github.com/CodeDriveRepeat/VirtuFold).
 
-The owner confirmed that there are no users and authorized changing internal identifiers. This is a pre-release rename, with no compatibility aliases or automatic migration of old development state. It does not delete or rename existing host resources.
+The pre-release rename uses new internal identifiers, with no compatibility aliases or automatic migration of old development state. It does not delete or rename existing host resources.
 
 ## Current identifiers
 
