@@ -1,5 +1,5 @@
 import {apiFetch} from "./local";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Boxes,
@@ -41,9 +41,20 @@ function ThemeMenu({
   setOpen: (open: boolean) => void;
   changeTheme: (theme: Theme) => void;
 }) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  function close() {
+    setOpen(false);
+    trigger.current?.focus();
+  }
   return (
-    <div className="theme-menu">
+    <div className="theme-menu" onKeyDown={(event) => {
+      if (event.key === "Escape" && open) {
+        event.preventDefault();
+        close();
+      }
+    }}>
       <button
+        ref={trigger}
         className="icon-button"
         aria-label="Choose theme"
         aria-expanded={open}
@@ -64,7 +75,7 @@ function ThemeMenu({
               key={option}
               onClick={() => {
                 changeTheme(option);
-                setOpen(false);
+                close();
               }}
             >
               {option === "dark" ? (
@@ -112,6 +123,7 @@ function App() {
     [host, setHost] = useState(empty),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  const [pendingVMs,setPendingVMs]=useState<string[]>([]);
   const [query, search] = useState(""),
     [filter, setFilter] = useState("");
   function changeTheme(t: Theme) {
@@ -125,7 +137,7 @@ function App() {
       if (!response.headers.get("content-type")?.includes("application/json"))
         throw Error("Start the Veyra service with npm start.");
       const data = await response.json();
-      if (!response.ok || !data.machines)
+      if (!response.ok || !data.machines || data.capabilities?.schemaVersion!==1 || !data.capabilities?.operations)
         throw Error(data.error || "Host inventory unavailable");
       setHost(data);
       setError("");
@@ -137,7 +149,9 @@ function App() {
     void refresh();
   }, [page]);
   async function run(action: string, data: object) {
-    setBusy(true);
+    const vm=action.startsWith("vms/")?action.split("/")[1]:null;
+    if(vm){if(pendingVMs.includes(vm))return;setPendingVMs(previous=>[...previous,vm]);}
+    else {if(busy)return;setBusy(true);}
     try {
       const { token } = await apiFetch("/api/session").then((r) => r.json());
       const r = await apiFetch(
@@ -156,9 +170,11 @@ function App() {
     } catch (e) {
       setError(String(e));
     } finally {
-      setBusy(false);
+      if(vm)setPendingVMs(previous=>previous.filter(id=>id!==vm));
+      else setBusy(false);
     }
   }
+  const capabilities=host.capabilities;
   const overview = page === "Lab Overview",
     vmPage = page === "Virtual Machines";
   const machines = host.machines.filter(
@@ -189,7 +205,7 @@ function App() {
           <Server />
           <span>
             <b>Local workstation</b>
-            <small>{host.direct?"QEMU / TCG":"QEMU / KVM"}</small>
+            <small>{capabilities?.label||"Checking host…"}</small>
           </span>
         </div>
         <nav aria-label="Resource navigation">
@@ -227,7 +243,7 @@ function App() {
         </header>
         <section className="content">
           {error && <p role="status">{error}</p>}
-          <fieldset className="live" disabled={busy}>
+          <fieldset className="live">
             {overview && (
               <>
                 <div className="page-heading">
@@ -276,7 +292,7 @@ function App() {
                             [
                               host.machines.length,
                               host.networks.length,
-                              host.networks.flatMap((n) => n.ranges).length,
+                              host.subnets?.length ?? host.networks.flatMap((n) => n.ranges).length,
                               host.disks.filter((d) => d.kind === "disk")
                                 .length,
                               host.volumes.filter((v) =>
@@ -291,15 +307,11 @@ function App() {
                 </section>
               </>
             )}
-            {vmPage && (
-              <PersistentVMs direct={host.direct}
+            {vmPage && capabilities && (
+              <PersistentVMs capabilities={capabilities} accelerators={host.accelerators}
                 refresh={refresh}
-                networks={host.networkModes ?? host.networks
-                  .filter((n) => n.active)
-                  .map((n) => n.name)
-                  .sort(
-                    (a, b) => Number(b === "default") - Number(a === "default"),
-                  )}
+                networks={capabilities.networkSelection==="mode" ? (host.networkModes??[]).map(mode=>({id:mode,name:mode})) : host.networks
+                  .filter(n=>n.active).map(n=>({id:n.id,name:n.name+" · "+n.mode}))}
               />
             )}
             {(overview || vmPage) && (
@@ -365,6 +377,7 @@ function App() {
                           <td>
                             {["running", "shut off"].includes(m.state) && (
                               <button
+                                disabled={pendingVMs.includes(m.id) || !capabilities?.operations.vm.includes(m.state==="running"?"shutdown":"start")}
                                 onClick={() => {
                                   const action =
                                     m.state === "running"
@@ -387,16 +400,16 @@ function App() {
                 </div>
               </>
             )}
-            {vmPage && !host.direct && <TemporaryVMs />}
+            {vmPage && capabilities?.operations.temporaryVM.includes("POST") && <TemporaryVMs />}
             {(page === "Virtual Networks" || page === "Subnets") && (
-              host.direct ? <p>Choose offline or user-mode NAT when creating a VM. Custom networks and subnets require Linux libvirt.</p> : <Networks host={host} run={run} subnets={page === "Subnets"} />
+              capabilities?.operations.host.includes("subnet") ? <fieldset className="live" disabled={busy}><Networks host={host} run={run} subnets={page === "Subnets"} /></fieldset> : <p>Shared networks and independent subnets are unavailable on this backend. Choose connectivity explicitly when creating a VM.</p>
             )}
-            {page === "Virtual Networks" && !host.direct && <HostResources kind="network" />}
+            {page === "Virtual Networks" && capabilities?.operations.resource.includes("POST") && <HostResources kind="network" />}
             {(page === "Disks" || page === "Images") && (
               <>
                 <h1>{page}</h1>
-                {page === "Disks" && !host.direct && <DataDisks host={host} run={run} />}
-                <h2>Default storage pool</h2>
+                {page === "Disks" && capabilities?.operations.host.includes("disk") && <fieldset className="live" disabled={busy}><DataDisks host={host} run={run} /></fieldset>}
+                <h2>{capabilities?.storageLabel||"Storage"}</h2>
                 <div className="resource-table-wrap">
                   <table className="resource-table">
                     <thead>
@@ -437,7 +450,7 @@ function App() {
                   ))}
               </>
             )}
-            {page === "Disks" && !host.direct && <HostResources kind="disk" />}
+            {page === "Disks" && capabilities?.operations.resource.includes("POST") && <HostResources kind="disk" />}
             {page === "Settings" && (
               <section className="settings-panel">
                 <h1>Appearance</h1>

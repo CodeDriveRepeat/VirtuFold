@@ -15,6 +15,9 @@ const nav=async name=>page.getByRole('button',{name,exact:true}).click();
 try {
  await page.goto('http://127.0.0.1:1442');await nav('Virtual Machines');
  await page.getByLabel('VM name',{exact:true}).fill(name);await page.getByLabel('Installer ISO',{exact:true}).fill(iso);await page.getByLabel('System disk (GiB)',{exact:true}).fill('1');
+ const selectedNetwork=(await page.request.get(new URL('/api/host/inventory',page.url()).href).then(r=>r.json())).networks.find(n=>n.name==='default'&&n.active);
+ assert.ok(selectedNetwork,'This host-specific test requires an active default network');
+ await page.locator('.persistent select[name=network]').selectOption(selectedNetwork.id);
  await page.getByRole('button',{name:'Create persistent VM',exact:true}).click();
  const vm=page.getByTestId('persistent-vm').filter({hasText:name});await expect(vm).toBeVisible({timeout:20000});vmCreated=true;
  evidence.vmDisks=await virsh('domblklist',name,'--inactive');

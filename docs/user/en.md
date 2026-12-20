@@ -8,7 +8,7 @@ Screenshots show the real interface with fictional documentation data. They do n
 
 ## Install and start
 
-Linux uses KVM with system libvirt. Windows and macOS package candidates use direct QEMU x86-64 with TCG software emulation. These are alpha candidates pending platform verification and release signing; no published download or production qualification is implied.
+Linux uses KVM with system libvirt. Windows and macOS package candidates use direct QEMU x86-64 with explicit accelerator selection. These are alpha candidates pending platform verification and release signing; no published download or production qualification is implied.
 
 For the planned Debian/Ubuntu package, once the release artifact is available:
 
@@ -30,9 +30,11 @@ Open the candidate **Veyra-macOS-<architecture>.pkg** appropriate to your host a
 
 Open **Virtual Machines → Install from ISO**, enter a name and absolute installer path, choose CPU, memory and system-disk size, and choose **Offline** or **Internet (NAT)** under **Virtual network**. Create and start the VM. A native QEMU window opens automatically; there is no separate **Open console** action. Finish the guest installation, shut down, eject the ISO, then start from disk. Files are stored under `~/VMs/Veyra` (`%USERPROFILE%\VMs\Veyra` on Windows). Removing a stopped VM deletes its profile, system disk and private installer copy; the original ISO stays.
 
-These candidates emulate x86-64 guests using TCG only. Hardware acceleration is not enabled, so installation and guest operation may be slow, especially on an ARM Mac. Offline supplies no guest network adapter. Internet (NAT) uses QEMU user networking; it does not provide a shared internal network between VMs or selectable host NICs. Custom networks/subnets, secondary data-disk attachment and temporary workspaces below are Linux-only. Storage and Images on these platforms show VM-owned disks/media rather than a libvirt pool. **Reboot VM** performs an immediate hard reset and can lose unsaved work; **Shut down** requests graceful guest poweroff.
+Choose an available **Accelerator** explicitly. The prototype probes WHPX on Windows x64 and HVF on Intel macOS; **TCG** is software emulation and may be slow, especially on an ARM Mac. Unavailable acceleration blocks creation or start; Veyra does not select a fallback. Native Windows/macOS workflows remain unqualified. Only the Linux BIOS guest profile is offered; Windows 11 firmware, Secure Boot and TPM support remain unqualified.
 
-Keep the service running while guests run and shut guests down before quitting or restarting it. Direct-QEMU runtime tracking is held by that process; crash recovery and reattachment to surviving QEMU processes are not qualified. File persistence does not mean running guests can be recovered automatically after a service failure.
+**Offline** supplies no guest network adapter. **Internet (NAT)** permits outbound access through QEMU user networking; it creates no shared network between VMs and offers no host NIC selection. Custom networks/subnets, secondary data disks and temporary workspaces below require Linux libvirt. **Reset VM** is an immediate hard reset with a confirmation because unsaved work can be lost. **Shut down** requests graceful guest poweroff.
+
+A separate supervisor keeps each direct-QEMU guest running across manager restarts. The manager reconnects and reads current state. **Unknown** ownership blocks conflicting actions; check the host and service logs rather than removing locks. Native crash-recovery acceptance remains pending. During an ISO import, other VMs remain available for power operations.
 
 ### Source setup (Linux)
 
@@ -64,13 +66,13 @@ Enable login startup with `npm run install-launcher -- --autostart`. Disable it 
 
 ![Network form](images/networks.png)
 
-1. Open **Virtual Networks** (or **Subnets**).
-2. Enter a unique **Network name** and private **Subnet (CIDR)**, for example `192.168.180.0/24`. Avoid your physical LAN, VPN and other virtual networks.
-3. Choose **Internal · guests and host only** for a local lab. Guests can reach peers and the host; this is not isolation from the host itself. Libvirt does not forward this network to the outside.
-4. Choose **Internet · NAT** for outbound access. **Host routing table** follows host routing; selecting an **Outbound NIC** restricts forwarding to that physical interface. For example, select the currently connected Wi-Fi or Ethernet interface. A disconnected or changed interface can break internet access.
-5. Select **Create network**. Check its subnet, gateway, DHCP range and active state in the table.
+1. Open **Virtual Networks**. Enter **VNet name** and private **VNet address space (CIDR)**, for example `192.168.180.0/24`, then select **Create VNet**. Avoid your physical LAN, VPN and other virtual ranges.
+2. Open **Subnets**. Choose the **Parent VNet**, a unique **Subnet name**, and a contained **Subnet (CIDR)**.
+3. Choose **Internal · guests and host only** for guest/host communication without outbound forwarding, or **Internet · NAT** for outbound access. Internal does not isolate guests from the host. NAT does not automatically publish guest services.
+4. For NAT, **Host routing table** follows host routing. An **Outbound NIC** restricts forwarding to that interface; disconnecting it can break connectivity.
+5. Select **Create subnet**. Check its parent, address space, attachment network and state. Use that network when creating a VM.
 
-Each created network has one subnet. The first usable address is the host gateway and DHCP allocates guest addresses. The Subnets page shows this relationship; it is not a general subnet editor. NAT does not automatically publish guest services to the internet. Remove only networks you no longer need, after removing VM references. Backend checks may refuse removal while a VM uses the network.
+Each subnet owns a separate libvirt network with a host gateway and DHCP. Routes between subnets are not configured automatically. Attached VMs block removal. Remove child subnets before an empty VNet. **Resume removal** retries an interrupted removal; **Recovery required** means identity needs investigation before deletion.
 
 ## Install a persistent VM from ISO (Linux)
 
@@ -78,7 +80,7 @@ Each created network has one subnet. The first usable address is the host gatewa
 
 1. Obtain a compatible Linux x86-64 installer ISO from its publisher. Verify its download. The current installer flow uses BIOS and VirtIO networking; UEFI, TPM and Windows 11 installation are not qualified here.
 2. Open **Virtual Machines → Install from ISO**. Enter a unique **VM name** and the absolute local **Installer ISO** path.
-3. Choose **Virtual network**, CPU count, memory in MiB and system-disk capacity in GiB. Leave enough resources for the host. Leave **Serial port (optional)** blank for normal use; it is an advanced localhost collector setting.
+3. Explicitly choose **Virtual network**; no network is selected by default. Choose CPU count, memory in MiB and system-disk capacity in GiB. Leave enough resources for the host. Leave **Serial port (optional)** blank for normal use; it is an advanced localhost collector setting.
 4. Select **Create persistent VM**. Veyra creates a system disk and a private installer copy in the default storage pool. Your source ISO stays unchanged.
 5. Select **Start VM**, then **Open console**. Complete the guest installer in the separate viewer. Choose the new virtual system disk, not a host device.
 6. Shut the guest down. When the state is **shut off**, use **Eject ISO**, then **Start VM** to boot the installed disk.

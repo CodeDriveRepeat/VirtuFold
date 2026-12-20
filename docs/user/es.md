@@ -8,7 +8,7 @@ Las capturas muestran la interfaz real con datos ficticios de documentación. Lo
 
 ## Instalación e inicio
 
-Linux utiliza KVM y libvirt del sistema. Los paquetes candidatos Windows/macOS usan QEMU x86-64 con emulación por software TCG. Son candidatos alfa pendientes de verificación en cada plataforma y firma; no implican descargas publicadas ni preparación para producción.
+Linux utiliza KVM y libvirt del sistema. El prototipo Windows/macOS usa QEMU x86-64 con selección explícita de la aceleración. Son candidatos alfa pendientes de verificación en cada plataforma y firma; no implican descargas publicadas ni preparación para producción.
 
 Cuando esté disponible el paquete previsto para Debian/Ubuntu:
 
@@ -30,9 +30,11 @@ Abra **Veyra-macOS-<architecture>.pkg** correspondiente a su arquitectura. Insta
 
 En **Virtual Machines → Install from ISO**, introduzca nombre y ruta absoluta de la ISO, elija CPU, memoria y disco, y seleccione **Offline** o **Internet (NAT)** en **Virtual network**. Cree y arranque la VM. Se abre automáticamente una ventana nativa QEMU, sin acción **Open console** separada. Instale el invitado, apáguelo, expulse la ISO y arranque desde disco. Los archivos se guardan en `~/VMs/Veyra` (`%USERPROFILE%\VMs\Veyra` en Windows). Eliminar una VM apagada borra perfil, disco del sistema y copia privada del instalador; conserva la ISO original.
 
-Estos candidatos emulan x86-64 mediante TCG, sin aceleración por hardware. La instalación y el uso pueden ser lentos, especialmente en Mac ARM. Offline no proporciona adaptador de red. Internet (NAT) usa la red de usuario QEMU: no hay red interna compartida entre VM ni selección de interfaz física. Redes/subredes personalizadas, discos secundarios y entornos temporales descritos abajo son exclusivos de Linux. Disks e Images muestran archivos de las VM, no un pool libvirt. **Reboot VM** realiza un reinicio inmediato que puede perder trabajo sin guardar; **Shut down** solicita apagado normal.
+Seleccione explícitamente un **Accelerator** disponible. El prototipo prueba WHPX en Windows x64 y HVF en Mac Intel; **TCG** es emulación por software y puede ser lenta, especialmente en Mac ARM. Si la aceleración no está disponible, se bloquea la creación o el arranque sin sustitución automática. Los flujos nativos Windows/macOS siguen pendientes de validación. Solo se ofrece el perfil Linux BIOS; firmware, Secure Boot y TPM para Windows 11 siguen sin validar.
 
-Mantenga el servicio funcionando mientras los invitados estén activos y apáguelos antes de salir o reiniciarlo. El proceso mantiene el seguimiento de QEMU activo; no están validadas la recuperación tras fallos ni la reconexión a procesos supervivientes. La persistencia de archivos no garantiza recuperar automáticamente invitados activos.
+**Offline** no proporciona adaptador de red. **Internet (NAT)** permite acceso saliente mediante la red de usuario QEMU, sin red compartida entre VM ni selección de interfaz física. Redes/subredes personalizadas, discos secundarios y entornos temporales requieren Linux libvirt. **Reset VM** realiza un reinicio inmediato con confirmación porque puede perderse trabajo sin guardar. **Shut down** solicita apagado normal.
+
+Un supervisor independiente mantiene cada invitado QEMU al reiniciar el gestor. El gestor se reconecta y consulta el estado actual. Una identidad **Unknown** bloquea acciones incompatibles; revise el anfitrión y los registros en lugar de eliminar bloqueos. La recuperación nativa tras fallos sigue pendiente de validación. Durante una importación ISO, los controles de encendido de las demás VM siguen disponibles.
 
 ### Instalación desde fuentes (Linux)
 
@@ -64,13 +66,13 @@ Active el inicio automático con `npm run install-launcher -- --autostart`. Desa
 
 ![Formulario de red](images/networks.png)
 
-1. Abra **Virtual Networks** o **Subnets**.
-2. Introduzca un **Network name** único y una **Subnet (CIDR)** privada, por ejemplo `192.168.180.0/24`. Evite las redes físicas, VPN y otras redes virtuales.
-3. Elija **Internal · guests and host only** para un laboratorio local. Los invitados pueden comunicarse entre sí y con el anfitrión. Este modo no los aísla del propio anfitrión. Libvirt no reenvía el tráfico hacia el exterior.
-4. Elija **Internet · NAT** para acceso saliente. **Host routing table** utiliza las rutas del anfitrión. Seleccionar **Outbound NIC** limita la salida a esa interfaz física, como Wi-Fi o Ethernet. Si cambia o se desconecta, puede perderse el acceso.
-5. Pulse **Create network**. Compruebe subred, puerta de enlace, rango DHCP y estado activo.
+1. Abra **Virtual Networks**. Introduzca **VNet name** y un rango privado **VNet address space (CIDR)**, por ejemplo `192.168.180.0/24`, y pulse **Create VNet**. Evite redes físicas, VPN y otros rangos virtuales.
+2. Abra **Subnets**. Seleccione **Parent VNet**, un **Subnet name** único y un **Subnet (CIDR)** contenido en ese VNet.
+3. Elija **Internal · guests and host only** para comunicación entre invitados y anfitrión sin reenvío exterior, o **Internet · NAT** para acceso saliente. Internal no aísla a los invitados del anfitrión. NAT no publica automáticamente sus servicios.
+4. Para NAT, **Host routing table** sigue las rutas del anfitrión. **Outbound NIC** limita la salida a esa interfaz; desconectarla puede interrumpir el acceso.
+5. Pulse **Create subnet** y compruebe VNet padre, rango, red de conexión y estado. Elija esa red al crear la VM.
 
-Cada red nueva tiene una subred. La primera dirección utilizable es la puerta de enlace del anfitrión; DHCP asigna direcciones a los invitados. La página Subnets muestra esta relación, pero no es un editor general de subredes. NAT no publica automáticamente los servicios invitados en Internet. Elimine redes solo después de retirar las referencias de las VM. Los controles pueden impedir eliminar una red que todavía está en uso.
+Cada subred tiene su propia red libvirt, puerta de enlace en el anfitrión y DHCP. No se configuran rutas entre subredes automáticamente. Las VM conectadas impiden la eliminación. Quite las subredes antes de eliminar el VNet vacío. **Resume removal** reanuda una eliminación interrumpida; **Recovery required** exige revisar la identidad antes de eliminar.
 
 ## Instalar una VM persistente desde ISO (Linux)
 
@@ -78,7 +80,7 @@ Cada red nueva tiene una subred. La primera dirección utilizable es la puerta d
 
 1. Obtenga una ISO Linux x86-64 compatible del editor y verifique la descarga. El proceso actual utiliza BIOS y red VirtIO. UEFI, TPM y la instalación de Windows 11 no están validados aquí.
 2. Abra **Virtual Machines → Install from ISO**. Introduzca **VM name** y la ruta local absoluta de **Installer ISO**.
-3. Elija **Virtual network**, CPU, memoria en MiB y capacidad del disco en GiB. Reserve recursos para el anfitrión. Normalmente deje **Serial port (optional)** vacío; es una opción avanzada para un colector local.
+3. Elija explícitamente **Virtual network**; no se selecciona ninguna red por defecto. Elija CPU, memoria en MiB y capacidad del disco en GiB. Reserve recursos para el anfitrión. Normalmente deje **Serial port (optional)** vacío; es una opción avanzada para un colector local.
 4. Pulse **Create persistent VM**. Veyra crea un disco del sistema y una copia privada de la ISO en el pool predeterminado. Conserva la ISO original.
 5. Pulse **Start VM** y **Open console**. Complete el instalador del invitado en el visor separado. Seleccione el disco virtual nuevo, nunca un dispositivo del anfitrión.
 6. Apague el invitado. Cuando aparezca **shut off**, pulse **Eject ISO** y después **Start VM** para arrancar desde el disco instalado.

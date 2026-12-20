@@ -2,17 +2,25 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 test -s dist/THIRD_PARTY_NOTICES.txt && test -s dist/LICENSE && test -s dist/NOTICE
+version=$(node -p 'JSON.parse(require("fs").readFileSync("package.json")).version')
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]] || { echo "Invalid package version" >&2; exit 1; }
+numeric_version=${version%%-*}
+stage=$(mktemp -d)
+trap 'rm -rf -- "$stage"' EXIT
+mkdir -p installers
+output=$(mktemp -d "$PWD/installers/$version.XXXXXX")
 if [[ $(uname -m) == x86_64 ]]; then
   # Intel runners lack current QEMU bottles. Reuse the installed GLib toolchain.
   brew install dylibbundler
-  prefix="$RUNNER_TEMP/veyra-runtime"
+  prefix="$stage/runtime"
   python3 -m venv "$prefix"
   source "$prefix/bin/activate"
   python -m pip install meson ninja setuptools wheel
   export PKG_CONFIG_PATH="$prefix/lib/pkgconfig:/usr/local/lib/pkgconfig"
   pkg-config --modversion glib-2.0
   (
-    cd "$RUNNER_TEMP"
+    mkdir "$stage/build"
+    cd "$stage/build"
     # Source checksums from Homebrew/core a96624b97ecc9b9e113c3ffcfe053fcfcc556fea
     unpack() {
       curl -fLsS --retry 3 "$1" -o "$2.tar"
@@ -36,7 +44,7 @@ else
   brew install qemu dylibbundler
   prefix=$(brew --prefix qemu)
 fi
-app=stage/Veyra.app/Contents
+app="$stage/payload/Veyra.app/Contents"
 dir="$app/Resources"
 mkdir -p "$app/MacOS" "$dir/qemu/lib" installers
 cp -R dist scripts ../../docs/user "$dir/"
@@ -58,8 +66,8 @@ cd "$(dirname "$0")/../Resources"
 exec ./node scripts/serve.mjs
 LAUNCH
 chmod +x "$app/MacOS/Veyra"
-cat > "$app/Info.plist" <<'PLIST'
+cat > "$app/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
-<plist version="1.0"><dict><key>CFBundleName</key><string>Veyra</string><key>CFBundleExecutable</key><string>Veyra</string><key>CFBundleIdentifier</key><string>org.codedriverepeat.veyra</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleVersion</key><string>0.3.0</string></dict></plist>
+<plist version="1.0"><dict><key>CFBundleName</key><string>Veyra</string><key>CFBundleExecutable</key><string>Veyra</string><key>CFBundleIdentifier</key><string>org.codedriverepeat.veyra</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleVersion</key><string>$numeric_version</string><key>CFBundleShortVersionString</key><string>$numeric_version</string><key>VeyraVersion</key><string>$version</string></dict></plist>
 PLIST
-pkgbuild --root stage --install-location /Applications --identifier org.codedriverepeat.veyra --version 0.3.0 "installers/Veyra-macOS-$(uname -m).pkg"
+pkgbuild --root "$stage/payload" --install-location /Applications --identifier org.codedriverepeat.veyra --version "$numeric_version" "$output/Veyra-$version-macOS-$(uname -m).pkg"

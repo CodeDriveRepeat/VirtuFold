@@ -1,14 +1,15 @@
 [Setup]
 AppName=Veyra
-AppVersion=0.3.0-alpha.1
+AppVersion={#AppVersion}
+VersionInfoVersion={#NumericVersion}
 DefaultDirName={localappdata}\Programs\Veyra
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
-OutputDir=..\installers
-OutputBaseFilename=Veyra-Windows-x64
+OutputDir={#OutputDir}
+OutputBaseFilename=Veyra-{#AppVersion}-Windows-x64
 Compression=lzma2/fast
 [Files]
-Source: "..\stage\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 [Tasks]
 Name: "login"; Description: "Open Veyra when I sign in"; Flags: unchecked
 [Icons]

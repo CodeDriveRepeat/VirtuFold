@@ -1,2 +1,19 @@
-# Veyra Linux preview
-Synthetic data only. No QEMU, host commands, network calls, persistence or production integration. Run `python3 -m http.server 8765 --bind 127.0.0.1 --directory prototype` from repository root and open http://127.0.0.1:8765. Browser preview is a deliberate dependency-free first step, not Tauri or React yet. All VM operations simulated. Qualification disabled.
+# Legacy preview retired
+
+The in-memory HTML simulator has been removed. `index.html` is a retirement notice
+with a link to the real service; it cannot create machines or change VM state.
+
+Use [the real manager](../apps/desktop/README.md):
+
+```sh
+cd apps/desktop
+npm ci
+npm run build
+npm start
+```
+
+The management UI loads inventory and performs operations through the live local
+service. A missing or failed backend produces an error, never a sample machine.
+The disconnected Tauri shell and Slint blank-machine experiment are retired too.
+Mocked regression tests and fictional-data documentation screenshots remain test
+and documentation fixtures only.

@@ -11,8 +11,13 @@ test('a surviving QEMU lock protects its disk and media after manager restart',a
  t.mock.method(os,'homedir',()=>root);
  syncBuiltinESMExports();
  const {direct}=await import('../scripts/direct.mjs');
- const empty=await direct('inventory');
+ const inventoryForTest=()=>direct('inventory',null,null,async()=>[{id:'tcg',available:true}]);
+ const empty=await inventoryForTest();
+ assert.equal(empty.accelerators[0].id,'tcg');
  assert.deepEqual(empty.networks,[]);
+ assert.equal(empty.capabilities.backend,'direct-qemu');
+ assert.equal(empty.capabilities.operations.vm.includes('console'),false);
+ await assert.rejects(direct('console'),error=>error.outcome==='unsupported');
  assert.deepEqual(empty.networkModes,['Offline','Internet (NAT)']);
  const id='12345678-1234-4321-8765-123456789abc';
  const dir=path.join(root,'VMs','Veyra',id);
@@ -32,7 +37,7 @@ test('a surviving QEMU lock protects its disk and media after manager restart',a
  await mkdir(badDir);
  await writeFile(path.join(badDir,'machine.json'),'{');
  await mkdir(path.join(path.dirname(dir),'.creating-'+id));
- const inventory=await direct('inventory');
+ const inventory=await inventoryForTest();
  assert.equal(inventory.machines.length,2);
  assert.equal(inventory.machines.find(vm=>vm.id===broken).state,'unknown');
  assert.equal(inventory.machines.find(vm=>vm.id===id).state,'shut off');

@@ -1,6 +1,8 @@
-import {chromium} from '@playwright/test';
+import {chromium,expect} from '@playwright/test';
+import contracts from '../scripts/capabilities.json' with {type:'json'};
 const b=await chromium.launch(),p=await b.newPage({viewport:{width:1440,height:1000}});
-const host={machines:[{id:'demo',name:'linux-lab',managed:true,cpu:2,ram:2048,state:'shut off',networks:['lab-net']}],networks:[{id:'net',name:'lab-net',active:true,managed:true,mode:'nat',nic:'eth0',ranges:[{cidr:'192.168.180.0/24',gateway:'192.168.180.1',dhcp:'192.168.180.2 – 192.168.180.254'}]}],disks:[],volumes:[{name:'lab-data.qcow2',file:'/example/lab-data.qcow2',managed:true,size:8589934592}],nics:['eth0','wlan0']};
+const host={capabilities:contracts.libvirt,vnets:[{id:"vnet",name:"Lab",cidr:"192.168.180.0/24"}],subnets:[{id:"subnet",vnetId:"vnet",name:"Lab subnet",cidr:"192.168.180.0/24",networkId:"net",networkName:"lab-net",mode:"nat",nic:"eth0",active:true,managed:true,ranges:[]}],machines:[{id:'demo',name:'linux-lab',managed:true,cpu:2,ram:2048,state:'shut off',networks:['lab-net']}],networks:[{id:'net',name:'lab-net',active:true,managed:true,mode:'nat',nic:'eth0',ranges:[{cidr:'192.168.180.0/24',gateway:'192.168.180.1',dhcp:'192.168.180.2 – 192.168.180.254'}]}],disks:[],volumes:[{name:'lab-data.qcow2',file:'/example/lab-data.qcow2',managed:true,size:8589934592}],nics:['eth0','wlan0']};
 await p.route('**/api/**',r=>r.fulfill({json:r.request().url().endsWith('/host/inventory')?host:r.request().url().endsWith('/session')?{token:'documentation-fixture'}:[]}));
 await p.goto('http://127.0.0.1:1442');
+await expect(p.locator('.host-scope small')).toHaveText('QEMU / KVM');
 for(const [label,file]of [['Lab Overview','overview'],['Virtual Machines','vms'],['Virtual Networks','networks'],['Disks','disks'],['Settings','settings']]){await p.getByRole('button',{name:label,exact:true}).click();if(file==='networks'){await p.locator('select[name=mode]').selectOption('nat');await p.locator('select[name=nic]').selectOption('eth0');}await p.screenshot({path:`../../docs/user/images/${file}.png`,fullPage:true});}await b.close();
