@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import {buildEvidence} from '../scripts/build-evidence.mjs';
 
 test('candidate evidence binds exact bytes and rejects missing identity or symlink inputs',async()=>{
-  const root=await mkdtemp(join(tmpdir(),'veyra-build-evidence-'));
+  const root=await mkdtemp(join(tmpdir(),'virtufold-build-evidence-'));
   try {
     const output=join(root,'candidate');await mkdir(output);await mkdir(join(root,'dist'));
     await writeFile(join(root,'package.json'),JSON.stringify({version:'0.3.0-beta.1'}));

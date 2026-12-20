@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { generateNotices } from '../scripts/notices.mjs';
 
 test('notices retain exact dependency terms and reject missing terms or mismatched installs', async () => {
-  const temp = await mkdtemp(join(tmpdir(), 'veyra-notices-'));
+  const temp = await mkdtemp(join(tmpdir(), 'virtufold-notices-'));
   try {
     const root = join(temp, 'apps/desktop');
     const pkg = join(root, 'node_modules/example');

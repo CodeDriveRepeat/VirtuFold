@@ -6,7 +6,7 @@ on:
   push:
     branches: [alpha/installer-docs, 'beta/**']
 concurrency:
-  group: veyra-candidate-${{ github.head_ref || github.ref_name }}
+  group: virtufold-candidate-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -85,7 +85,7 @@ jobs:
         run: node scripts/build-evidence.mjs installers
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: Veyra-beta-candidate-${{ matrix.os }}-${{ github.sha }}
+          name: VirtuFold-beta-candidate-${{ matrix.os }}-${{ github.sha }}
           path: |
             apps/desktop/installers/**
             source-archive.sha256

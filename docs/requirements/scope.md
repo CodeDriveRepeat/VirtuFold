@@ -1,4 +1,4 @@
-# Veyra preliminary scope
+# VirtuFold preliminary scope
 
 > Historical/versioned record: original decisions, dates and verification statuses below are preserved. Read [current documentation status](../README.md) for implemented behavior and later evidence; this record is not current release approval.
 

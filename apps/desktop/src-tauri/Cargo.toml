@@ -1,8 +1,8 @@
 [package]
 license = "Apache-2.0"
-name = "veyra-desktop-preview"
+name = "virtufold-desktop-preview"
 version = "0.3.0"
-description = "Isolated Veyra desktop preview"
+description = "Isolated VirtuFold desktop preview"
 authors = ["CodeDriveRepeat"]
 edition = "2021"
 
@@ -20,5 +20,5 @@ default = ["custom-protocol"]
 custom-protocol = ["tauri/custom-protocol"]
 
 [[bin]]
-name = "veyra-desktop-preview"
+name = "virtufold-desktop-preview"
 path = "src/retired.rs"

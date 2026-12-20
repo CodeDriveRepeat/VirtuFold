@@ -1,10 +1,10 @@
-# Manuale utente di Veyra
+# Manuale utente di VirtuFold
 
 [English](en.md) · [Français](fr.md) · [Español](es.md) · [Italiano](it.md) · [Deutsch](de.md)
 
-Verificato il 2026-12-20. Veyra gestisce macchine virtuali, reti e dischi **reali**. Linux usa libvirt di sistema e QEMU/KVM; i pacchetti Windows/macOS includono QEMU diretto. Le conferme possono autorizzare modifiche o cancellazioni dei dati degli ospiti.
+**Nuovo nome VirtuFold, 2026-12-20:** questo manuale descrive il candidato sorgente 0.3.2-beta.1. Nessuna versione VirtuFold è stata pubblicata. La bozza privata Veyra 0.3.1-beta.1 e gli artefatti verificati conservano nomi e byte originali. La qualificazione resta **NO-GO per la pubblicazione**. Percorsi e identificatori usano ora VirtuFold/virtufold; i dati precedenti di Veyra non vengono migrati. Le schermate precedenti conservano il vecchio nome. Consultare lo [stato della documentazione](../README.md).
 
-**Stato:** 0.3.1-beta.1 è una bozza privata non pubblicata. La qualificazione indipendente raccomanda **NO-GO per la pubblicazione**. Compilazioni riuscite non attestano installazione nativa, firma, sicurezza o autorizzazione alla distribuzione. Consultare lo [stato della documentazione](../README.md). Questo nuovo manuale è nelle sorgenti e nei pacchetti futuri; gli installatori della bozza già verificati non sono stati ricostruiti.
+Verificato il 2026-12-20. VirtuFold gestisce macchine virtuali, reti e dischi **reali**. Linux usa libvirt di sistema e QEMU/KVM; i pacchetti Windows/macOS includono QEMU diretto. Le conferme possono autorizzare modifiche o cancellazioni dei dati degli ospiti.
 
 Le schermate mostrano l'interfaccia reale con dati fittizi di documentazione, non computer personali né prove di qualificazione. I nomi dei controlli restano in inglese: questo manuale non traduce l'interfaccia.
 
@@ -12,21 +12,21 @@ Le schermate mostrano l'interfaccia reale con dati fittizi di documentazione, no
 
 Usare i candidati soltanto nell'ambiente di verifica approvato. Non aggirare gli avvisi di sicurezza del sistema. La verifica nativa, le firme e la notarizzazione restano aperte. Confrontare i download con il file `SHA256SUMS` della stessa versione; un checksum non certifica l'identità del firmatario.
 
-Il nome del download Linux è `veyra_0.3.1-beta.1_amd64.deb`; il campo Version di Debian è `0.3.1~beta1`. Il file nell'archivio CI contiene invece `~` nel nome, ma i byte sono identici. Se il candidato viene fornito per una verifica autorizzata:
+La compilazione Linux produce `virtufold_0.3.2~beta1_amd64.deb` (Version Debian `0.3.2~beta1`). È il nome di un candidato, non di un download disponibile.
 
 ```sh
-sudo apt install ./veyra_0.3.1-beta.1_amd64.deb
+sudo apt install ./virtufold_0.3.2~beta1_amd64.deb
 ```
 
-Avviare **Veyra** dal menu delle applicazioni. Il comando di installazione non prova che il pacchetto sia pubblicato o qualificato per il proprio sistema.
+Avviare **VirtuFold** dal menu delle applicazioni. Il comando di installazione non prova che il pacchetto sia pubblicato o qualificato per il proprio sistema.
 
 ### Windows
 
-Il candidato `Veyra-0.3.1-beta.1-Windows-x64.exe` installa per l'utente in `%LOCALAPPDATA%\Programs\Veyra`. Non richiede un'installazione amministrativa per tutto il sistema. Avviare **Veyra** da Start. Node e QEMU sono inclusi; non installare libvirt. L'opzione **Open Veyra when I sign in** è inizialmente disattivata. Attivarla solo se desiderato; per disabilitarla usare i controlli di avvio di Windows.
+Il candidato `VirtuFold-0.3.2-beta.1-Windows-x64.exe` installa per l'utente in `%LOCALAPPDATA%\Programs\VirtuFold`. Non richiede un'installazione amministrativa per tutto il sistema. Avviare **VirtuFold** da Start. Node e QEMU sono inclusi; non installare libvirt. L'opzione **Open VirtuFold when I sign in** è inizialmente disattivata. Attivarla solo se desiderato; per disabilitarla usare i controlli di avvio di Windows.
 
 ### macOS
 
-Scegliere `Veyra-0.3.1-beta.1-macOS-x86_64.pkg` per Intel oppure `Veyra-0.3.1-beta.1-macOS-arm64.pkg` per Apple Silicon. Il pacchetto installa **Veyra.app** in `/Applications`, con Node e QEMU. Avviare da Applicazioni. Per l'avvio al login usare volontariamente gli Elementi login del sistema; rimuovere la voce per disattivarlo. Firma, notarizzazione e installazione nativa non sono qualificate.
+Scegliere `VirtuFold-0.3.2-beta.1-macOS-x86_64.pkg` per Intel oppure `VirtuFold-0.3.2-beta.1-macOS-arm64.pkg` per Apple Silicon. Il pacchetto installa **VirtuFold.app** in `/Applications`, con Node e QEMU. Avviare da Applicazioni. Per l'avvio al login usare volontariamente gli Elementi login del sistema; rimuovere la voce per disattivarlo. Firma, notarizzazione e installazione nativa non sono qualificate.
 
 ### Funzioni Windows/macOS e limiti
 
@@ -34,7 +34,7 @@ Aprire **Virtual Machines → Install from ISO**. Indicare nome, percorso assolu
 
 Dopo la creazione, avviare la VM. Si apre una finestra QEMU nativa; non è previsto un pulsante separato **Open console**. Installare l'ospite, spegnerlo, espellere l'ISO e riavviare dal disco. È disponibile soltanto il profilo Linux BIOS; Windows 11, UEFI/Secure Boot e TPM non sono qualificati.
 
-I file sono in `~/VMs/Veyra`, oppure `%USERPROFILE%\VMs\Veyra` su Windows. La rimozione di una VM spenta elimina profilo, disco di sistema e copia privata dell'ISO; conserva l'ISO originale. **Offline** non aggiunge una scheda di rete. **Internet (NAT)** consente traffico in uscita tramite QEMU, senza una rete condivisa fra VM o selezione della scheda fisica. Reti personalizzate, dischi dati separati e spazi temporanei richiedono Linux.
+I file sono in `~/VMs/VirtuFold`, oppure `%USERPROFILE%\VMs\VirtuFold` su Windows. La rimozione di una VM spenta elimina profilo, disco di sistema e copia privata dell'ISO; conserva l'ISO originale. **Offline** non aggiunge una scheda di rete. **Internet (NAT)** consente traffico in uscita tramite QEMU, senza una rete condivisa fra VM o selezione della scheda fisica. Reti personalizzate, dischi dati separati e spazi temporanei richiedono Linux.
 
 **Reset VM** esegue un reset immediato dopo conferma e può perdere dati non salvati. **Shut down** richiede lo spegnimento ordinato, che dipende dall'ospite. Un supervisore separato mantiene gli ospiti QEMU durante il riavvio del gestore; il gestore si riconnette e legge lo stato. Lo stato di proprietà **Unknown** blocca operazioni incompatibili: conservare l'errore e controllare i log, senza cancellare i lock manualmente. Il recupero nativo resta da qualificare. Un'importazione ISO non blocca le operazioni di accensione e spegnimento delle altre VM.
 
@@ -50,19 +50,19 @@ npm run build
 npm start
 ```
 
-Aprire [Veyra locale](http://127.0.0.1:1422). `npm run dev` compila e avvia lo stesso servizio reale. Tenere il servizio in esecuzione; chiudere il browser non spegne gli ospiti. Non esporre il servizio a Internet.
+Aprire [VirtuFold locale](http://127.0.0.1:1422). `npm run dev` compila e avvia lo stesso servizio reale. Tenere il servizio in esecuzione; chiudere il browser non spegne gli ospiti. Non esporre il servizio a Internet.
 
 ### Icona e avvio facoltativo al login
 
 `npm run install-launcher` crea un'icona nel menu Linux; per le sorgenti Windows/macOS crea file di comando sul desktop. Questi launcher di sviluppo richiedono Node e la stessa posizione del checkout; sono diversi dai launcher dei pacchetti.
 
-Attivare con `npm run install-launcher -- --autostart`, disattivare con `npm run install-launcher -- --disable-autostart`. Nel pacchetto Linux usare `/opt/veyra/node /opt/veyra/scripts/launcher.mjs --autostart` o `--disable-autostart`. Si tratta di avvio al login dell'utente, non prima del login. Una sola istanza può usare la porta 1422.
+Attivare con `npm run install-launcher -- --autostart`, disattivare con `npm run install-launcher -- --disable-autostart`. Nel pacchetto Linux usare `/opt/virtufold/node /opt/virtufold/scripts/launcher.mjs --autostart` o `--disable-autostart`. Si tratta di avvio al login dell'utente, non prima del login. Una sola istanza può usare la porta 1422.
 
 ## Individuare le risorse
 
 ![Panoramica con dati di laboratorio fittizi](images/overview.png)
 
-**Lab Overview** mostra le risorse; **Refresh host** ne rilegge lo stato. In **Virtual Machines** cercare per nome/rete e filtrare per stato. La presenza di una VM libvirt non significa che Veyra possieda tutti i suoi file. Usare i controlli persistenti di Veyra per installazione e rimozione.
+**Lab Overview** mostra le risorse; **Refresh host** ne rilegge lo stato. In **Virtual Machines** cercare per nome/rete e filtrare per stato. La presenza di una VM libvirt non significa che VirtuFold possieda tutti i suoi file. Usare i controlli persistenti di VirtuFold per installazione e rimozione.
 
 ## Creare rete e subnet su Linux
 
@@ -95,7 +95,7 @@ Definizioni e dischi persistenti sopravvivono alla chiusura del browser. Rimuove
 ![Controlli dei dischi dati persistenti](images/disks.png)
 
 1. In **Disks**, scegliere **Capacity (GiB)** e **Create data disk**. QCOW2 è sparso: capacità virtuale e spazio realmente occupato differiscono; il disco dell'host può comunque riempirsi.
-2. Spegnere la VM Veyra destinazione; selezionarla in **Target VM** e usare **Attach disk**.
+2. Spegnere la VM VirtuFold destinazione; selezionarla in **Target VM** e usare **Attach disk**.
 3. Avviare l'ospite e individuare il disco nella sua utilità. Partizionamento, formattazione e montaggio non sono automatici: verificare il disco corretto prima di formattare.
 4. Spegnere prima di **Detach disk**. Scollegare conserva i dati; cancellare no.
 5. **Delete disk** elimina definitivamente soltanto un disco posseduto non collegato e non necessario. I dischi dati sopravvivono alla rimozione della VM e richiedono pulizia separata.

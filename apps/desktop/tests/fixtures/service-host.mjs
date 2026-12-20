@@ -4,7 +4,7 @@ import {syncBuiltinESMExports} from 'node:module';
 import {promisify} from 'node:util';
 import {appendFile,access,readFile} from 'node:fs/promises';
 import contracts from '../../scripts/capabilities.json' with {type:'json'};
-const root=process.env.VEYRA_TEST_HOST;
+const root=process.env.VIRTUFOLD_TEST_HOST;
 if(!root)throw Error('Disposable host fixture directory required');
 const id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 async function waitFor(name){

@@ -14,7 +14,7 @@ export async function temporaryVMs(method, id, data, virsh, resources) {
   const disk = (await resources('GET','disk',null,virsh)).find(r=>r.id===data.disk);
   if (!network || !disk) throw Error('Select owned network and disk');
   if ([...owned.values()].some(r=>r.disk===disk.id)) throw Error('Disk is already attached');
-  const id=randomUUID(), name=`veyra-vm-${id}`, dir=await mkdtemp(path.join(tmpdir(),'veyra-vm-')); await chmod(dir,0o755);
+  const id=randomUUID(), name=`virtufold-vm-${id}`, dir=await mkdtemp(path.join(tmpdir(),'virtufold-vm-')); await chmod(dir,0o755);
   try {
    await copyFile(data.kernel,path.join(dir,'kernel')); await copyFile(data.initrd,path.join(dir,'initrd'));
    await chmod(path.join(dir,'kernel'),0o644); await chmod(path.join(dir,'initrd'),0o644); await chmod(disk.dir,0o755);

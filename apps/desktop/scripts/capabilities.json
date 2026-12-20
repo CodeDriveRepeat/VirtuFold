@@ -53,7 +53,7 @@
   "direct": {
     "backend": "direct-qemu",
     "label": "QEMU x86-64",
-    "description": "QEMU x86-64 \u00b7 explicit acceleration selection. VMs use your VMs/Veyra folder. Each running VM opens its own window.",
+    "description": "QEMU x86-64 \u00b7 explicit acceleration selection. VMs use your VMs/VirtuFold folder. Each running VM opens its own window.",
     "storageLabel": "VM profile storage",
     "networkSelection": "mode",
     "acceleratorSelection": true,

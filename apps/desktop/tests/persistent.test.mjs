@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 test("ISO provisioning rolls back its volumes after failed definition and preserves foreign storage", async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "veyra-iso-test-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "virtufold-iso-test-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   process.env.XDG_STATE_HOME = dir;
   const { persistentVMs, validate } =
@@ -42,15 +42,15 @@ test("ISO provisioning rolls back its volumes after failed definition and preser
     /definition rejected/,
   );
   assert.deepEqual([...volumes], ["foreign.qcow2"]);
-  assert.deepEqual(await readdir(path.join(dir, "veyra/machines")), []);
+  assert.deepEqual(await readdir(path.join(dir, "virtufold/machines")), []);
 });
 
 test('interrupted removal resumes after undefine and one deleted volume',async(t)=>{
- const registry=await mkdtemp(path.join(tmpdir(),'veyra-recovery-'));t.after(()=>rm(registry,{recursive:true,force:true}));
+ const registry=await mkdtemp(path.join(tmpdir(),'virtufold-recovery-'));t.after(()=>rm(registry,{recursive:true,force:true}));
  const {persistentVMs}=await import('../scripts/persistent-vms.mjs');
  const id='11111111-1111-4111-8111-111111111111',row={id,name:'owned',disk:'/pool/owned.qcow2',iso:'/pool/owned.iso',phase:'ready'};
  await writeFile(path.join(registry,id+'.json'),JSON.stringify(row));
- let exists=true,failed=false;const vols=new Map([['veyra-'+id+'.qcow2',row.disk],['veyra-'+id+'.iso',row.iso]]);const checks=[];
+ let exists=true,failed=false;const vols=new Map([['virtufold-'+id+'.qcow2',row.disk],['virtufold-'+id+'.iso',row.iso]]);const checks=[];
  const options={registry,storageCheck:async paths=>checks.push(paths)};
  async function vir(cmd,arg,...args){
   if(cmd==='list')return exists?id:'';
@@ -66,19 +66,19 @@ test('interrupted removal resumes after undefine and one deleted volume',async(t
 });
 
 test('corrupt registry entry is isolated and unknown storage identity blocks recovery',async(t)=>{
- const registry=await mkdtemp(path.join(tmpdir(),'veyra-corrupt-'));t.after(()=>rm(registry,{recursive:true,force:true}));
+ const registry=await mkdtemp(path.join(tmpdir(),'virtufold-corrupt-'));t.after(()=>rm(registry,{recursive:true,force:true}));
  const {persistentVMs}=await import('../scripts/persistent-vms.mjs');
  const id='22222222-2222-4222-8222-222222222222';
  await writeFile(path.join(registry,id+'.json'),'{invalid');
  const list=await persistentVMs('list',null,null,()=>assert.fail('no host call'),{registry});assert.equal(list.length,1);assert.equal(list[0].state,'unknown');assert.equal(list[0].recoverableRemoval,false);
- await writeFile(path.join(registry,id+'.json'),JSON.stringify({id,name:'owned',phase:'creating',pendingVolume:'veyra-'+id+'.qcow2'}));
+ await writeFile(path.join(registry,id+'.json'),JSON.stringify({id,name:'owned',phase:'creating',pendingVolume:'virtufold-'+id+'.qcow2'}));
  await assert.rejects(persistentVMs('remove',id,null,()=>assert.fail('no host call'),{registry}),/manual identity/);
  await writeFile(path.join(registry,id+'.json'),JSON.stringify({id,name:'owned',phase:'removing',disk:'/expected',iso:null}));
- await assert.rejects(persistentVMs('remove',id,null,async cmd=>cmd==='list'?'':cmd==='vol-list'?'veyra-'+id+'.qcow2':'/foreign',{registry,storageCheck:()=>assert.fail('identity must be checked first')}),/Storage identity changed/);
+ await assert.rejects(persistentVMs('remove',id,null,async cmd=>cmd==='list'?'':cmd==='vol-list'?'virtufold-'+id+'.qcow2':'/foreign',{registry,storageCheck:()=>assert.fail('identity must be checked first')}),/Storage identity changed/);
 });
 
 test('network connectivity is explicit and stable IDs must be active before allocation',async t=>{
- const registry=await mkdtemp(path.join(tmpdir(),'veyra-net-id-'));t.after(()=>rm(registry,{recursive:true,force:true}));
+ const registry=await mkdtemp(path.join(tmpdir(),'virtufold-net-id-'));t.after(()=>rm(registry,{recursive:true,force:true}));
  const {persistentVMs}=await import('../scripts/persistent-vms.mjs');
  const iso=path.join(registry,'linux.iso'),media=Buffer.alloc(33000);media.write('CD001',32769);await writeFile(iso,media);
  const data={name:'lab',iso,cpu:1,ram:512,size:1};

@@ -11,7 +11,7 @@ test('temporary VMs reject malformed configuration and unowned deletion', async 
  await assert.rejects(temporaryVMs('POST', null, { kernel: '../kernel' }, forbiddenHost), /absolute regular/);
 });
 test('temporary VMs require bounded serial port and owned attachments', async () => {
- const dir = await mkdtemp(path.join(tmpdir(), 'veyra-unit-'));
+ const dir = await mkdtemp(path.join(tmpdir(), 'virtufold-unit-'));
  try {
   const file = path.join(dir, 'fixture'); await writeFile(file, 'unit fixture');
   const data = { kernel: file, initrd: file, network: 'foreign', disk: 'foreign' };

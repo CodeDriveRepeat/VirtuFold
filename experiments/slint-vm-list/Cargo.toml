@@ -1,6 +1,6 @@
 [package]
 license = "Apache-2.0"
-name = "veyra-slint-vm-list-spike"
+name = "virtufold-slint-vm-list-spike"
 version = "0.1.0"
 edition = "2021"
 
@@ -16,5 +16,5 @@ tempfile = "3"
 slint-build = "1.19.1"
 
 [[bin]]
-name = "veyra-slint-vm-list-spike"
+name = "virtufold-slint-vm-list-spike"
 path = "src/retired.rs"

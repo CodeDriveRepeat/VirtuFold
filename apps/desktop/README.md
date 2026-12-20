@@ -1,4 +1,4 @@
-# Veyra local virtualization manager
+# VirtuFold local virtualization manager
 
 The browser service controls real Linux system libvirt resources. An ordinary
 desktop account needs access to qemu:///system, a running default directory pool,
@@ -10,7 +10,7 @@ Virtual Machines supports persistent x86 BIOS installs from a local ISO.
 Choose CPU, memory, disk size and a network, create the machine, start it
 and open its console. Shut down to eject the media. Remove VM deletes the
 system disk and installer copy. The original ISO and separate data disks stay.
-Only use Veyra to manage its disks. Do not use them as backing images elsewhere.
+Only use VirtuFold to manage its disks. Do not use them as backing images elsewhere.
 
 ISO imports leave other VMs available for power operations. Actions on one VM
 serialize with its attachment, eject and removal operations; network and storage
@@ -100,7 +100,7 @@ and undefines only the owned VM. This is not an ISO installer or persistent VM
 library; remove all temporary resources before restarting the service.
 
 The legacy maintainer-only Playwright fixture is `python3 tests/live-ui.py` from this directory,
-with the built local service on port 1440 (`VEYRA_PORT=1440 npm start`). It uses
+with the built local service on port 1440 (`VIRTUFOLD_PORT=1440 npm start`). It uses
 host-specific kernel paths recorded in `test-evidence/README.md`, creates real
 resources through browser controls, verifies guest ping/disk I/O, and removes them.
 Its host-specific private evidence paths are not a portable setup guide. Prefer
@@ -125,8 +125,10 @@ recovery; do not delete resources by a name prefix or sweep the host inventory.
 
 ### Licensing
 
-Project-owned code uses [Apache-2.0](../../LICENSE). Third-party terms are retained separately. `npm run build` writes full frontend notices, exact npm dependency metadata and the project LICENSE/NOTICE into `dist`; all three packaging scripts require those files. QEMU, native libraries, firmware, Node and OS dependencies require their own audit. See the [licensing review and distribution blockers](../../docs/research/v0.2/licensing-review-2026-12-20.md). The name remains a private codename pending clearance.
+Project-owned code uses [Apache-2.0](../../LICENSE). Third-party terms are retained separately. `npm run build` writes full frontend notices, exact npm dependency metadata and the project LICENSE/NOTICE into `dist`; all three packaging scripts require those files. QEMU, native libraries, firmware, Node and OS dependencies require their own audit. See the [licensing review and distribution blockers](../../docs/research/v0.2/licensing-review-2026-12-20.md). VirtuFold passed a preliminary exact-name screen; comprehensive trademark clearance remains open.
 
 ### Current documentation and release state
 
-[Current status and evidence](../../docs/README.md) distinguish the implemented Node service from historical Rust/Tauri proposals. [User manuals](../../docs/user/README.md) are available in English, French, Spanish, Italian and German; UI labels remain English. Version 0.3.1-beta.1 is a private unpublished draft, with NO-GO for qualified public promotion. New documentation does not rebuild existing verified installer assets. Maintainers review these instructions whenever scripts, capabilities, ownership or package/release state changes.
+[Current status and evidence](../../docs/README.md) distinguish the implemented Node service from historical Rust/Tauri proposals. [User manuals](../../docs/user/README.md) are available in English, French, Spanish, Italian and German; UI labels remain English. Source candidate 0.3.2-beta.1 uses VirtuFold. Historical Veyra version 0.3.1-beta.1 is a private unpublished draft, with NO-GO for qualified public promotion. New documentation does not rebuild existing verified installer assets. Maintainers review these instructions whenever scripts, capabilities, ownership or package/release state changes.
+
+See [branding and pre-release identifiers](../../docs/branding.md) before using old development state.

@@ -117,7 +117,7 @@ const empty: Host = {
 function App() {
   const [page, go] = useState<Page>("Lab Overview");
   const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem("veyra-preview-theme") as Theme) || "dark",
+    () => (localStorage.getItem("virtufold-preview-theme") as Theme) || "dark",
   );
   const [open, setOpen] = useState(false),
     [host, setHost] = useState(empty),
@@ -127,7 +127,7 @@ function App() {
   const [query, search] = useState(""),
     [filter, setFilter] = useState("");
   function changeTheme(t: Theme) {
-    localStorage.setItem("veyra-preview-theme", t);
+    localStorage.setItem("virtufold-preview-theme", t);
     setTheme(t);
     setOpen(false);
   }
@@ -135,7 +135,7 @@ function App() {
     try {
       const response = await apiFetch("/api/host/inventory");
       if (!response.headers.get("content-type")?.includes("application/json"))
-        throw Error("Start the Veyra service with npm start.");
+        throw Error("Start the VirtuFold service with npm start.");
       const data = await response.json();
       if (!response.ok || !data.machines || data.capabilities?.schemaVersion!==1 || !data.capabilities?.operations)
         throw Error(data.error || "Host inventory unavailable");
@@ -159,7 +159,7 @@ function App() {
         {
           method: "POST",
           headers: {
-            "X-Veyra-Token": token,
+            "X-VirtuFold-Token": token,
             "Content-Type": "application/json",
           },
           body: JSON.stringify(data),
@@ -197,7 +197,7 @@ function App() {
             <Boxes />
           </b>
           <span>
-            <strong>Veyra</strong>
+            <strong>VirtuFold</strong>
             <small>VIRTUALIZATION MANAGER</small>
           </span>
         </div>

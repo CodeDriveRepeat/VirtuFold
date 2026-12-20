@@ -9,8 +9,8 @@ fn main() {
             virtualization::list_libvirt_domains
         ])
         .on_page_load(|_webview, payload| {
-            eprintln!("[veyra] WebView page loaded: {}", payload.url());
+            eprintln!("[virtufold] WebView page loaded: {}", payload.url());
         })
         .run(tauri::generate_context!())
-        .expect("failed to run Veyra preview");
+        .expect("failed to run VirtuFold preview");
 }

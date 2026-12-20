@@ -74,7 +74,7 @@ export function DataDisks({ host, run }: { host: Host; run: Run }) {
     <section className="host-resources">
       <h2>Persistent data disks</h2>
       <p>
-        Create sparse QCOW2 storage and attach it to a stopped Veyra VM. Data
+        Create sparse QCOW2 storage and attach it to a stopped VirtuFold VM. Data
         disks survive removal of the VM.
       </p>
       <form

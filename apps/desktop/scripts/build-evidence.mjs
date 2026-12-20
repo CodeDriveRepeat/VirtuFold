@@ -24,7 +24,7 @@ export async function buildEvidence(root, directory, revision) {
   artifacts.sort((a,b)=>a.path.localeCompare(b.path));
   const created = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
   const packages = npm.packages.map((item,index)=>({name:item.name,SPDXID:`SPDXRef-Package-${index}`,versionInfo:item.version,downloadLocation:item.resolved,filesAnalyzed:false,licenseConcluded:'NOASSERTION',licenseDeclared:item.license,copyrightText:'NOASSERTION',sourceInfo:`Locked npm production set; not proof of shipped inclusion. Integrity: ${item.integrity}`}));
-  const sbom = {spdxVersion:'SPDX-2.3',dataLicense:'CC0-1.0',SPDXID:'SPDXRef-DOCUMENT',name:`Veyra ${manifest.version} production npm inventory ONLY`,documentNamespace:`https://github.com/CodeDriveRepeat/Veyra/spdx/${randomUUID()}`,creationInfo:{creators:['Tool: veyra-build-evidence-1'],created},comment:'Partial declared npm inventory. Node, QEMU, native libraries, firmware, OS and build tools excluded; not a complete distribution SBOM.',packages,relationships:packages.map(item=>({spdxElementId:'SPDXRef-DOCUMENT',relationshipType:'DESCRIBES',relatedSpdxElement:item.SPDXID}))};
+  const sbom = {spdxVersion:'SPDX-2.3',dataLicense:'CC0-1.0',SPDXID:'SPDXRef-DOCUMENT',name:`VirtuFold ${manifest.version} production npm inventory ONLY`,documentNamespace:`https://github.com/CodeDriveRepeat/VirtuFold/spdx/${randomUUID()}`,creationInfo:{creators:['Tool: virtufold-build-evidence-1'],created},comment:'Partial declared npm inventory. Node, QEMU, native libraries, firmware, OS and build tools excluded; not a complete distribution SBOM.',packages,relationships:packages.map(item=>({spdxElementId:'SPDXRef-DOCUMENT',relationshipType:'DESCRIBES',relatedSpdxElement:item.SPDXID}))};
   const evidence = {scope:'Unsigned build observations, not authenticated provenance or release qualification',created,sourceRevision:revision,version:manifest.version,platform:process.platform,architecture:process.arch,node:process.versions.node,lockSha256:sha256(lock),sourceArchiveSha256:null,workflowRun:process.env.GITHUB_RUN_ID || null,workflowAttempt:process.env.GITHUB_RUN_ATTEMPT || null,runnerImage:process.env.ImageOS || null,runnerImageVersion:process.env.ImageVersion || null,artifacts,releaseApproved:false};
   try {
     const archive = (await readFile(join(root,'../../source-archive.sha256'),'utf8')).trim().split(/\s+/)[0];
@@ -38,5 +38,5 @@ export async function buildEvidence(root, directory, revision) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  await buildEvidence(process.cwd(),resolve(process.argv[2] || 'installers'),process.env.GITHUB_SHA || process.env.VEYRA_SOURCE_REVISION);
+  await buildEvidence(process.cwd(),resolve(process.argv[2] || 'installers'),process.env.GITHUB_SHA || process.env.VIRTUFOLD_SOURCE_REVISION);
 }

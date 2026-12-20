@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 type Row={id:string;name:string};
 export function TemporaryVMs(){
  const [rows,setRows]=useState<Row[]>([]),[networks,setNetworks]=useState<Row[]>([]),[disks,setDisks]=useState<Row[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(false);
- async function api(url:string,method='GET',data?:unknown){const session=await fetch('/api/session').then(r=>r.json());const response=await fetch(url,{method,headers:{'X-Veyra-Token':session.token,'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});const result=await response.json();if(!response.ok)throw Error(result.error);return result;}
+ async function api(url:string,method='GET',data?:unknown){const session=await fetch('/api/session').then(r=>r.json());const response=await fetch(url,{method,headers:{'X-VirtuFold-Token':session.token,'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});const result=await response.json();if(!response.ok)throw Error(result.error);return result;}
  async function refresh(){setRows(await api('/api/temporary-vms'));setNetworks(await api('/api/resources/network'));setDisks(await api('/api/resources/disk'));}
  async function action(fn:()=>Promise<unknown>){setBusy(true);setError('');try{await fn();await refresh();}catch(e){setError(String(e));}finally{setBusy(false);}}
  useEffect(()=>{void action(refresh);},[]);

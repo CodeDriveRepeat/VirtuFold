@@ -93,7 +93,7 @@ def execute(conn, state, action, data, create_network, remove_network, describe)
         if any(cidr.overlaps(ipaddress.ip_network(s['cidr'])) for s in subnets):
             raise ValueError('Subnet overlaps another subnet.')
         key = str(uuid.uuid4())
-        net = create_network(conn,dict(data,name='veyra-subnet-'+key))
+        net = create_network(conn,dict(data,name='virtufold-subnet-'+key))
         row = dict(id=key,vnetId=parent['id'],name=label,cidr=str(cidr),networkId=net['id'],networkName=net['name'],mode=net['mode'],nic=net['nic'])
         try:
             save(state,'subnets',row)

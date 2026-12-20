@@ -1,5 +1,11 @@
 import {test, expect} from '@playwright/test';
 
+test('the browser title and application brand identify VirtuFold', async ({page}) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle('VirtuFold · Virtualization Manager');
+  await expect(page.locator('.brand strong')).toHaveText('VirtuFold');
+});
+
 test('settings reflows at 320 CSS pixels without page overflow', async ({page}) => {
   await page.setViewportSize({width:320,height:900});
   await page.goto('/');

@@ -6,7 +6,7 @@ import path from 'node:path';
 import {mkdtemp, mkdir, writeFile, rm, rmdir, readFile} from 'node:fs/promises';
 
 test('a surviving QEMU lock protects its disk and media after manager restart',async t=>{
- const root=await mkdtemp(path.join(os.tmpdir(),'veyra-profile-'));
+ const root=await mkdtemp(path.join(os.tmpdir(),'virtufold-profile-'));
  t.after(async()=>{t.mock.restoreAll();syncBuiltinESMExports();await rm(root,{recursive:true,force:true})});
  t.mock.method(os,'homedir',()=>root);
  syncBuiltinESMExports();
@@ -20,7 +20,7 @@ test('a surviving QEMU lock protects its disk and media after manager restart',a
  await assert.rejects(direct('console'),error=>error.outcome==='unsupported');
  assert.deepEqual(empty.networkModes,['Offline','Internet (NAT)']);
  const id='12345678-1234-4321-8765-123456789abc';
- const dir=path.join(root,'VMs','Veyra',id);
+ const dir=path.join(root,'VMs','VirtuFold',id);
  const lock=path.join(dir,'running.lock');
  await mkdir(lock,{recursive:true});
  await writeFile(path.join(dir,'machine.json'),JSON.stringify({id,name:'Linux',ram:1024,cpu:1,size:2,bytes:32775,media:true,network:'Offline'}));

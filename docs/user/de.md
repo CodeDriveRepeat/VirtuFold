@@ -1,10 +1,10 @@
-# Veyra-Benutzerhandbuch
+# VirtuFold-Benutzerhandbuch
 
 [English](en.md) · [Français](fr.md) · [Español](es.md) · [Italiano](it.md) · [Deutsch](de.md)
 
-Geprüft am 2026-12-20. Veyra verwaltet **echte** virtuelle Maschinen, Netzwerke und Datenträger. Linux verwendet systemweites libvirt mit QEMU/KVM; Windows-/macOS-Kandidaten enthalten direktes QEMU. Bestätigte Aktionen können echte Gastdaten verändern oder löschen.
+**Umbenennung in VirtuFold, 2026-12-20:** Dieses Handbuch beschreibt den Quellcode-Kandidaten 0.3.2-beta.1. Es wurde keine VirtuFold-Version veröffentlicht. Der private Entwurf Veyra 0.3.1-beta.1 und seine geprüften Artefakte behalten ihre ursprünglichen Namen und Bytes. Die Qualifizierung bleibt **NO-GO für die Veröffentlichung**. Pfade und Kennungen verwenden jetzt VirtuFold/virtufold; alte Veyra-Daten werden nicht migriert. Frühere Bildschirmabbildungen behalten den alten Namen. Siehe [Dokumentationsstatus](../README.md).
 
-**Status:** 0.3.1-beta.1 bleibt ein privater, unveröffentlichter Entwurf. Die unabhängige Qualifizierung empfiehlt **NO-GO für eine Veröffentlichung**. Erfolgreiche Builds belegen weder native Installation noch Signatur, Sicherheit oder Freigabe zur Weiterverteilung. Siehe [Dokumentationsstatus](../README.md). Dieses neue Handbuch ist im Quellstand und in künftigen Paketen enthalten; bestehende geprüfte Beta-Installationsdateien wurden nicht neu gebaut.
+Geprüft am 2026-12-20. VirtuFold verwaltet **echte** virtuelle Maschinen, Netzwerke und Datenträger. Linux verwendet systemweites libvirt mit QEMU/KVM; Windows-/macOS-Kandidaten enthalten direktes QEMU. Bestätigte Aktionen können echte Gastdaten verändern oder löschen.
 
 Die Abbildungen zeigen die echte Oberfläche mit fiktiven Dokumentationsdaten, keine persönlichen Rechner und keinen Qualifizierungsnachweis. Bedienelemente bleiben englisch beschriftet; dieses Handbuch lokalisiert nicht die Oberfläche.
 
@@ -12,21 +12,21 @@ Die Abbildungen zeigen die echte Oberfläche mit fiktiven Dokumentationsdaten, k
 
 Kandidaten nur in einer freigegebenen Prüfumgebung verwenden. Sicherheitswarnungen des Betriebssystems nicht umgehen. Native Prüfung, Signierung und Notarisierung stehen aus. Downloads mit `SHA256SUMS` derselben Version vergleichen; eine Prüfsumme bestätigt keine Signiereridentität.
 
-Der Linux-Download heißt `veyra_0.3.1-beta.1_amd64.deb`; die interne Debian-Version lautet `0.3.1~beta1`. Der CI-Dateiname enthält stattdessen `~`, bei identischen Bytes. Wenn der Kandidat für eine genehmigte Prüfung bereitgestellt wird:
+Der Linux-Build erzeugt `virtufold_0.3.2~beta1_amd64.deb` (Debian-Version `0.3.2~beta1`). Dies ist ein Kandidatenname, kein verfügbarer Download.
 
 ```sh
-sudo apt install ./veyra_0.3.1-beta.1_amd64.deb
+sudo apt install ./virtufold_0.3.2~beta1_amd64.deb
 ```
 
-Danach **Veyra** im Anwendungsmenü starten. Der Befehl bedeutet nicht, dass das Paket bereits veröffentlicht oder für Ihr System qualifiziert ist.
+Danach **VirtuFold** im Anwendungsmenü starten. Der Befehl bedeutet nicht, dass das Paket bereits veröffentlicht oder für Ihr System qualifiziert ist.
 
 ### Windows
 
-`Veyra-0.3.1-beta.1-Windows-x64.exe` installiert benutzerspezifisch unter `%LOCALAPPDATA%\Programs\Veyra`, ohne systemweite Administratorinstallation. **Veyra** über Start öffnen. Node und QEMU sind enthalten; libvirt nicht installieren. **Open Veyra when I sign in** ist standardmäßig abgewählt. Nur auf Wunsch aktivieren; später über die Windows-Autostartverwaltung deaktivieren.
+`VirtuFold-0.3.2-beta.1-Windows-x64.exe` installiert benutzerspezifisch unter `%LOCALAPPDATA%\Programs\VirtuFold`, ohne systemweite Administratorinstallation. **VirtuFold** über Start öffnen. Node und QEMU sind enthalten; libvirt nicht installieren. **Open VirtuFold when I sign in** ist standardmäßig abgewählt. Nur auf Wunsch aktivieren; später über die Windows-Autostartverwaltung deaktivieren.
 
 ### macOS
 
-Für Intel `Veyra-0.3.1-beta.1-macOS-x86_64.pkg`, für Apple Silicon `Veyra-0.3.1-beta.1-macOS-arm64.pkg` wählen. Das Paket installiert **Veyra.app** mit Node und QEMU unter `/Applications`; über Programme starten. Einen gewünschten Login-Start über die Anmeldeobjekte des Betriebssystems hinzufügen und dort wieder entfernen. Signatur, Notarisierung und native Installation bleiben ungeprüft.
+Für Intel `VirtuFold-0.3.2-beta.1-macOS-x86_64.pkg`, für Apple Silicon `VirtuFold-0.3.2-beta.1-macOS-arm64.pkg` wählen. Das Paket installiert **VirtuFold.app** mit Node und QEMU unter `/Applications`; über Programme starten. Einen gewünschten Login-Start über die Anmeldeobjekte des Betriebssystems hinzufügen und dort wieder entfernen. Signatur, Notarisierung und native Installation bleiben ungeprüft.
 
 ### Windows-/macOS-Ablauf und Grenzen
 
@@ -34,7 +34,7 @@ Für Intel `Veyra-0.3.1-beta.1-macOS-x86_64.pkg`, für Apple Silicon `Veyra-0.3.
 
 Die erstellte VM starten. Ein natives QEMU-Fenster öffnet sich automatisch; es gibt dort keinen separaten **Open console**-Schritt. Gast installieren, herunterfahren, ISO auswerfen und vom Datenträger starten. Angeboten wird nur das Linux-BIOS-Gastprofil; Windows 11, UEFI/Secure Boot und TPM sind nicht qualifiziert.
 
-Dateien liegen unter `~/VMs/Veyra`, auf Windows unter `%USERPROFILE%\VMs\Veyra`. Das Entfernen einer ausgeschalteten VM löscht Profil, Systemdatenträger und private ISO-Kopie; die ursprüngliche ISO bleibt erhalten. **Offline** stellt keinen Netzwerkadapter bereit. **Internet (NAT)** ermöglicht ausgehende Verbindungen über QEMUs Benutzernetzwerk, aber kein gemeinsames Netz zwischen VMs und keine Auswahl einer Host-Netzwerkkarte. Eigene Netze, separate Datenträger und temporäre Arbeitsbereiche benötigen Linux.
+Dateien liegen unter `~/VMs/VirtuFold`, auf Windows unter `%USERPROFILE%\VMs\VirtuFold`. Das Entfernen einer ausgeschalteten VM löscht Profil, Systemdatenträger und private ISO-Kopie; die ursprüngliche ISO bleibt erhalten. **Offline** stellt keinen Netzwerkadapter bereit. **Internet (NAT)** ermöglicht ausgehende Verbindungen über QEMUs Benutzernetzwerk, aber kein gemeinsames Netz zwischen VMs und keine Auswahl einer Host-Netzwerkkarte. Eigene Netze, separate Datenträger und temporäre Arbeitsbereiche benötigen Linux.
 
 **Reset VM** führt nach Bestätigung einen sofortigen Reset aus; ungesicherte Daten können verloren gehen. **Shut down** fordert ein geordnetes Herunterfahren an und benötigt Gastunterstützung. Ein separater Supervisor hält direkte QEMU-Gäste beim Neustart des Managers am Leben; der Manager verbindet sich neu und liest den Zustand. Eigentumsstatus **Unknown** blockiert widersprüchliche Aktionen. Fehler/Protokolle sichern und untersuchen, keine unbekannten Sperrdateien entfernen. Native Wiederherstellung bleibt zu qualifizieren. ISO-Importe blockieren keine Energieaktionen anderer VMs.
 
@@ -50,19 +50,19 @@ npm run build
 npm start
 ```
 
-[Veyra lokal](http://127.0.0.1:1422) öffnen. Auch `npm run dev` baut und startet diesen echten Dienst. Dienst während der Arbeit laufen lassen; das Schließen des Browsers fährt Gäste nicht herunter. Den lokalen Dienst nicht ins Internet freigeben.
+[VirtuFold lokal](http://127.0.0.1:1422) öffnen. Auch `npm run dev` baut und startet diesen echten Dienst. Dienst während der Arbeit laufen lassen; das Schließen des Browsers fährt Gäste nicht herunter. Den lokalen Dienst nicht ins Internet freigeben.
 
 ### Startsymbol und optionaler Login-Start
 
 `npm run install-launcher` erzeugt unter Linux einen Menüeintrag, bei Windows-/macOS-Quellinstallationen Desktop-Befehlsdateien. Diese Entwicklungsstarter benötigen Node und den unveränderten Checkout-Pfad; sie sind von Paket-Startern zu unterscheiden.
 
-Mit `npm run install-launcher -- --autostart` aktivieren, mit `npm run install-launcher -- --disable-autostart` deaktivieren. Beim Linux-Paket `/opt/veyra/node /opt/veyra/scripts/launcher.mjs --autostart` beziehungsweise `--disable-autostart` verwenden. Das startet bei der Benutzeranmeldung, nicht vor dem Login. Nur eine Dienstinstanz kann Port 1422 belegen.
+Mit `npm run install-launcher -- --autostart` aktivieren, mit `npm run install-launcher -- --disable-autostart` deaktivieren. Beim Linux-Paket `/opt/virtufold/node /opt/virtufold/scripts/launcher.mjs --autostart` beziehungsweise `--disable-autostart` verwenden. Das startet bei der Benutzeranmeldung, nicht vor dem Login. Nur eine Dienstinstanz kann Port 1422 belegen.
 
 ## Ressourcen finden
 
 ![Übersicht mit fiktiven Labordaten](images/overview.png)
 
-**Lab Overview** zeigt Host-Ressourcen; **Refresh host** liest ihren aktuellen Zustand. In **Virtual Machines** nach Namen/Netz suchen und nach Zustand filtern. Eine angezeigte libvirt-VM gehört nicht automatisch einschließlich aller Dateien Veyra. Für Installation und Entfernen die persistenten Veyra-Steuerelemente verwenden.
+**Lab Overview** zeigt Host-Ressourcen; **Refresh host** liest ihren aktuellen Zustand. In **Virtual Machines** nach Namen/Netz suchen und nach Zustand filtern. Eine angezeigte libvirt-VM gehört nicht automatisch einschließlich aller Dateien VirtuFold. Für Installation und Entfernen die persistenten VirtuFold-Steuerelemente verwenden.
 
 ## Netzwerk und Subnetz unter Linux erstellen
 
@@ -88,7 +88,7 @@ Jedes Subnetz erhält ein separates libvirt-Netz mit Host-Gateway und DHCP. Rout
 6. Gast herunterfahren. Bei **shut off** **Eject ISO**, danach **Start VM** wählen, um vom installierten Datenträger zu starten.
 7. **Reboot VM** oder **Shut down** benötigen Gastunterstützung. Abschluss mit **Refresh VMs** oder **Refresh host** prüfen und ausreichend warten.
 
-Persistente Definitionen und Datenträger bleiben nach Browserschließung erhalten. Das Entfernen einer ausgeschalteten Veyra-VM löscht ihren Systemdatenträger und die private ISO-Kopie, nicht die ursprüngliche ISO oder separate Datenträger. Wichtige Daten vorher sichern. Verwaltete Datenträger nicht als Basisdateien anderer Images verwenden oder gleichzeitig mit anderen Werkzeugen bearbeiten.
+Persistente Definitionen und Datenträger bleiben nach Browserschließung erhalten. Das Entfernen einer ausgeschalteten VirtuFold-VM löscht ihren Systemdatenträger und die private ISO-Kopie, nicht die ursprüngliche ISO oder separate Datenträger. Wichtige Daten vorher sichern. Verwaltete Datenträger nicht als Basisdateien anderer Images verwenden oder gleichzeitig mit anderen Werkzeugen bearbeiten.
 
 ## Separate Datenträger unter Linux
 
@@ -130,4 +130,4 @@ Eigentum wird für die Dienstsitzung geführt. Vor Dienstneustart zuerst tempor�
 | Entfernen/Trennen verweigert | Herunterfahren und zuerst Referenzen auflösen; Fehler sichern. |
 | Veralteter Zustand | Aktualisieren und auf geordnete Gastaktionen warten. |
 
-Fehlerberichte sollen Veyra-Version, Host-Betriebssystem, Aktion und Fehlermeldung enthalten. Private Namen, Pfade und Gastinformationen aus geteilten Protokollen/Abbildungen entfernen. Reale Linux-Tests decken Installation, Datenträgerstart/I/O, Netzwerk, Manager-/Gastneustart und Herunterfahren ab, nicht Produktionsreife oder jeden Gast. Ressourcen nie nur nach Namenspräfix bereinigen und unbekannte Eigentumssperren nicht löschen; für Wiederherstellung genaue Identitäten bewahren.
+Fehlerberichte sollen VirtuFold-Version, Host-Betriebssystem, Aktion und Fehlermeldung enthalten. Private Namen, Pfade und Gastinformationen aus geteilten Protokollen/Abbildungen entfernen. Reale Linux-Tests decken Installation, Datenträgerstart/I/O, Netzwerk, Manager-/Gastneustart und Herunterfahren ab, nicht Produktionsreife oder jeden Gast. Ressourcen nie nur nach Namenspräfix bereinigen und unbekannte Eigentumssperren nicht löschen; für Wiederherstellung genaue Identitäten bewahren.
