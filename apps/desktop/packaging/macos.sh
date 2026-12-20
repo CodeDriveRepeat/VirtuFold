@@ -1,13 +1,45 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-brew install qemu dylibbundler
+if [[ $(uname -m) == x86_64 ]]; then
+  # Intel runners lack current QEMU bottles. Reuse the installed GLib toolchain.
+  brew install dylibbundler
+  prefix="$RUNNER_TEMP/veyra-runtime"
+  python3 -m venv "$prefix"
+  source "$prefix/bin/activate"
+  python -m pip install meson ninja setuptools wheel
+  export PKG_CONFIG_PATH="$prefix/lib/pkgconfig:/usr/local/lib/pkgconfig"
+  pkg-config --modversion glib-2.0
+  (
+    cd "$RUNNER_TEMP"
+    # Source checksums from Homebrew/core a96624b97ecc9b9e113c3ffcfe053fcfcc556fea
+    unpack() {
+      curl -fLsS --retry 3 "$1" -o "$2.tar"
+      echo "$3  $2.tar" | shasum -a 256 -c -
+      mkdir "$2"
+      tar xf "$2.tar" -C "$2" --strip-components=1
+    }
+    unpack https://gitlab.freedesktop.org/slirp/libslirp/-/archive/v4.9.8/libslirp-v4.9.8.tar.gz slirp 8e6419aba575d9b35a188ae3c1f2c4ba5140469100823561122bd890e5b94bae
+    unpack https://cairographics.org/releases/pixman-0.46.4.tar.gz pixman d09c44ebc3bd5bee7021c79f922fe8fb2fb57f7320f55e97ff9914d2346a591c
+    for lib in slirp pixman; do
+      meson setup "$lib-build" "$lib" --prefix="$prefix" --libdir=lib --buildtype=release --default-library=static
+      meson install -C "$lib-build"
+    done
+    unpack https://download.qemu.org/qemu-11.1.4.tar.xz qemu 2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458
+    cd qemu
+    ./configure --prefix="$prefix" --target-list=x86_64-softmmu --disable-download --disable-docs --disable-guest-agent --enable-slirp --enable-cocoa --enable-tcg
+    make -j"$(sysctl -n hw.ncpu)" install
+    cp COPYING "$prefix/"
+  )
+else
+  brew install qemu dylibbundler
+  prefix=$(brew --prefix qemu)
+fi
 app=stage/Veyra.app/Contents
 dir="$app/Resources"
 mkdir -p "$app/MacOS" "$dir/qemu/lib" installers
 cp -R dist scripts ../../docs/user "$dir/"
 cp "$(command -v node)" "$dir/node"
-prefix=$(brew --prefix qemu)
 cp -R "$prefix/share/qemu" "$dir/qemu/share"
 cp "$prefix/bin/qemu-system-x86_64" "$prefix/bin/qemu-img" "$dir/qemu/"
 chmod u+w "$dir/qemu/"qemu-*
