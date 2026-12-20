@@ -2,7 +2,7 @@
 import {execFile,spawn} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import {promisify} from 'node:util';
-import {createInterface} from 'node:readline';
+import {monitor} from './qmp.mjs';
 import {mkdir,readFile,readdir,writeFile,rename,copyFile,unlink,rmdir,open,lstat} from 'node:fs/promises';
 import {homedir} from 'node:os';
 import path from 'node:path';
@@ -20,10 +20,24 @@ async function list(){
  const rows=[];
  for(const id of (await readdir(home)).filter(v=>validId.test(v))){
   const dir=path.join(home,id);
-  if(!(await lstat(dir)).isDirectory())throw Error('Expected a VM directory');
-  const profile=JSON.parse(await readFile(path.join(dir,'machine.json'),'utf8'));
-  if(profile.id!==id) throw Error('Invalid VM identity');
-  rows.push({...profile,state:running.has(id)?'running':'shut off',disk:path.join(dir,'disk.qcow2'),iso:path.join(dir,'installer.iso'),networks:[profile.network]});
+  try{
+   if(!(await lstat(dir)).isDirectory())throw Error('Expected a VM directory');
+   const profile=JSON.parse(await readFile(path.join(dir,'machine.json'),'utf8'));
+   const {name,cpu,ram,size,network,media,bytes}=profile;
+   const disk=path.join(dir,'disk.qcow2'),iso=path.join(dir,'installer.iso');
+   validate({name,cpu,ram,size,iso});
+   if(profile.id!==id || !modes.includes(network) || typeof media!=='boolean' || !Number.isSafeInteger(bytes) || bytes<0)
+    throw Error('Invalid VM profile');
+   const session=running.get(id);
+   const locked=await lstat(path.join(dir,'running.lock')).catch(error=>{
+    if(error.code!=='ENOENT')throw error;
+   });
+   const error=session?.error || session?.qmp.error || (!session && locked ? 'VM ownership is unresolved. Check for a surviving QEMU process.' : undefined);
+   const state=error?'unknown':session?.state ?? 'shut off';
+   rows.push({id,name,cpu,ram,size,network,media,bytes,state,error,disk,iso,networks:[network]});
+  }catch{
+   rows.push({id,name:id,state:'unknown',networks:[],error:'Cannot read VM profile. Check the VM folder and machine.json.'});
+  }
  }
  return rows;
 }
@@ -34,29 +48,33 @@ async function launch(row,dir){
  // An interrupted manager must never mistake a surviving guest for a stopped VM.
  const lock=path.join(dir,'running.lock');
  await mkdir(lock);
- const child=spawn(binary('qemu-system-x86_64'),args,{cwd:dir,windowsHide:true});
- running.set(row.id,child);
- let reason='';
- child.stderr.on('data',data=>{reason=(reason+data).slice(-1024)});
- child.stdin.on('error',()=>{});
- await new Promise((resolve,reject)=>{
-  const timer=setTimeout(()=>{child.kill();reject(Error('QEMU startup timed out'))},30000);
-  const finish=err=>{
-    clearTimeout(timer);
-    if(!running.delete(row.id))return;
-    rmdir(lock).catch(error=>console.error(error.message));
-    reject(err);
-  };
-  child.once('error',finish);
-  child.once('exit',()=>finish(Error(reason||'QEMU exited')));
-  createInterface({input:child.stdout}).on('line',line=>{
-    try{
-      const event=JSON.parse(line);
-      if(event.QMP)child.stdin.write('{"execute":"qmp_capabilities"}\n');
-      if('return' in event){clearTimeout(timer);resolve()}
-    }catch{ /* Discard non-protocol diagnostics. */ }
-  });
+ let child;
+ try{
+  child=spawn(binary('qemu-system-x86_64'),args,{cwd:dir,windowsHide:true});
+ }catch(error){
+  await rmdir(lock);
+  throw error;
+ }
+ const session={qmp:monitor(child),state:'starting'};
+ running.set(row.id,session);
+ // Only process termination releases ownership. Monitor loss alone is inconclusive.
+ session.closed=new Promise(resolve=>{
+  function release(){
+   if(running.get(row.id)!==session)return;
+   running.delete(row.id);
+   rmdir(lock).catch(error=>console.error(error.message)).then(resolve);
+  }
+  child.once('exit',release);
+  child.once('close',release); // Failed spawn can skip exit.
  });
+ try{
+  await session.qmp.ready();
+  if(session.qmp.error || running.get(row.id)!==session)throw Error(session.qmp.error||'QEMU exited during startup');
+  session.state='running';
+ }catch(error){
+  session.error=error.message;
+  throw error;
+ }
 }
 export async function direct(action,id,data){
  const rows=await list();
@@ -64,6 +82,7 @@ export async function direct(action,id,data){
  if(action==='inventory'){
   const disks=[],volumes=[];
   for(const row of rows){
+    if(!row.disk)continue;
     disks.push({vm:row.name,target:'vda',kind:'disk',file:row.disk});
     volumes.push({name:row.name+'.qcow2',size:row.size*2**30,file:row.disk});
     if(row.media){
@@ -71,14 +90,14 @@ export async function direct(action,id,data){
       volumes.push({name:row.name+'.iso',size:row.bytes,file:row.iso});
     }
   }
-  return {direct:true,machines:rows,networks:modes.map(name=>({id:name,name,active:true,mode:name,ranges:[]})),nics:[],volumes,disks};
+  return {direct:true,machines:rows,networks:[],networkModes:modes,nics:[],volumes,disks};
  }
  if(action==='create'){
   validate(data);
   if(!modes.includes(data.network)||rows.some(r=>r.name===data.name))throw Error('Check the network and use a unique VM name.');
   const {name,cpu,ram,size,network}=data;
   id=randomUUID();
-  const dir=path.join(home,id);
+  const dir=path.join(home,'.creating-'+id);
   await mkdir(dir,{mode:0o700});
   try{
     const media=path.join(dir,'installer.iso');
@@ -92,16 +111,19 @@ export async function direct(action,id,data){
     }finally{await file.close()}
     await promisify(execFile)(binary('qemu-img'),['create','-f','qcow2','disk.qcow2',size+'G'],{cwd:dir,windowsHide:true});
     await writeFile(path.join(dir,'machine.json'),JSON.stringify({id,name,cpu,ram,size,network,bytes,media:true}));
+    await rename(dir,path.join(home,id));
     return {id};
   }catch(error){await removeFiles(dir);throw error}
  }
  const row=rows.find(v=>v.id===id);
  if(!row)throw Error('Unknown machine');
  const dir=path.join(home,id);
- const child=running.get(id);
- if(child){
-   if(!['shutdown','reboot'].includes(action))throw Error('Shut down the VM first');
-   child.stdin.write(JSON.stringify({execute:action==='reboot'?'system_reset':'system_powerdown'})+'\n');
+ if(row.error)throw Error(row.error);
+ const session=running.get(id);
+ if(session){
+   if(session.state!=='running'||!['shutdown','reboot'].includes(action))throw Error('Shut down the VM first');
+   await session.qmp.control(action);
+   if(action==='shutdown')await session.closed;
  }else if(action==='start')await launch(row,dir);
  else if(action==='eject'||action==='remove'){
    const lock=path.join(dir,'running.lock');

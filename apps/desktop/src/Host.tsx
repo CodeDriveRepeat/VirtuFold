@@ -2,6 +2,7 @@ import { useState } from "react";
 
 export type Host = {
   direct?: boolean;
+  networkModes?: string[];
   machines: {
     id: string;
     name: string;
@@ -37,9 +38,9 @@ export function Networks({
   const [mode, setMode] = useState("internal");
   return (
     <>
-      <h1>{subnets ? "Subnets" : "Virtual networks"}</h1>
+      <h1>{subnets ? "Network address ranges" : "Virtual networks"}</h1>
       <p>
-        Each new network has a private IPv4 subnet. The first address is the
+        Each new network has one private IPv4 subnet. Independent subnet creation is not available yet. The first address is the
         host gateway. DHCP assigns the remaining usable addresses.
       </p>
       <section className="host-resources">

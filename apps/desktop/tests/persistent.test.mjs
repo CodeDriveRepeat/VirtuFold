@@ -44,3 +44,35 @@ test("ISO provisioning rolls back its volumes after failed definition and preser
   assert.deepEqual([...volumes], ["foreign.qcow2"]);
   assert.deepEqual(await readdir(path.join(dir, "veyra/machines")), []);
 });
+
+test('interrupted removal resumes after undefine and one deleted volume',async(t)=>{
+ const registry=await mkdtemp(path.join(tmpdir(),'veyra-recovery-'));t.after(()=>rm(registry,{recursive:true,force:true}));
+ const {persistentVMs}=await import('../scripts/persistent-vms.mjs');
+ const id='11111111-1111-4111-8111-111111111111',row={id,name:'owned',disk:'/pool/owned.qcow2',iso:'/pool/owned.iso',phase:'ready'};
+ await writeFile(path.join(registry,id+'.json'),JSON.stringify(row));
+ let exists=true,failed=false;const vols=new Map([['veyra-'+id+'.qcow2',row.disk],['veyra-'+id+'.iso',row.iso]]);const checks=[];
+ const options={registry,storageCheck:async paths=>checks.push(paths)};
+ async function vir(cmd,arg){
+  if(cmd==='list')return exists?id:'';
+  if(cmd==='domname')return row.name;if(cmd==='domstate')return 'shut off';
+  if(cmd==='vol-list')return [...vols.keys()].join('\n');if(cmd==='vol-path')return vols.get(arg);
+  if(cmd==='undefine'){exists=false;return '';}
+  if(cmd==='vol-delete'){if(arg.endsWith('.iso')&&!failed){failed=true;throw Error('injected deletion failure');}vols.delete(arg);}
+  return '';
+ }
+ await assert.rejects(persistentVMs('remove',id,null,vir,options),/injected/);assert.equal(exists,false);assert.equal(vols.size,1);
+ const entries=await persistentVMs('list',null,null,vir,options);assert.equal(entries[0].state,'unknown');assert.equal(entries[0].recoverableRemoval,true);
+ await persistentVMs('remove',id,null,vir,options);assert.equal(vols.size,0);assert.deepEqual(await readdir(registry),[]);assert.ok(checks.length>=3);
+});
+
+test('corrupt registry entry is isolated and unknown storage identity blocks recovery',async(t)=>{
+ const registry=await mkdtemp(path.join(tmpdir(),'veyra-corrupt-'));t.after(()=>rm(registry,{recursive:true,force:true}));
+ const {persistentVMs}=await import('../scripts/persistent-vms.mjs');
+ const id='22222222-2222-4222-8222-222222222222';
+ await writeFile(path.join(registry,id+'.json'),'{invalid');
+ const list=await persistentVMs('list',null,null,()=>assert.fail('no host call'),{registry});assert.equal(list.length,1);assert.equal(list[0].state,'unknown');assert.equal(list[0].recoverableRemoval,false);
+ await writeFile(path.join(registry,id+'.json'),JSON.stringify({id,name:'owned',phase:'creating',pendingVolume:'veyra-'+id+'.qcow2'}));
+ await assert.rejects(persistentVMs('remove',id,null,()=>assert.fail('no host call'),{registry}),/manual identity/);
+ await writeFile(path.join(registry,id+'.json'),JSON.stringify({id,name:'owned',phase:'removing',disk:'/expected',iso:null}));
+ await assert.rejects(persistentVMs('remove',id,null,async cmd=>cmd==='list'?'':cmd==='vol-list'?'veyra-'+id+'.qcow2':'/foreign',{registry,storageCheck:()=>assert.fail('identity must be checked first')}),/Storage identity changed/);
+});
