@@ -1,0 +1,26 @@
+**/node_modules/
+**/dist/
+**/target/
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
+**/src-tauri/gen/
+**/test-evidence/
+
+# Local agent roles and coding assistant instructions
+.agents/
+[Aa][Gg][Ee][Nn][Tt][Ss].[Mm][Dd]
+.github/agents/
+.github/instructions/
+.github/prompts/
+.github/skills/
+.github/copilot-*
+[Cc][Oo][Pp][Ii][Ll][Oo][Tt]-[Ii][Nn][Ss][Tt][Rr][Uu][Cc][Tt][Ii][Oo][Nn][Ss].[Mm][Dd]
+*.agent.md
+*.instructions.md
+*.prompt.md
+.codex/
+.claude/
+CLAUDE.md
+.cursor/
+.cursorrules
