@@ -1,0 +1,33 @@
+{
+  "orca": "46.1",
+  "atspi": "2.52.0",
+  "browser": "160.0.8195.19 headed",
+  "bus": "private dbus-run-session",
+  "preferences": "disposable --user-prefs; GSETTINGS_BACKEND=memory",
+  "initial_desktop_attempt": "AT-SPI: Unable to open bus connection; configured socket missing",
+  "steps": [
+    "Settings loaded before Orca launch",
+    "Choose theme focus",
+    "Enter",
+    "Tab",
+    "Enter"
+  ],
+  "observed_requested_speech": [
+    "Screen reader on.",
+    "expanded"
+  ],
+  "audible_output_verified": false,
+  "braille_output_verified": false,
+  "qualification": "partial real Orca event/requested-speech evidence; inactive frame state limits reliability",
+  "sanitized_debug_excerpt": [
+    "13:10:36.170220 - ORCA: Launching version 46.1 AT-SPI2 version: 2.52.0 Session: x11 zorin",
+    "13:10:36.249128 - SPEECH OUTPUT: 'Screen reader on.' {'established': False, 'family': {'name': None, 'gender': None, 'lang': None, 'dialect': None, 'variant': None}}",
+    "13:10:36.249132 - SPEECH DISPATCHER: Speaking 'Screen reader on.' as string",
+    "13:10:36.268439 - FOCUS MANAGER: [frame: 'Veyra \u00b7 Virtualization Manager - Google Chrome for Testing'] from [application: 'Google Chrome for Testing'] lacks active state",
+    "13:10:41.094111 - FOCUS MANAGER: [frame: 'Veyra \u00b7 Virtualization Manager - Google Chrome for Testing'] from [application: 'Google Chrome for Testing'] lacks active state",
+    "13:10:41.096364 - FOCUS MANAGER: [frame: 'Veyra \u00b7 Virtualization Manager - Google Chrome for Testing'] from [application: 'Google Chrome for Testing'] lacks active state",
+    "13:10:42.587932 - SPEECH OUTPUT: 'expanded' {'established': False, 'family': {'name': None, 'gender': None, 'lang': None, 'dialect': None, 'variant': None}}",
+    "13:10:42.587936 - SPEECH DISPATCHER: Speaking 'expanded' as string",
+    "13:10:42.596835 - FOCUS MANAGER: [frame: 'Veyra \u00b7 Virtualization Manager - Google Chrome for Testing'] from [application: 'Google Chrome for Testing'] lacks active state"
+  ]
+}
