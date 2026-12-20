@@ -8,7 +8,7 @@ for (const kind of ['network','disk']) {
    const req=route.request(), method=req.method();
    if(req.url().endsWith('/host/inventory'))return route.fulfill({json:inventory});
    if(req.url().endsWith('/session')) return route.fulfill({json:{token:'test-token'}});
-   if(method!=='GET') {expect(req.headers()['x-veyra-token']).toBe('test-token');mutations.push(method);}
+   if(method!=='GET') {expect(req.headers()['x-virtufold-token']).toBe('test-token');mutations.push(method);}
    if(method==='POST')rows=[{id:'test-id',name:'temporary-test',detail:'Isolated test resource'}];
    if(method==='DELETE')rows=[];
    return route.fulfill({json:method==='GET'?rows:{ok:true}});

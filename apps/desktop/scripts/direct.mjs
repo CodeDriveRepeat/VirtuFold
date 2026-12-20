@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 import {validate} from './persistent-vms.mjs';
 import {contracts,requireOperation,operationError} from './capabilities.mjs';
 
-const home=path.join(homedir(),'VMs','Veyra');
+const home=path.join(homedir(),'VMs','VirtuFold');
 const runtime=fileURLToPath(new URL('../qemu/', import.meta.url));
 const binary=name=>path.join(runtime,name+(process.platform==='win32'?'.exe':''));
 const qemu=binary('qemu-system-x86_64');

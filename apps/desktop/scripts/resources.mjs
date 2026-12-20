@@ -15,7 +15,7 @@ export function createResources(deps = {}) {
  validateKind(kind);
  if (method === 'GET') return [...owned.values()].filter(r => r.kind === kind);
  if (method === 'POST') {
-  const id = randomUUID(), name = `veyra-test-${id}`, dir = await makeTemp(path.join(tmpdir(), 'veyra-resource-'));
+  const id = randomUUID(), name = `virtufold-test-${id}`, dir = await makeTemp(path.join(tmpdir(), 'virtufold-resource-'));
   try {
    let resource;
    if (kind === 'network') {

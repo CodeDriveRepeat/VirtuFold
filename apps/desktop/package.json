@@ -1,12 +1,12 @@
 {
-  "name": "veyra-desktop-preview",
+  "name": "virtufold-desktop-preview",
   "private": true,
-  "version": "0.3.1-beta.1",
+  "version": "0.3.2-beta.1",
   "type": "module",
   "scripts": {
     "dev": "npm run build && node scripts/serve.mjs",
     "build": "tsc -b && vite build && node scripts/notices.mjs",
-    "tauri": "node -e \"console.error('The disconnected Tauri preview is retired. Run npm start for the real Veyra manager.'); process.exit(1)\"",
+    "tauri": "node -e \"console.error('The disconnected Tauri preview is retired. Run npm start for the real VirtuFold manager.'); process.exit(1)\"",
     "start": "node scripts/serve.mjs",
     "install-launcher": "node scripts/launcher.mjs",
     "test:unit": "node --test tests/*.test.mjs",

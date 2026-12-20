@@ -6,7 +6,7 @@ export function HostResources({ kind }: { kind: 'network' | 'disk' }) {
   setBusy(true); setError('');
   try {
    const session = await fetch('/api/session').then(r => r.json());
-   const response = await fetch(`/api/resources/${kind}${id ? '/' + id : ''}`, { method, headers: { 'X-Veyra-Token': session.token } });
+   const response = await fetch(`/api/resources/${kind}${id ? '/' + id : ''}`, { method, headers: { 'X-VirtuFold-Token': session.token } });
    const data = await response.json(); if (!response.ok) throw new Error(data.error);
    const listResponse = await fetch(`/api/resources/${kind}`);
    const list = await listResponse.json();

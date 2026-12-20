@@ -47,7 +47,7 @@ export function PersistentVMs({
       const read=++reads.current;
       const response = await apiFetch(endpoint, {signal});
       if (!response.headers.get("content-type")?.includes("application/json"))
-        throw Error("Launch the local Veyra service with npm start.");
+        throw Error("Launch the local VirtuFold service with npm start.");
       const rows = await response.json();
       if (!response.ok) throw Error(rows.error);
       if (!Array.isArray(rows)) throw Error("Invalid VM inventory. Refresh VMs to retry.");
@@ -61,7 +61,7 @@ export function PersistentVMs({
         if (!session.ok) throw Error(sessionError || "Could not open local session");
         const response = await apiFetch(endpoint + (action === "create" ? "" : action), {
           method: "POST", signal,
-          headers: {"X-Veyra-Token": token, "Content-Type": "application/json"},
+          headers: {"X-VirtuFold-Token": token, "Content-Type": "application/json"},
           body: JSON.stringify(data),
         });
         if (!response.ok) throw Error((await response.json()).error);
@@ -156,7 +156,7 @@ export function PersistentVMs({
             ))}
           </select>
         </label>
-        {capabilities.acceleratorSelection && <><label>Accelerator<select name="accelerator" aria-label="Accelerator" required value={accelerator} onChange={e=>setAccelerator(e.target.value)}><option value="">Choose explicitly</option>{accelerators.map(a=><option value={a.id} key={a.id} disabled={!a.available}>{a.id}{a.available?'':' · unavailable'}</option>)}</select></label><div>{accelerators.map(a=><p key={a.id}>{a.id}: {a.reason}</p>)}<p>Unavailable or unknown accelerators block creation. Software emulation must be selected explicitly; Veyra does not silently fall back.</p></div></>}
+        {capabilities.acceleratorSelection && <><label>Accelerator<select name="accelerator" aria-label="Accelerator" required value={accelerator} onChange={e=>setAccelerator(e.target.value)}><option value="">Choose explicitly</option>{accelerators.map(a=><option value={a.id} key={a.id} disabled={!a.available}>{a.id}{a.available?'':' · unavailable'}</option>)}</select></label><div>{accelerators.map(a=><p key={a.id}>{a.id}: {a.reason}</p>)}<p>Unavailable or unknown accelerators block creation. Software emulation must be selected explicitly; VirtuFold does not silently fall back.</p></div></>}
         <label>
           Virtual CPUs
           <input

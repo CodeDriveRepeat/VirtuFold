@@ -13,10 +13,10 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
-if (process.getuid?.() === 0) throw Error("Run Veyra as your desktop user.");
+if (process.getuid?.() === 0) throw Error("Run VirtuFold as your desktop user.");
 const exec = promisify(execFile);
 const root = path.resolve(fileURLToPath(new URL("../dist/", import.meta.url)));
-const port = Number(process.env.VEYRA_PORT || 1422),
+const port = Number(process.env.VIRTUFOLD_PORT || 1422),
   origin = `http://127.0.0.1:${port}`,
   token = randomBytes(32).toString("hex");
 async function virsh(...args) {
@@ -53,9 +53,9 @@ const server = http.createServer(async (req, res) => {
     return json(403, { error: "Local requests only" });
   try {
     if (req.url?.startsWith('/api/')) {
-      if (native ? req.headers["x-veyra-key"] !== token : !(await localPeer(req.socket))) return json(403,{error:'The browser and Veyra must use the same Linux account.'});
+      if (native ? req.headers["x-virtufold-key"] !== token : !(await localPeer(req.socket))) return json(403,{error:'The browser and VirtuFold must use the same Linux account.'});
       if (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin')
-        return json(403,{error:'Open Veyra directly.'});
+        return json(403,{error:'Open VirtuFold directly.'});
       if (req.method !== 'GET' && req.headers.origin !== origin)
         return json(403,{error:'Invalid request origin'});
     }
@@ -66,7 +66,7 @@ const server = http.createServer(async (req, res) => {
         if(req.url==='/api/persistent-vms')return json(200,await direct('list'));
       }
       const route=req.url.match(/^\/api\/(?:persistent-vms|vms)\/([a-f0-9-]{36})\/(start|shutdown|reboot|eject|remove)$/);
-      if(req.method==='POST' && (route||req.url==='/api/persistent-vms') && req.headers['x-veyra-token']===token){
+      if(req.method==='POST' && (route||req.url==='/api/persistent-vms') && req.headers['x-virtufold-token']===token){
         let body='';
         req.setEncoding('utf8');
         for await(const chunk of req){body+=chunk;if(body.length>8192)return json(413,{error:'Request too large'})}
@@ -86,7 +86,7 @@ const server = http.createServer(async (req, res) => {
         return json(405, { error: "Invalid method" });
       if (
         !read &&
-        (req.headers["x-veyra-token"] !== token ||
+        (req.headers["x-virtufold-token"] !== token ||
           req.headers.origin !== origin)
       )
         return json(403, { error: "Invalid session" });
@@ -125,7 +125,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method !== "POST")
         return json(405, { error: "Unsupported method" });
       if (
-        req.headers["x-veyra-token"] !== token ||
+        req.headers["x-virtufold-token"] !== token ||
         req.headers.origin !== origin
       )
         return json(403, { error: "Invalid session" });
@@ -157,7 +157,7 @@ const server = http.createServer(async (req, res) => {
       requireOperation(capabilities,"temporaryVM",req.method);
       if (!["GET", "POST", "DELETE"].includes(req.method))
         return json(405, { error: "Unsupported method" });
-      if (req.method !== "GET" && req.headers["x-veyra-token"] !== token)
+      if (req.method !== "GET" && req.headers["x-virtufold-token"] !== token)
         return json(403, { error: "Invalid session" });
       let body = "";
       for await (const chunk of req) {
@@ -184,7 +184,7 @@ const server = http.createServer(async (req, res) => {
       requireOperation(capabilities,"resource",req.method);
       if (!["GET", "POST", "DELETE"].includes(req.method))
         return json(405, { error: "Unsupported method" });
-      if (req.method !== "GET" && req.headers["x-veyra-token"] !== token)
+      if (req.method !== "GET" && req.headers["x-virtufold-token"] !== token)
         return json(403, { error: "Invalid session" });
       const operation = () =>
         resources(req.method, resourceRoute[1], resourceRoute[2], virsh);
@@ -212,7 +212,7 @@ const server = http.createServer(async (req, res) => {
       /^\/api\/vms\/([a-f0-9-]{36})\/(start|shutdown)$/,
     );
     if (match && req.method === "POST") {
-      if (req.headers["x-veyra-token"] !== token)
+      if (req.headers["x-virtufold-token"] !== token)
         return json(403, { error: "Invalid session" });
       requireOperation(capabilities,"vm",match[2]);
       await mutate(() => virsh(match[2], match[1]), ...vmKeys(match[2],match[1]));
@@ -263,6 +263,6 @@ server.on("error", (error) => {
   process.exitCode = 1;
 });
 server.listen(port, "127.0.0.1", () => {
-  console.log(`Veyra: ${origin}`);
+  console.log(`VirtuFold: ${origin}`);
   if (!process.argv.includes("--no-open")) openBrowser();
 });

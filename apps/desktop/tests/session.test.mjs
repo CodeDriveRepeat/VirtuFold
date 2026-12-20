@@ -8,7 +8,7 @@ import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 
 test('a new manager reconnects to the surviving guest and observes its current status',async t=>{
- const dir=await mkdtemp(path.join(tmpdir(),'veyra-session-'));
+ const dir=await mkdtemp(path.join(tmpdir(),'virtufold-session-'));
  let pid;
  t.after(async()=>{
   if(pid)try{process.kill(pid)}catch(error){if(error.code!=='ESRCH')throw error}

@@ -1,8 +1,10 @@
-# Guide utilisateur de Veyra
+# Guide utilisateur de VirtuFold
 
-[English](en.md) · [Español](es.md)
+[English](en.md) · [Français](fr.md) · [Español](es.md) · [Italiano](it.md) · [Deutsch](de.md)
 
-Veyra permet de gérer des machines virtuelles, des réseaux et des disques locaux. Il s'adresse à toute personne souhaitant créer un laboratoire ou apprendre à administrer une infrastructure. Le moteur Linux commande de vraies ressources QEMU/KVM par libvirt système ; les paquets bêta Windows/macOS utilisent directement QEMU inclus. Lisez les confirmations : certaines actions modifient ou suppriment les données des machines invitées.
+**Nouveau nom VirtuFold, 2026-12-20 :** ce manuel décrit le candidat source 0.3.2-beta.1. Aucune version VirtuFold n’est publiée. Le brouillon privé Veyra 0.3.1-beta.1 et ses artefacts vérifiés conservent leurs noms et leurs octets. La qualification reste **NO-GO pour la publication**. Les chemins et identifiants utilisent désormais VirtuFold/virtufold ; aucune migration des anciennes données Veyra n’est effectuée. Les captures antérieures conservent l’ancien nom. Voir l’[état de la documentation](../README.md).
+
+VirtuFold permet de gérer des machines virtuelles, des réseaux et des disques locaux. Il s'adresse à toute personne souhaitant créer un laboratoire ou apprendre à administrer une infrastructure. Le moteur Linux commande de vraies ressources QEMU/KVM par libvirt système ; les paquets bêta Windows/macOS utilisent directement QEMU inclus. Lisez les confirmations : certaines actions modifient ou suppriment les données des machines invitées.
 
 Les captures montrent l'interface réelle avec des données fictives de documentation. Les noms des boutons restent en anglais dans cette version.
 
@@ -12,23 +14,25 @@ Linux utilise KVM et libvirt système. Le prototype Windows/macOS utilise QEMU x
 
 Lorsque le paquet Debian/Ubuntu prévu sera disponible :
 
+La compilation Linux produit `virtufold_0.3.2~beta1_amd64.deb` (Version Debian `0.3.2~beta1`). Ce nom désigne un candidat, pas un téléchargement disponible.
+
 ```sh
-sudo apt install ./veyra_0.3.1~beta1_amd64.deb
+sudo apt install ./virtufold_0.3.2~beta1_amd64.deb
 ```
 
-Ce nom désigne un artefact bêta prévu, sans garantir sa publication ni sa qualification sur votre système. Consultez les instructions et la somme de contrôle de la version. Après installation, ouvrez **Veyra** dans le menu des applications.
+Ce nom désigne un artefact bêta prévu, sans garantir sa publication ni sa qualification sur votre système. Consultez les instructions et la somme de contrôle de la version. Après installation, ouvrez **VirtuFold** dans le menu des applications.
 
 ### Paquet candidat Windows
 
-Lancez l’installateur candidat **Veyra-0.3.1-beta.1-Windows-x64.exe** fourni par le projet. Il installe l’application pour votre compte dans `%LOCALAPPDATA%\Programs\Veyra`, sans installation administrateur pour tout le système. Ouvrez **Veyra** depuis Démarrer. Node et QEMU sont inclus ; n’installez pas libvirt. L’option **Open Veyra when I sign in** est décochée par défaut. Cochez-la seulement si souhaité ; désactivez ensuite cette entrée avec les contrôles de démarrage Windows.
+Lancez l’installateur candidat **VirtuFold-0.3.2-beta.1-Windows-x64.exe** fourni par le projet. Il installe l’application pour votre compte dans `%LOCALAPPDATA%\Programs\VirtuFold`, sans installation administrateur pour tout le système. Ouvrez **VirtuFold** depuis Démarrer. Node et QEMU sont inclus ; n’installez pas libvirt. L’option **Open VirtuFold when I sign in** est décochée par défaut. Cochez-la seulement si souhaité ; désactivez ensuite cette entrée avec les contrôles de démarrage Windows.
 
 ### Paquet candidat macOS
 
-Ouvrez **Veyra-0.3.1-beta.1-macOS-<architecture>.pkg**, adapté à votre architecture. Il installe **Veyra.app** dans `/Applications`. Lancez-la depuis Applications. Node et QEMU sont inclus. Signature, notarisation et vérification native restent en attente ; ne contournez pas un avertissement de sécurité pour une version non fiable. Pour un lancement à la connexion, ajoutez Veyra dans les éléments d’ouverture du système ; retirez cet élément pour désactiver l’option.
+Ouvrez **VirtuFold-0.3.2-beta.1-macOS-x86_64.pkg / VirtuFold-0.3.2-beta.1-macOS-arm64.pkg**, adapté à votre architecture. Il installe **VirtuFold.app** dans `/Applications`. Lancez-la depuis Applications. Node et QEMU sont inclus. Signature, notarisation et vérification native restent en attente ; ne contournez pas un avertissement de sécurité pour une version non fiable. Pour un lancement à la connexion, ajoutez VirtuFold dans les éléments d’ouverture du système ; retirez cet élément pour désactiver l’option.
 
 ### Utilisation et limites Windows/macOS
 
-Dans **Virtual Machines → Install from ISO**, saisissez nom et chemin absolu de l’ISO, choisissez CPU, mémoire et disque, puis **Offline** ou **Internet (NAT)** dans **Virtual network**. Créez et démarrez la VM. Une fenêtre QEMU native s’ouvre automatiquement, sans commande **Open console** séparée. Installez l’invité, arrêtez-le, éjectez l’ISO et redémarrez depuis le disque. Les fichiers sont dans `~/VMs/Veyra` (`%USERPROFILE%\VMs\Veyra` sous Windows). La suppression d’une VM arrêtée retire profil, disque système et copie privée du support ; l’ISO source reste intacte.
+Dans **Virtual Machines → Install from ISO**, saisissez nom et chemin absolu de l’ISO, choisissez CPU, mémoire et disque, puis **Offline** ou **Internet (NAT)** dans **Virtual network**. Créez et démarrez la VM. Une fenêtre QEMU native s’ouvre automatiquement, sans commande **Open console** séparée. Installez l’invité, arrêtez-le, éjectez l’ISO et redémarrez depuis le disque. Les fichiers sont dans `~/VMs/VirtuFold` (`%USERPROFILE%\VMs\VirtuFold` sous Windows). La suppression d’une VM arrêtée retire profil, disque système et copie privée du support ; l’ISO source reste intacte.
 
 Choisissez explicitement un **Accelerator** disponible. Le prototype teste WHPX sous Windows x64 et HVF sur Mac Intel ; **TCG** est une émulation logicielle qui peut être lente, surtout sur Mac ARM. Une accélération indisponible bloque la création ou le démarrage, sans remplacement automatique. Les parcours natifs Windows/macOS restent à qualifier. Seul le profil invité Linux BIOS est proposé ; firmware, Secure Boot et TPM pour Windows 11 restent à qualifier.
 
@@ -38,9 +42,9 @@ Un superviseur distinct maintient chaque invité QEMU pendant le redémarrage du
 
 ### Installation depuis les sources (Linux)
 
-Pour utiliser les sources, installez Node 22 et les dépendances Linux : `qemu-system-x86`, `qemu-utils`, `libvirt-daemon-system`, `libvirt-clients`, `python3-libvirt`, `iproute2`, `virt-viewer` et `xdg-utils`. Activez la virtualisation matérielle dans le micrologiciel si nécessaire. Votre compte habituel doit pouvoir accéder à `qemu:///system`. Le pool de stockage répertoire `default` doit fonctionner et un réseau doit être actif. Demandez à l'administrateur de configurer ces accès. Ne lancez pas le service web en tant que root.
+Pour utiliser les sources, installez Node 22.24.0 et les dépendances Linux : `qemu-system-x86`, `qemu-utils`, `libvirt-daemon-system`, `libvirt-clients`, `python3-libvirt`, `iproute2`, `virt-viewer`, `xdg-utils` et `dnsmasq-base`. Activez la virtualisation matérielle dans le micrologiciel si nécessaire. Votre compte habituel doit pouvoir accéder à `qemu:///system`. Le pool de stockage répertoire `default` doit fonctionner et un réseau doit être actif. Demandez à l'administrateur de configurer ces accès. Ne lancez pas le service web en tant que root.
 
-Depuis `apps/desktop` :
+Depuis `apps/desktop`, exécutez `nvm use` si nvm est installé (Node 22.24.0), puis :
 
 ```sh
 npm ci
@@ -48,19 +52,19 @@ npm run build
 npm start
 ```
 
-Ouvrez [Veyra localement](http://127.0.0.1:1422). Laissez le service fonctionner pendant l'utilisation. Fermer le navigateur n'arrête pas les machines virtuelles. N'exposez pas ce service local sur Internet.
+Ouvrez [VirtuFold localement](http://127.0.0.1:1422). Laissez le service fonctionner pendant l'utilisation. Fermer le navigateur n'arrête pas les machines virtuelles. N'exposez pas ce service local sur Internet.
 
 ### Icône et ouverture de session
 
 Depuis les sources, `npm run install-launcher` crée une entrée dans le menu Linux. Les lanceurs de développement Windows/macOS sont des fichiers de commande sur le bureau. Node et les sources doivent rester aux mêmes emplacements. Ces lanceurs des sources sont distincts des lanceurs des paquets décrits ci-dessus.
 
-Activez le démarrage à la connexion avec `npm run install-launcher -- --autostart`, ou désactivez-le avec `npm run install-launcher -- --disable-autostart`. Avec le paquet Linux, utilisez `/opt/veyra/node /opt/veyra/scripts/launcher.mjs --autostart` ou `--disable-autostart`. Cette option démarre le service à votre ouverture de session, pas avant la connexion. Un seul service peut utiliser le port 1422.
+Activez le démarrage à la connexion avec `npm run install-launcher -- --autostart`, ou désactivez-le avec `npm run install-launcher -- --disable-autostart`. Avec le paquet Linux, utilisez `/opt/virtufold/node /opt/virtufold/scripts/launcher.mjs --autostart` ou `--disable-autostart`. Cette option démarre le service à votre ouverture de session, pas avant la connexion. Un seul service peut utiliser le port 1422.
 
 ## Consulter les ressources
 
 ![Vue générale avec données fictives](images/overview.png)
 
-**Lab Overview** présente les ressources de l'hôte. **Refresh host** actualise leur état. Dans **Virtual Machines**, recherchez un nom ou un réseau et filtrez par état. Les machines libvirt existantes peuvent apparaître avec celles créées par Veyra : leur présence ne signifie pas que Veyra possède tous leurs fichiers. Utilisez les commandes persistantes Veyra pour installer et supprimer ses machines.
+**Lab Overview** présente les ressources de l'hôte. **Refresh host** actualise leur état. Dans **Virtual Machines**, recherchez un nom ou un réseau et filtrez par état. Les machines libvirt existantes peuvent apparaître avec celles créées par VirtuFold : leur présence ne signifie pas que VirtuFold possède tous leurs fichiers. Utilisez les commandes persistantes VirtuFold pour installer et supprimer ses machines.
 
 ## Réseaux et sous-réseaux (Linux)
 
@@ -81,20 +85,20 @@ Chaque sous-réseau possède un réseau libvirt distinct, une passerelle sur l'h
 1. Téléchargez et vérifiez une ISO Linux x86-64 compatible auprès de son éditeur. Le parcours actuel utilise BIOS et un réseau VirtIO. UEFI, TPM et l'installation de Windows 11 ne sont pas qualifiés ici.
 2. Dans **Virtual Machines → Install from ISO**, indiquez **VM name** et le chemin local absolu **Installer ISO**.
 3. Choisissez explicitement **Virtual network** ; aucun réseau n’est présélectionné. Choisissez le nombre de processeurs, la mémoire en MiB et le disque système en GiB. Gardez des ressources pour l'hôte. Laissez **Serial port (optional)** vide normalement ; ce paramètre avancé sert à un collecteur local.
-4. Cliquez sur **Create persistent VM**. Veyra crée un disque système et une copie privée de l'ISO dans le pool par défaut. L'ISO source reste intacte.
+4. Cliquez sur **Create persistent VM**. VirtuFold crée un disque système et une copie privée de l'ISO dans le pool par défaut. L'ISO source reste intacte.
 5. Cliquez sur **Start VM**, puis **Open console**. Terminez l'installation dans la fenêtre du visualiseur. Sélectionnez le nouveau disque virtuel, jamais un périphérique de l'hôte.
 6. Arrêtez l'invité. À l'état **shut off**, cliquez sur **Eject ISO**, puis **Start VM** pour démarrer sur le disque installé.
 7. Utilisez **Reboot VM** ou **Shut down** selon le besoin. Les demandes d'arrêt normal dépendent de l'invité et peuvent prendre du temps. Vérifiez leur fin avec **Refresh VMs** ou **Refresh host**.
 
-Les définitions persistantes et les disques survivent à la fermeture du navigateur. Supprimer une machine Veyra arrêtée supprime son disque système et sa copie de l'ISO. L'ISO source et les disques de données séparés sont conservés. Sauvegardez les données importantes avant suppression. N'utilisez pas un disque géré par Veyra comme image de base d'autres disques et ne le gérez pas simultanément avec un autre outil.
+Les définitions persistantes et les disques survivent à la fermeture du navigateur. Supprimer une machine VirtuFold arrêtée supprime son disque système et sa copie de l'ISO. L'ISO source et les disques de données séparés sont conservés. Sauvegardez les données importantes avant suppression. N'utilisez pas un disque géré par VirtuFold comme image de base d'autres disques et ne le gérez pas simultanément avec un autre outil.
 
 ## Disques de données (Linux)
 
 ![Commandes des disques](images/disks.png)
 
 1. Dans **Disks**, indiquez **Capacity (GiB)** et cliquez sur **Create data disk**. QCOW2 utilise une allocation progressive : capacité virtuelle et espace occupé diffèrent. Le stockage de l'hôte peut néanmoins se remplir plus tard.
-2. Arrêtez la machine Veyra cible. Choisissez **Target VM**, puis **Attach disk**.
-3. Démarrez l'invité. Recherchez le nouveau disque dans son outil de stockage, puis partitionnez, formatez et montez-le si nécessaire. Veyra ne réalise pas ces étapes dans l'invité. Vérifiez le disque choisi avant formatage.
+2. Arrêtez la machine VirtuFold cible. Choisissez **Target VM**, puis **Attach disk**.
+3. Démarrez l'invité. Recherchez le nouveau disque dans son outil de stockage, puis partitionnez, formatez et montez-le si nécessaire. VirtuFold ne réalise pas ces étapes dans l'invité. Vérifiez le disque choisi avant formatage.
 4. Pour détacher le disque, arrêtez d'abord l'invité et cliquez sur **Detach disk**. Le détachement conserve les données.
 5. **Delete disk** supprime définitivement un disque détenu et non attaché. Confirmez seulement s'il est inutile. Les disques de données survivent à la suppression de la VM et nécessitent un nettoyage séparé.
 
@@ -128,4 +132,4 @@ Choisissez **Dark**, **Light** ou **High contrast** avec le bouton de thème ou 
 | Suppression/détachement refusé | Arrêtez la VM et retirez les références ; conservez le message. |
 | État ancien | Actualisez et attendez la fin de l'opération dans l'invité. |
 
-Pour signaler un problème, indiquez version de Veyra, système hôte, action et erreur. Retirez noms privés, chemins et données des invités des captures partagées. Les tests Linux couvrent installation, démarrage sur disque, redémarrage invité, persistance et réseau ; ils ne garantissent pas une qualification de production ni tous les systèmes invités.
+Pour signaler un problème, indiquez version de VirtuFold, système hôte, action et erreur. Retirez noms privés, chemins et données des invités des captures partagées. Les tests Linux couvrent installation, démarrage sur disque, redémarrage invité, persistance et réseau ; ils ne garantissent pas une qualification de production ni tous les systèmes invités.

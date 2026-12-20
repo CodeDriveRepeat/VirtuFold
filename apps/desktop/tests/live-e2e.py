@@ -1,10 +1,10 @@
 import socket, threading
 import os, pathlib, subprocess as s, tempfile, shutil, time, json, hashlib
-repo=pathlib.Path(__file__).resolve().parents[1]/'test-evidence'; repo.mkdir(exist_ok=True); base=pathlib.Path(tempfile.mkdtemp(prefix='veyra-e2e-',dir='/tmp')); os.chmod(base,0o755)
+repo=pathlib.Path(__file__).resolve().parents[1]/'test-evidence'; repo.mkdir(exist_ok=True); base=pathlib.Path(tempfile.mkdtemp(prefix='virtufold-e2e-',dir='/tmp')); os.chmod(base,0o755)
 name=base.name; net=name+'-net'; vms=[name+'-a',name+'-b']; evidence={'directory':str(base),'network':net,'vms':vms,'checks':{}}
 def run(*args): return s.check_output(args,text=True,stderr=s.STDOUT)
 def vir(*args):return run('virsh','-c','qemu:///system',*args)
-root=pathlib.Path(os.getenv('VEYRA_KERNEL_ROOT',pathlib.Path.home()/'repos/artifacts/tavru-mvp/root')); ver='6.12.115+deb13.1-amd64'; kernel=root/'boot'/('vmlinuz-'+ver)
+root=pathlib.Path(os.getenv('VIRTUFOLD_KERNEL_ROOT',pathlib.Path.home()/'repos/artifacts/tavru-mvp/root')); ver='6.12.115+deb13.1-amd64'; kernel=root/'boot'/('vmlinuz-'+ver)
 evidence['kernel']=str(kernel); evidence['kernel_sha256']=hashlib.sha256(kernel.read_bytes()).hexdigest()
 try:
  shutil.copy(kernel,base/'kernel'); ir=base/'initroot'; ir.mkdir()
@@ -28,14 +28,14 @@ ip link set lo up
 ip link set eth0 up
 ip addr add 10.253.249.{idx+1}/24 dev eth0
 sleep 12
-ping -c 3 -W 3 10.253.249.{2-idx} && echo VEYRA_PING_PASS || echo VEYRA_PING_FAIL
-echo 'veyra-guest-{idx}-disk-payload' > /payload
+ping -c 3 -W 3 10.253.249.{2-idx} && echo VIRTUFOLD_PING_PASS || echo VIRTUFOLD_PING_FAIL
+echo 'virtufold-guest-{idx}-disk-payload' > /payload
 dd if=/payload of=/dev/vda bs=512 conv=sync,fsync
 sync
 dd if=/dev/vda of=/readback bs=512 count=1
 head -c $(wc -c < /payload) /readback > /actual
-cmp /payload /actual && echo VEYRA_DISK_PASS || echo VEYRA_DISK_FAIL
-echo VEYRA_DONE
+cmp /payload /actual && echo VIRTUFOLD_DISK_PASS || echo VIRTUFOLD_DISK_FAIL
+echo VIRTUFOLD_DONE
 sleep 120
 poweroff -f
 '''
@@ -63,10 +63,10 @@ poweroff -f
   logs=[]
   for vm in vms:
    logs.append(buffers[vm])
-  if all('VEYRA_DONE' in log for log in logs):break
+  if all('VIRTUFOLD_DONE' in log for log in logs):break
   time.sleep(2)
  for vm,log in zip(vms,logs):
-  (repo/(vm+'.log')).write_text(log);evidence['checks'][vm]={'ping':'VEYRA_PING_PASS' in log,'disk':'VEYRA_DISK_PASS' in log}
+  (repo/(vm+'.log')).write_text(log);evidence['checks'][vm]={'ping':'VIRTUFOLD_PING_PASS' in log,'disk':'VIRTUFOLD_DISK_PASS' in log}
  assert all(all(check.values()) for check in evidence['checks'].values()),evidence['checks']
 finally:
  for vm in vms:

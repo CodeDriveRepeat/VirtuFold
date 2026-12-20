@@ -11,7 +11,7 @@ const browser=await chromium.launch({headless:true});
 const page=await browser.newPage();
 page.on('dialog',d=>d.accept());
 const created=[],evidence=[];
-const parentName='veyra-ui-'+Date.now();let parentCreated=false;
+const parentName='virtufold-ui-'+Date.now();let parentCreated=false;
 await fs.mkdir('test-evidence',{recursive:true});
 try {
  await page.goto('http://127.0.0.1:1442');
@@ -19,7 +19,7 @@ try {
  await page.getByLabel('VNet name',{exact:true}).fill(parentName);await page.getByLabel('VNet address space (CIDR)',{exact:true}).fill('10.246.212.0/22');await page.getByRole('button',{name:'Create VNet',exact:true}).click();await expect(page.getByTestId('vnet').filter({hasText:parentName})).toBeVisible();parentCreated=true;
  const parent=(await page.request.get(new URL('/api/host/inventory',page.url()).href).then(r=>r.json())).vnets.find(v=>v.name===parentName);
  for(const [index,mode] of ['internal','nat'].entries()) {
-  const name=`veyra-ui-${mode}-${Date.now()}`;
+  const name=`virtufold-ui-${mode}-${Date.now()}`;
   await page.getByLabel('Parent VNet',{exact:true}).selectOption(parent.id);
   await page.getByLabel('Subnet name',{exact:true}).fill(name);
   await page.getByLabel('Subnet (CIDR)',{exact:true}).fill(`10.246.${213+index}.0/24`);

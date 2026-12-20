@@ -17,19 +17,19 @@ test('peer validation rejects nonloopback and incomplete sockets',async()=>{
 });
 test('HTTP defensive headers and request authorization reject invalid inputs', {timeout:15000}, async()=>{
  const base='http://127.0.0.1:1444';
- const child=spawn(process.execPath,['scripts/serve.mjs','--no-open'],{env:{...process.env,VEYRA_PORT:'1444'},stdio:['ignore','pipe','pipe']});
+ const child=spawn(process.execPath,['scripts/serve.mjs','--no-open'],{env:{...process.env,VIRTUFOLD_PORT:'1444'},stdio:['ignore','pipe','pipe']});
  try {
   await Promise.race([once(child.stdout,'data'),once(child,'exit').then(()=>{throw Error('Server did not start')})]);
   const ui=await fetch(base);assert.equal(ui.status,200);assert.equal(ui.headers.get('x-frame-options'),'DENY');assert.match(ui.headers.get('content-security-policy'),/frame-ancestors 'none'/);assert.match(ui.headers.get('content-security-policy'),/object-src 'none'/);assert.equal(ui.headers.get('cross-origin-resource-policy'),'same-origin');
   const session=await fetch(base+'/api/session');assert.equal(session.status,200);const {token}=await session.json();assert.match(token,/^[a-f0-9]{64}$/);
   for(const headers of [{Origin:'https://example.invalid'},{'Sec-Fetch-Site':'cross-site'},{'Sec-Fetch-Site':'same-site'},{'Sec-Fetch-Site':'none'}])assert.equal((await fetch(base+'/api/session',{headers})).status,403);
   for(const route of ['/api/host/disk','/api/resources/network','/api/persistent-vms','/api/temporary-vms']) {
-   for(const headers of [{Origin:base},{Origin:base,'X-Veyra-Token':'incorrect'},{'X-Veyra-Token':token}])
+   for(const headers of [{Origin:base},{Origin:base,'X-VirtuFold-Token':'incorrect'},{'X-VirtuFold-Token':token}])
     assert.equal((await fetch(base+route,{method:'POST',headers})).status,403);
   }
   // Validate a path-boundary rejection; no outside file is opened or requested by name.
   assert.equal((await fetch(base+'/%2e%2e%2fnot-a-file')).status,403);
-  const denied=await fetch(base+'/api/resources/disk/00000000-0000-0000-0000-000000000000',{method:'DELETE',headers:{Origin:base,'X-Veyra-Token':token}});
+  const denied=await fetch(base+'/api/resources/disk/00000000-0000-0000-0000-000000000000',{method:'DELETE',headers:{Origin:base,'X-VirtuFold-Token':token}});
   assert.equal(denied.status,500);assert.match((await denied.json()).error,/not owned/);
  } finally {child.kill();await once(child,'exit');}
 });

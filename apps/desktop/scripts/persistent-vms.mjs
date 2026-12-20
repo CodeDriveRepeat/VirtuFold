@@ -18,7 +18,7 @@ import {contracts,requireOperation,operationError} from './capabilities.mjs';
 
 const defaultRegistry = path.join(
   process.env.XDG_STATE_HOME || path.join(homedir(), ".local/state"),
-  "veyra",
+  "virtufold",
   "machines",
 );
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
@@ -86,7 +86,7 @@ async function create(config, vir, registry) {
   const row = { id, name, disk: null, iso: null, phase: 'creating', pendingVolume: null };
   await writeFile(manifest, JSON.stringify(row), { flag: 'wx', mode: 0o600 });
   async function volume(ext, capacity, format) {
-    const vol = "veyra-" + id + ext;
+    const vol = "virtufold-" + id + ext;
     row.pendingVolume = vol;
     await save(manifest, row);
     await vir(
@@ -193,21 +193,21 @@ export async function persistentVMs(action, id, data, vir, options = {}) {
       if (await vir('domstate', id) !== 'shut off') throw operationError('conflict','Shut down the VM first.');
     } else if (!['creating','removing'].includes(row.phase)) throw operationError('conflict','VM missing without removal journal');
     const available = lines(await vir('vol-list', '--pool', 'default')).map(line=>line.trim().split(/\s+/)[0]);
-    if (row.phase !== 'removing' && row.phase !== 'creating' && [row.disk,row.iso].some((file,i) => !file || !available.includes('veyra-'+id+['.qcow2','.iso'][i]))) throw operationError('conflict','Storage missing without removal journal');
+    if (row.phase !== 'removing' && row.phase !== 'creating' && [row.disk,row.iso].some((file,i) => !file || !available.includes('virtufold-'+id+['.qcow2','.iso'][i]))) throw operationError('conflict','Storage missing without removal journal');
     const volumes = [['.qcow2',row.disk],['.iso',row.iso]].filter(([ext,file]) => {
-      if (!file && available.includes('veyra-'+id+ext)) throw operationError('conflict','Storage identity unavailable');
-      return file && available.includes('veyra-'+id+ext);
+      if (!file && available.includes('virtufold-'+id+ext)) throw operationError('conflict','Storage identity unavailable');
+      return file && available.includes('virtufold-'+id+ext);
     });
     for (const [ext,file] of volumes) {
-      if (await vir('vol-path','veyra-'+id+ext,'--pool','default') !== file) throw operationError('conflict','Storage identity changed');
+      if (await vir('vol-path','virtufold-'+id+ext,'--pool','default') !== file) throw operationError('conflict','Storage identity changed');
     }
     await storageCheck(volumes.map(([,file])=>file), id);
     row.phase = 'removing'; await save(manifest,row);
     if (exists) await vir('undefine',id);
     for (const [ext,file] of volumes) {
-      if (await vir('vol-path','veyra-'+id+ext,'--pool','default') !== file) throw operationError('conflict','Storage identity changed');
+      if (await vir('vol-path','virtufold-'+id+ext,'--pool','default') !== file) throw operationError('conflict','Storage identity changed');
       await storageCheck([file],id);
-      await vir('vol-delete','veyra-'+id+ext,'--pool','default');
+      await vir('vol-delete','virtufold-'+id+ext,'--pool','default');
     }
     await unlink(manifest);
     return {accepted:true};

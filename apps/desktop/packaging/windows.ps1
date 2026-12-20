@@ -6,7 +6,7 @@ foreach ($notice in @('THIRD_PARTY_NOTICES.txt', 'LICENSE', 'NOTICE')) {
 $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
 if ($version -notmatch '^\d+\.\d+\.\d+(-(alpha|beta|rc)\.\d+)?$') { throw 'Invalid package version' }
 $numericVersion = ($version -split '-')[0] + '.0'
-$stage = Join-Path ([IO.Path]::GetTempPath()) ('veyra-package-' + [Guid]::NewGuid())
+$stage = Join-Path ([IO.Path]::GetTempPath()) ('virtufold-package-' + [Guid]::NewGuid())
 New-Item -ItemType Directory $stage | Out-Null
 try {
   $payload = Join-Path $stage 'payload'
@@ -29,7 +29,7 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'Compiler failed' }
   $candidate = Join-Path $PWD "installers/$version-$([Guid]::NewGuid())"
   New-Item -ItemType Directory $candidate | Out-Null
-  Move-Item "$stage/output/Veyra-$version-Windows-x64.exe" $candidate
+  Move-Item "$stage/output/VirtuFold-$version-Windows-x64.exe" $candidate
 } finally {
   Remove-Item -LiteralPath $stage -Recurse -Force
 }

@@ -2,7 +2,7 @@
 import os, shutil, subprocess, tempfile
 from pathlib import Path
 
-with tempfile.TemporaryDirectory(prefix='veyra-macos-fixture-') as temporary:
+with tempfile.TemporaryDirectory(prefix='virtufold-macos-fixture-') as temporary:
     root = Path(temporary)
     app = root / 'apps/desktop'
     for name in ['packaging', 'dist', 'scripts', 'tests', 'stage', 'fake-bin', 'tmp']:
@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory(prefix='veyra-macos-fixture-') as temporary:
         if (result.returncode != 0) != (failure == '1'): raise RuntimeError(result.stderr)
         if list((app / 'tmp').iterdir()): raise RuntimeError('owned stage leaked')
         if not (app / 'stage/stale-marker').exists(): raise RuntimeError('unrelated stage modified')
-    packages = list((app / 'installers').glob('*/Veyra-0.3.0-beta.1-macOS-arm64.pkg'))
+    packages = list((app / 'installers').glob('*/VirtuFold-0.3.0-beta.1-macOS-arm64.pkg'))
     if len(packages) != 2: raise RuntimeError('retry overwrote or lost outputs')
     if any('stale-marker' in p.read_text() for p in packages): raise RuntimeError('stale stage contaminated payload')
     print('PASS macOS command fixture: failed copy cleaned, two successful retries isolated; no stale file packaged')

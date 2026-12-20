@@ -1,5 +1,8 @@
 # Parallel research workstreams
 
+> Historical/versioned record: original decisions, dates and verification statuses below are preserved. Read [current documentation status](../README.md) for implemented behavior and later evidence; this record is not current release approval.
+
+
 | Workstream | Issue | Output |
 |---|---|---|
 | WS01 Virtualization | #1 | virtualization-engineer.md |

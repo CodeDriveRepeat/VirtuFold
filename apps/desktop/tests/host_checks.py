@@ -10,7 +10,7 @@ import host
 
 class HostTests(unittest.TestCase):
     def test_marker_alone_does_not_authorize_delete(self):
-        root=ET.fromstring('<network><name>lab</name><uuid>id</uuid><metadata><managed xmlns="urn:veyra:local:1"/></metadata></network>')
+        root=ET.fromstring('<network><name>lab</name><uuid>id</uuid><metadata><managed xmlns="urn:virtufold:local:1"/></metadata></network>')
         with TemporaryDirectory() as d, patch.object(host,'STATE',Path(d)):
             self.assertFalse(host.network_owned(root,'id'))
             folder=Path(d)/'networks'
@@ -46,7 +46,7 @@ class HostTests(unittest.TestCase):
     def test_attach_and_delete_cannot_both_succeed(self):
         import json
         key='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
-        name='veyra-data-aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.qcow2'
+        name='virtufold-data-aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.qcow2'
         for attach_first in (True, False):
             with self.subTest(attach_first=attach_first), TemporaryDirectory() as folder, patch.object(host,'STATE',Path(folder)):
                 state=Path(folder)

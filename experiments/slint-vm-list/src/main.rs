@@ -56,7 +56,7 @@ fn store_path() -> Result<PathBuf, String> {
     let root = dirs::config_dir().ok_or("could not determine the user's config directory")?;
     Ok(root
         .join("CodeDriveRepeat")
-        .join("Veyra")
+        .join("VirtuFold")
         .join("slint-vm-list")
         .join("vms.json"))
 }
@@ -80,7 +80,7 @@ fn safe_disk_stem(name: &str) -> String {
         .collect();
     let name = name.trim_matches('_');
     if name.is_empty() {
-        "veyra-vm-disk".into()
+        "virtufold-vm-disk".into()
     } else {
         format!("{name}-disk")
     }
@@ -158,7 +158,7 @@ fn create_qcow2(path: &Path, size_gib: u64) -> Result<(), String> {
     fs::create_dir_all(parent)
         .map_err(|error| format!("Could not create {}: {error}", parent.display()))?;
     let staged = tempfile::Builder::new()
-        .prefix(".veyra-disk-")
+        .prefix(".virtufold-disk-")
         .suffix(".qcow2")
         .tempfile_in(parent)
         .map_err(|error| format!("Could not reserve a temporary disk path: {error}"))?
@@ -494,7 +494,7 @@ mod tests {
             managed_disk: true,
         }];
         let path = env::temp_dir().join(format!(
-            "veyra-slint-vm-list-test-{}-{}.json",
+            "virtufold-slint-vm-list-test-{}-{}.json",
             std::process::id(),
             entries[0].id
         ));
@@ -544,6 +544,6 @@ mod tests {
     #[test]
     fn disk_filename_is_safe_and_stable() {
         assert_eq!(safe_disk_stem("Ubuntu Lab"), "Ubuntu_Lab-disk");
-        assert_eq!(safe_disk_stem("../../"), "veyra-vm-disk");
+        assert_eq!(safe_disk_stem("../../"), "virtufold-vm-disk");
     }
 }

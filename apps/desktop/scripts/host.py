@@ -14,7 +14,7 @@ import network_groups
 
 CAPABILITIES = json.loads(Path(__file__).with_name('capabilities.json').read_text())['libvirt']
 
-MARK = "{urn:veyra:local:1}managed"
+MARK = "{urn:virtufold:local:1}managed"
 PRIVATE = [ipaddress.ip_network(x) for x in ('10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16')]
 
 
@@ -123,7 +123,7 @@ def inventory(conn):
                 networks=networks,nics=uplinks()[0])
 
 
-STATE = Path(os.getenv('XDG_STATE_HOME') or Path.home()/'.local/state')/'veyra'
+STATE = Path(os.getenv('XDG_STATE_HOME') or Path.home()/'.local/state')/'virtufold'
 
 
 def check_storage(conn, paths, owner=None):
@@ -159,7 +159,7 @@ def data_disk(conn, action, data):
         size = data['size']
         if not isinstance(size, int) or not 1 <= size <= 512:
             raise ValueError('Disk size must be 1 to 512 GiB.')
-        name = 'veyra-data-'+str(uuid.uuid4())+'.qcow2'
+        name = 'virtufold-data-'+str(uuid.uuid4())+'.qcow2'
         vol = pool.createXML(f'<volume><name>{name}</name><capacity unit="GiB">{size}</capacity>'
                              '<allocation>0</allocation><target><format type="qcow2"/></target></volume>',0)
         try:
@@ -169,7 +169,7 @@ def data_disk(conn, action, data):
             raise
         return name
     name = data['name']
-    if not re.fullmatch(r'veyra-data-[0-9a-f-]{36}\.qcow2',name):
+    if not re.fullmatch(r'virtufold-data-[0-9a-f-]{36}\.qcow2',name):
         raise ValueError('Select a managed data disk.')
     vol = pool.storageVolLookupByName(name)
     if (records/name).read_text() != vol.path():
@@ -179,7 +179,7 @@ def data_disk(conn, action, data):
         domain = conn.lookupByUUIDString(key)
         record = json.loads((STATE/'machines'/(key+'.json')).read_text())
         if domain.name() != record['name'] or domain.isActive():
-            raise ValueError('Select a stopped Veyra VM.')
+            raise ValueError('Select a stopped VirtuFold VM.')
         disks = next(definitions(domain)).findall('devices/disk')
         if action == 'detach':
             for disk in disks:
@@ -207,7 +207,7 @@ def data_disk(conn, action, data):
 def remove_network(conn,key):
     net = conn.networkLookupByUUIDString(key)
     if not describe(net)['managed']:
-        raise ValueError('Only Veyra networks can be removed.')
+        raise ValueError('Only VirtuFold networks can be removed.')
     for vm in conn.listAllDomains():
         for xml in definitions(vm):
             if any(n.get('network') == net.name() for n in xml.findall('devices/interface/source')):
