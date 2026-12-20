@@ -1,8 +1,30 @@
 import {chromium,expect} from '@playwright/test';
-import contracts from '../scripts/capabilities.json' with {type:'json'};
-const b=await chromium.launch(),p=await b.newPage({viewport:{width:1440,height:1000}});
-const host={capabilities:contracts.libvirt,vnets:[{id:"vnet",name:"Lab",cidr:"192.168.180.0/24"}],subnets:[{id:"subnet",vnetId:"vnet",name:"Lab subnet",cidr:"192.168.180.0/24",networkId:"net",networkName:"lab-net",mode:"nat",nic:"eth0",active:true,managed:true,ranges:[]}],machines:[{id:'demo',name:'linux-lab',managed:true,cpu:2,ram:2048,state:'shut off',networks:['lab-net']}],networks:[{id:'net',name:'lab-net',active:true,managed:true,mode:'nat',nic:'eth0',ranges:[{cidr:'192.168.180.0/24',gateway:'192.168.180.1',dhcp:'192.168.180.2 – 192.168.180.254'}]}],disks:[],volumes:[{name:'lab-data.qcow2',file:'/example/lab-data.qcow2',managed:true,size:8589934592}],nics:['eth0','wlan0']};
-await p.route('**/api/**',r=>r.fulfill({json:r.request().url().endsWith('/host/inventory')?host:r.request().url().endsWith('/session')?{token:'documentation-fixture'}:[]}));
-await p.goto('http://127.0.0.1:1442');
-await expect(p.locator('.host-scope small')).toHaveText('QEMU / KVM');
-for(const [label,file]of [['Lab Overview','overview'],['Virtual Machines','vms'],['Virtual Networks','networks'],['Disks','disks'],['Settings','settings']]){await p.getByRole('button',{name:label,exact:true}).click();if(file==='networks'){await p.locator('select[name=mode]').selectOption('nat');await p.locator('select[name=nic]').selectOption('eth0');}await p.screenshot({path:`../../docs/user/images/${file}.png`,fullPage:true});}await b.close();
+import assert from 'node:assert/strict';
+const browser=await chromium.launch();
+try {
+ const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
+ const mutations=[],errors=[];
+ // Documentation capture must never mutate the real host or substitute inventory.
+ await page.route('**/api/**',route=>{
+  if(route.request().method()==='GET')return route.continue();
+  mutations.push(route.request().method());return route.abort();
+ });
+ page.on('pageerror',error=>errors.push(error.message));
+ await page.goto('http://127.0.0.1:1442');
+ await expect(page).toHaveTitle('VirtuFold · Virtualization Manager');
+ await expect(page.locator('.brand strong')).toHaveText('VirtuFold');
+ await expect(page.locator('.host-scope small')).toHaveText('QEMU / KVM');
+ for(const [label,file]of [['Lab Overview','overview'],['Virtual Machines','vms'],['Virtual Networks','networks'],['Disks','disks'],['Settings','settings']]){
+  const inventory=file==='overview'?null:page.waitForResponse(response=>response.url().endsWith('/api/host/inventory'));
+  await page.getByRole('navigation').getByRole('button',{name:label,exact:true}).click();
+  // The initial overview is already selected and does not trigger another request.
+  if(inventory)assert.equal((await inventory).status(),200);
+  await expect(page.locator('.brand strong')).toBeVisible();
+  if(file==='networks')await page.getByRole('combobox',{name:'Subnet mode',exact:true}).selectOption('nat');
+  await page.mouse.move(1420,70);
+  await page.screenshot({path:`../../docs/user/images/${file}.png`,fullPage:false});
+ }
+ assert.deepEqual(mutations,[],'Capture attempted a host mutation');
+ assert.deepEqual(errors,[],'Browser errors during capture');
+ console.log('Captured five current VirtuFold views using real read-only inventory.');
+}finally{await browser.close();}

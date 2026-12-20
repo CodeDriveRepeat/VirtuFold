@@ -6,19 +6,19 @@
 
 Geprüft am 2026-12-20. VirtuFold verwaltet **echte** virtuelle Maschinen, Netzwerke und Datenträger. Linux verwendet systemweites libvirt mit QEMU/KVM; Windows-/macOS-Kandidaten enthalten direktes QEMU. Bestätigte Aktionen können echte Gastdaten verändern oder löschen.
 
-Die Abbildungen zeigen die echte Oberfläche mit fiktiven Dokumentationsdaten, keine persönlichen Rechner und keinen Qualifizierungsnachweis. Bedienelemente bleiben englisch beschriftet; dieses Handbuch lokalisiert nicht die Oberfläche.
+Die Abbildungen stammen aus dem veröffentlichten Linux-Paket VirtuFold 0.3.2-beta.1 mit echtem Host-Inventar und ausschließlich Lesezugriffen. Bestehende Ressourcennamen bleiben erhalten; Ihr Inventar wird abweichen. Die Bedienelemente bleiben englisch.
 
 ## Installation und Start
 
-Kandidaten nur in einer freigegebenen Prüfumgebung verwenden. Sicherheitswarnungen des Betriebssystems nicht umgehen. Native Prüfung, Signierung und Notarisierung stehen aus. Downloads mit `SHA256SUMS` derselben Version vergleichen; eine Prüfsumme bestätigt keine Signiereridentität.
+Die Beta ist im privaten Repository veröffentlicht. Sicherheitswarnungen des Betriebssystems nicht umgehen. Native Prüfung, Signierung und Notarisierung bleiben unvollständig. Downloads mit `SHA256SUMS` derselben Version vergleichen; eine Prüfsumme bestätigt keine Signiereridentität.
 
-Der Linux-Build erzeugt `virtufold_0.3.2~beta1_amd64.deb` (Debian-Version `0.3.2~beta1`). Dies ist ein Kandidatenname, kein verfügbarer Download.
+Der Download heißt `virtufold_0.3.2-beta.1_amd64.deb`; die interne Debian-Version lautet `0.3.2~beta1`.
 
 ```sh
-sudo apt install ./virtufold_0.3.2~beta1_amd64.deb
+sudo apt install ./virtufold_0.3.2-beta.1_amd64.deb
 ```
 
-Danach **VirtuFold** im Anwendungsmenü starten. Der Befehl bedeutet nicht, dass das Paket bereits veröffentlicht oder für Ihr System qualifiziert ist.
+Nach der Installation **VirtuFold** im Anwendungsmenü starten. Die Veröffentlichung der Beta belegt keine Qualifizierung auf Ihrem System.
 
 ### Windows
 
@@ -60,7 +60,7 @@ Mit `npm run install-launcher -- --autostart` aktivieren, mit `npm run install-l
 
 ## Ressourcen finden
 
-![Übersicht mit fiktiven Labordaten](images/overview.png)
+![Übersicht eines echten Linux-Labors](images/overview.png)
 
 **Lab Overview** zeigt Host-Ressourcen; **Refresh host** liest ihren aktuellen Zustand. In **Virtual Machines** nach Namen/Netz suchen und nach Zustand filtern. Eine angezeigte libvirt-VM gehört nicht automatisch einschließlich aller Dateien VirtuFold. Für Installation und Entfernen die persistenten VirtuFold-Steuerelemente verwenden.
 

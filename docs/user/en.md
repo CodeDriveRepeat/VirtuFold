@@ -6,25 +6,25 @@
 
 VirtuFold manages local virtual machines, networks and disks. It is for anyone who wants to run a lab or learn infrastructure skills. The Linux backend controls real QEMU/KVM resources through system libvirt; Windows and macOS beta packages use bundled QEMU directly. Read confirmations carefully: actions can change or delete real guest data.
 
-Screenshots show the real interface with fictional documentation data. They do not show a real user's computers. Interface labels remain in English in this release.
+Screenshots were captured from the released VirtuFold 0.3.2-beta.1 Linux package using real host inventory and read-only requests. Existing lab resource names are unchanged; your inventory will differ. Interface labels remain in English.
 
 ## Install and start
 
-Linux uses KVM with system libvirt. Windows and macOS package candidates use direct QEMU x86-64 with explicit accelerator selection. These are beta candidates pending platform verification and release signing; no published download or production qualification is implied.
+Linux uses KVM with system libvirt. Windows/macOS beta packages use direct QEMU x86-64 with explicit accelerator selection. The beta is published in the private repository; native platform verification and signing remain incomplete.
 
-For the planned Debian/Ubuntu package, once the release artifact is available:
+Download the Debian/Ubuntu package from the beta release and verify its checksum before installation:
 
-The Linux build produces `virtufold_0.3.2~beta1_amd64.deb` (Debian Version `0.3.2~beta1`). This is a candidate filename, not an available download.
+The release download is `virtufold_0.3.2-beta.1_amd64.deb`; its internal Debian Version is `0.3.2~beta1`.
 
 ```sh
-sudo apt install ./virtufold_0.3.2~beta1_amd64.deb
+sudo apt install ./virtufold_0.3.2-beta.1_amd64.deb
 ```
 
-The package name describes a planned beta artifact, not a promise that it has been published or qualified on your system. Use the release's checksum and installation notes. Start **VirtuFold** from the application menu after installation.
+Use the release’s checksum and installation notes. Start **VirtuFold** from the application menu after installation.
 
 ### Windows package candidate
 
-Run the candidate **VirtuFold-0.3.2-beta.1-Windows-x64.exe** installer when supplied by the project. It installs for your user under `%LOCALAPPDATA%\Programs\VirtuFold`, without requiring a system-wide administrator installation. Open **VirtuFold** from Start. The installer includes Node and QEMU; do not install libvirt. The optional **Open VirtuFold when I sign in** task is unchecked by default. Select it only if desired; disable the resulting startup entry later through Windows startup controls.
+Run the candidate **VirtuFold-0.3.2-beta.1-Windows-x64.exe** installer from the beta release. It installs for your user under `%LOCALAPPDATA%\Programs\VirtuFold`, without requiring a system-wide administrator installation. Open **VirtuFold** from Start. The installer includes Node and QEMU; do not install libvirt. The optional **Open VirtuFold when I sign in** task is unchecked by default. Select it only if desired; disable the resulting startup entry later through Windows startup controls.
 
 ### macOS package candidate
 
@@ -62,7 +62,7 @@ Enable login startup with `npm run install-launcher -- --autostart`. Disable it 
 
 ## Find your resources
 
-![Overview with fictional lab data](images/overview.png)
+![Real Linux lab overview](images/overview.png)
 
 **Lab Overview** lists local host resources. **Refresh host** reloads their current state. **Virtual Machines** lets you search by name or network and filter by state. Existing libvirt VMs can appear alongside VirtuFold-created machines; appearance in the list does not mean VirtuFold owns all their files. Use the persistent VirtuFold controls for installation and removal.
 
