@@ -1,8 +1,8 @@
 # Documentation status and navigation
 
-Reviewed 2026-12-20 against main `6a97a628c14948b7713cea4321db21ef05e2d8143559c18e416297ffab6c2020`, current source and the private release metadata. Owner: project maintainers. Recheck this page and all five manuals after changes to commands, UI labels, data ownership, backend capabilities, package names or release approvals.
+Reviewed 2026-12-20 against main `89dd6da5778f049e3aede3a42b7b3149453c18c93556ad18c7c3410a93bb5803`, current source and the private release metadata. Owner: project maintainers. Recheck this page and all five manuals after changes to commands, UI labels, data ownership, backend capabilities, package names or release status.
 
-Current project name: **VirtuFold**; repository: [CodeDriveRepeat/VirtuFold](https://github.com/CodeDriveRepeat/VirtuFold). **0.3.3-beta.1** uses the new name and identifiers and is a [published beta prerelease](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.3-beta.1) in the private repository. The owner waived qualification-based publication holds; see the [release decision](owner-release-decision-2026-12-20.md). Outstanding checks remain unverified, with the original independent reports retained. See [branding and pre-release changes](branding.md).
+Current project name: **VirtuFold**; repository: [CodeDriveRepeat/VirtuFold](https://github.com/CodeDriveRepeat/VirtuFold). **0.3.3-beta.1** uses the new name and identifiers and is a [published beta prerelease](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.3-beta.1) in the private repository. Outstanding checks remain unverified, with the original independent reports retained. See [branding and pre-release changes](branding.md).
 
 ## Current instructions
 
@@ -11,9 +11,7 @@ Current project name: **VirtuFold**; repository: [CodeDriveRepeat/VirtuFold](htt
 - [Architecture and implementation boundaries](architecture/overview.md)
 - [Roadmap](../ROADMAP.md)
 
-The historical Veyra version 0.3.1-beta.1 is a private unpublished draft with Linux x64, Windows x64 and macOS Intel/ARM installers. Its source is `282a6ed03a8c0921a3c75e95332102684ad868b1602945effa4dcdd47641d328`; newer source documentation does not replace the verified installer bytes. Italian/German manuals are included in updated source and future builds that copy `docs/user`; the existing draft installers retain their original documentation.
-
-The historical Veyra release download `veyra_0.3.1-beta.1_amd64.deb` is a byte-identical filename alias of its CI file `veyra_0.3.1~beta1_amd64.deb`; its internal Debian Version is `0.3.1~beta1`. Use the release's actual checksum manifest and filenames, not an old alpha example.
+The previous Veyra draft releases have been removed. Their dated research reports retain the original source and artifact identities as historical evidence. Use the current VirtuFold release filenames and checksum manifest for downloads. Version 0.3.3-beta.1 includes all five current manuals and refreshed screenshots.
 
 ## Evidence and unresolved gates
 

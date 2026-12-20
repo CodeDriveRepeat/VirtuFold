@@ -2,7 +2,7 @@
 
 [English](en.md) · [Français](fr.md) · [Español](es.md) · [Italiano](it.md) · [Deutsch](de.md)
 
-**Pubblicazione, 2026-12-20:** [VirtuFold 0.3.3-beta.1](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.3-beta.1) è una prerelease beta pubblicata nel repository privato. Il proprietario ha autorizzato la pubblicazione senza completare la qualificazione; le verifiche mancanti restano ineseguite. Consultare la [decisione di pubblicazione](../owner-release-decision-2026-12-20.md).
+**Pubblicazione, 2026-12-20:** [VirtuFold 0.3.3-beta.1](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.3-beta.1) è una prerelease beta pubblicata nel repository privato. Le verifiche mancanti restano ineseguite.
 
 Verificato il 2026-12-20. VirtuFold gestisce macchine virtuali, reti e dischi **reali**. Linux usa libvirt di sistema e QEMU/KVM; i pacchetti Windows/macOS includono QEMU diretto. Le conferme possono autorizzare modifiche o cancellazioni dei dati degli ospiti.
 
