@@ -6,21 +6,21 @@
 
 VirtuFold permet de gérer des machines virtuelles, des réseaux et des disques locaux. Il s'adresse à toute personne souhaitant créer un laboratoire ou apprendre à administrer une infrastructure. Le moteur Linux commande de vraies ressources QEMU/KVM par libvirt système ; les paquets bêta Windows/macOS utilisent directement QEMU inclus. Lisez les confirmations : certaines actions modifient ou suppriment les données des machines invitées.
 
-Les captures montrent l'interface réelle avec des données fictives de documentation. Les noms des boutons restent en anglais dans cette version.
+Les captures proviennent du paquet Linux publié VirtuFold 0.3.2-beta.1, avec l’inventaire réel de l’hôte et uniquement des requêtes de lecture. Les noms des ressources existantes sont conservés ; votre inventaire sera différent. Les contrôles restent en anglais.
 
 ## Installation et lancement
 
-Linux utilise KVM et libvirt système. Le prototype Windows/macOS utilise QEMU x86-64 avec sélection explicite de l’accélération. Ce sont des candidats bêta dont la vérification sur chaque plateforme et la signature restent à réaliser ; cela ne signifie pas qu’un téléchargement publié ou une qualification de production existe.
+Linux utilise KVM et libvirt système. Les paquets bêta Windows/macOS utilisent directement QEMU x86-64 avec sélection explicite de l’accélération. La bêta est publiée dans le dépôt privé ; la vérification native et la signature restent incomplètes.
 
-Lorsque le paquet Debian/Ubuntu prévu sera disponible :
+Téléchargez le paquet Debian/Ubuntu depuis la version bêta et vérifiez sa somme de contrôle avant l’installation :
 
-La compilation Linux produit `virtufold_0.3.2~beta1_amd64.deb` (Version Debian `0.3.2~beta1`). Ce nom désigne un candidat, pas un téléchargement disponible.
+Le téléchargement est `virtufold_0.3.2-beta.1_amd64.deb` ; sa Version Debian interne est `0.3.2~beta1`.
 
 ```sh
-sudo apt install ./virtufold_0.3.2~beta1_amd64.deb
+sudo apt install ./virtufold_0.3.2-beta.1_amd64.deb
 ```
 
-Ce nom désigne un artefact bêta prévu, sans garantir sa publication ni sa qualification sur votre système. Consultez les instructions et la somme de contrôle de la version. Après installation, ouvrez **VirtuFold** dans le menu des applications.
+Consultez les instructions et la somme de contrôle de la version. Après installation, ouvrez **VirtuFold** dans le menu des applications.
 
 ### Paquet candidat Windows
 
@@ -62,7 +62,7 @@ Activez le démarrage à la connexion avec `npm run install-launcher -- --autost
 
 ## Consulter les ressources
 
-![Vue générale avec données fictives](images/overview.png)
+![Vue générale d’un laboratoire Linux réel](images/overview.png)
 
 **Lab Overview** présente les ressources de l'hôte. **Refresh host** actualise leur état. Dans **Virtual Machines**, recherchez un nom ou un réseau et filtrez par état. Les machines libvirt existantes peuvent apparaître avec celles créées par VirtuFold : leur présence ne signifie pas que VirtuFold possède tous leurs fichiers. Utilisez les commandes persistantes VirtuFold pour installer et supprimer ses machines.
 

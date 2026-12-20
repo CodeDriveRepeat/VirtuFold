@@ -9,7 +9,7 @@ The owner confirmed that there are no users and authorized changing internal ide
 | Surface | Name or location |
 |---|---|
 | Application / npm package | VirtuFold / `virtufold-desktop-preview` |
-| Source candidate | `0.3.2-beta.1` |
+| Beta prerelease | `0.3.2-beta.1` |
 | Linux package / command / installation | `virtufold` / `/usr/bin/virtufold` / `/opt/virtufold` |
 | Linux state | `$XDG_STATE_HOME/virtufold`, or `~/.local/state/virtufold` |
 | Direct QEMU VM storage | `~/VMs/VirtuFold` |
@@ -27,10 +27,12 @@ Old development Veyra resources are not adopted by VirtuFold. Do not delete reso
 
 ## Documentation, evidence and releases
 
-Current instructions and all five manuals use VirtuFold and describe new candidate filenames. Versioned specifications, historical audits, original screenshots and artifact manifests retain the names actually observed; they are not evidence that a VirtuFold installer was qualified. The existing private Veyra `0.3.1-beta.1` draft and its artifacts remain unchanged. No VirtuFold release is published by this rename. Existing qualification, distribution, accessibility, signing and supply-chain gates remain open.
+Current instructions and all five manuals use VirtuFold and describe new candidate filenames. Versioned specifications, historical audits and artifact manifests retain the names actually observed; they are not evidence that a VirtuFold installer was qualified. The existing private Veyra `0.3.1-beta.1` draft and its artifacts remain unchanged. The rename itself did not publish a release. VirtuFold 0.3.2-beta.1 was subsequently published as a beta prerelease in the private repository under the [owner’s qualification waiver](owner-release-decision-2026-12-20.md). Outstanding technical and distribution work remains recorded separately.
 
 Project-owned code remains Apache-2.0. Third-party copyrights, licenses, dependency names and attribution remain intact.
 
 ## Naming screen
 
 On 2026-12-20 a preliminary exact-name screen found no Virtufold software product in indexed searches, no results in the official USPTO Wordmark search and zero trademarks in the EUIPO basic search. GoDaddy reported the exact `.com`, `.io` and `.app` available. This is not comprehensive clearance: similar-sounding names, worldwide and unregistered rights remain to be assessed. No domain was purchased or reserved.
+
+Current manual screenshots were refreshed from the released VirtuFold Linux package with real read-only inventory; see the [manual index](user/README.md). Historical audit screenshots remain unchanged in their original records.

@@ -6,19 +6,19 @@
 
 Verificato il 2026-12-20. VirtuFold gestisce macchine virtuali, reti e dischi **reali**. Linux usa libvirt di sistema e QEMU/KVM; i pacchetti Windows/macOS includono QEMU diretto. Le conferme possono autorizzare modifiche o cancellazioni dei dati degli ospiti.
 
-Le schermate mostrano l'interfaccia reale con dati fittizi di documentazione, non computer personali né prove di qualificazione. I nomi dei controlli restano in inglese: questo manuale non traduce l'interfaccia.
+Le schermate provengono dal pacchetto Linux pubblicato VirtuFold 0.3.2-beta.1, con inventario reale e sole richieste di lettura. I nomi delle risorse esistenti restano invariati; il proprio inventario sarà diverso. I controlli restano in inglese.
 
 ## Installazione e avvio
 
-Usare i candidati soltanto nell'ambiente di verifica approvato. Non aggirare gli avvisi di sicurezza del sistema. La verifica nativa, le firme e la notarizzazione restano aperte. Confrontare i download con il file `SHA256SUMS` della stessa versione; un checksum non certifica l'identità del firmatario.
+La beta è pubblicata nel repository privato. Non aggirare gli avvisi di sicurezza del sistema. La verifica nativa, le firme e la notarizzazione restano incomplete. Confrontare i download con `SHA256SUMS` della stessa versione; un checksum non certifica l’identità del firmatario.
 
-La compilazione Linux produce `virtufold_0.3.2~beta1_amd64.deb` (Version Debian `0.3.2~beta1`). È il nome di un candidato, non di un download disponibile.
+Il download è `virtufold_0.3.2-beta.1_amd64.deb`; la Version Debian interna è `0.3.2~beta1`.
 
 ```sh
-sudo apt install ./virtufold_0.3.2~beta1_amd64.deb
+sudo apt install ./virtufold_0.3.2-beta.1_amd64.deb
 ```
 
-Avviare **VirtuFold** dal menu delle applicazioni. Il comando di installazione non prova che il pacchetto sia pubblicato o qualificato per il proprio sistema.
+Avviare **VirtuFold** dal menu delle applicazioni dopo l’installazione. La pubblicazione della beta non attesta la qualificazione sul proprio sistema.
 
 ### Windows
 
@@ -60,7 +60,7 @@ Attivare con `npm run install-launcher -- --autostart`, disattivare con `npm run
 
 ## Individuare le risorse
 
-![Panoramica con dati di laboratorio fittizi](images/overview.png)
+![Panoramica di un laboratorio Linux reale](images/overview.png)
 
 **Lab Overview** mostra le risorse; **Refresh host** ne rilegge lo stato. In **Virtual Machines** cercare per nome/rete e filtrare per stato. La presenza di una VM libvirt non significa che VirtuFold possieda tutti i suoi file. Usare i controlli persistenti di VirtuFold per installazione e rimozione.
 
