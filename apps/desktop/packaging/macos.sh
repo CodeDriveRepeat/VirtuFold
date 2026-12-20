@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+test -s dist/THIRD_PARTY_NOTICES.txt && test -s dist/LICENSE && test -s dist/NOTICE
 if [[ $(uname -m) == x86_64 ]]; then
   # Intel runners lack current QEMU bottles. Reuse the installed GLib toolchain.
   brew install dylibbundler
@@ -49,7 +50,8 @@ for binary in "$dir/qemu/lib/"* "$dir/qemu/"qemu-*; do codesign -fs - "$binary";
 "$dir/qemu/qemu-img" --version
 "$dir/node" tests/packaged-qemu.mjs "$dir/qemu"
 curl -fsSL "https://raw.githubusercontent.com/nodejs/node/v$(node -p process.versions.node)/LICENSE" -o "$dir/Node-LICENSE"
-cp "$prefix/COPYING" "$dir/qemu/" || curl -fsSL https://raw.githubusercontent.com/qemu/qemu/master/COPYING -o "$dir/qemu/COPYING"
+# A moving master license cannot establish the terms of the installed runtime.
+cp "$prefix/COPYING" "$dir/qemu/"
 cat > "$app/MacOS/Veyra" <<'LAUNCH'
 #!/bin/sh
 cd "$(dirname "$0")/../Resources"

@@ -76,3 +76,7 @@ with the built local service on port 1440 (`VEYRA_PORT=1440 npm start`). It uses
 host-specific kernel paths recorded in `test-evidence/README.md`, creates real
 resources through browser controls, verifies guest ping/disk I/O, and removes them.
 Do not run it as part of ordinary mocked tests or against unrelated resources.
+
+### Licensing
+
+Project-owned code uses [Apache-2.0](../../LICENSE). Third-party terms are retained separately. `npm run build` writes full frontend notices, exact npm dependency metadata and the project LICENSE/NOTICE into `dist`; all three packaging scripts require those files. QEMU, native libraries, firmware, Node and OS dependencies require their own audit. See the [licensing review and distribution blockers](../../docs/research/v0.2/licensing-review-2026-12-20.md). The name remains a private codename pending clearance.
