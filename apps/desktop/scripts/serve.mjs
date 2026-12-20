@@ -1,3 +1,5 @@
+import {direct} from './direct.mjs';
+const native = process.platform === 'win32' || process.platform === 'darwin';
 import { localPeer } from './local-peer.mjs';
 import { persistentVMs } from "./persistent-vms.mjs";
 import { temporaryVMs } from "./temporary-vms.mjs";
@@ -52,11 +54,26 @@ const server = http.createServer(async (req, res) => {
     return json(403, { error: "Local requests only" });
   try {
     if (req.url?.startsWith('/api/')) {
-      if (!(await localPeer(req.socket))) return json(403,{error:'The browser and Veyra must use the same Linux account.'});
+      if (native ? req.headers["x-veyra-key"] !== token : !(await localPeer(req.socket))) return json(403,{error:'The browser and Veyra must use the same Linux account.'});
       if (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin')
         return json(403,{error:'Open Veyra directly.'});
       if (req.method !== 'GET' && req.headers.origin !== origin)
         return json(403,{error:'Invalid request origin'});
+    }
+    if(native){
+      if(req.method==='GET'){
+        if(req.url==='/api/session')return json(200,{token});
+        if(req.url==='/api/host/inventory')return json(200,await direct('inventory'));
+        if(req.url==='/api/persistent-vms')return json(200,await direct('list'));
+      }
+      const route=req.url.match(/^\/api\/(?:persistent-vms|vms)\/([a-f0-9-]{36})\/(start|shutdown|reboot|eject|remove)$/);
+      if(req.method==='POST' && (route||req.url==='/api/persistent-vms') && req.headers['x-veyra-token']===token){
+        let body='';
+        req.setEncoding('utf8');
+        for await(const chunk of req){body+=chunk;if(body.length>8192)return json(413,{error:'Request too large'})}
+        return json(200,await mutate(()=>direct(route?.[2]||'create',route?.[1],JSON.parse(body||'{}'))));
+      }
+      if(req.url.startsWith('/api/'))return json(404,{error:'Unavailable on this platform'});
     }
     const host = req.url?.match(
       /^\/api\/host\/(inventory|network|remove-network|disk|attach|detach|remove-disk)$/,
@@ -219,11 +236,12 @@ const server = http.createServer(async (req, res) => {
   }
 });
 function openBrowser() {
+  const url = native ? origin + "/#" + token : origin;
   const [bin, args] =
     process.platform === "win32"
-      ? ["rundll32", ["url.dll,FileProtocolHandler", origin]]
+      ? ["rundll32", ["url.dll,FileProtocolHandler", url]]
       : process.platform === "darwin"
-        ? ["open", [origin]]
+        ? ["open", [url]]
         : ["xdg-open", [origin]];
   exec(bin, args).catch((error) =>
     console.error("Open", origin, error.message),

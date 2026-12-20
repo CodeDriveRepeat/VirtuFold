@@ -1,3 +1,4 @@
+import {apiFetch} from "./local";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -120,7 +121,7 @@ function App() {
   }
   async function refresh() {
     try {
-      const response = await fetch("/api/host/inventory");
+      const response = await apiFetch("/api/host/inventory");
       if (!response.headers.get("content-type")?.includes("application/json"))
         throw Error("Start the Veyra service with npm start.");
       const data = await response.json();
@@ -138,8 +139,8 @@ function App() {
   async function run(action: string, data: object) {
     setBusy(true);
     try {
-      const { token } = await fetch("/api/session").then((r) => r.json());
-      const r = await fetch(
+      const { token } = await apiFetch("/api/session").then((r) => r.json());
+      const r = await apiFetch(
         "/api/" + (action.startsWith("vms/") ? action : "host/" + action),
         {
           method: "POST",
@@ -188,7 +189,7 @@ function App() {
           <Server />
           <span>
             <b>Local workstation</b>
-            <small>QEMU / KVM</small>
+            <small>{host.direct?"QEMU / TCG":"QEMU / KVM"}</small>
           </span>
         </div>
         <nav aria-label="Resource navigation">
@@ -291,7 +292,7 @@ function App() {
               </>
             )}
             {vmPage && (
-              <PersistentVMs
+              <PersistentVMs direct={host.direct}
                 refresh={refresh}
                 networks={host.networks
                   .filter((n) => n.active)
@@ -386,15 +387,15 @@ function App() {
                 </div>
               </>
             )}
-            {vmPage && <TemporaryVMs />}
+            {vmPage && !host.direct && <TemporaryVMs />}
             {(page === "Virtual Networks" || page === "Subnets") && (
-              <Networks host={host} run={run} subnets={page === "Subnets"} />
+              host.direct ? <p>Choose offline or user-mode NAT when creating a VM. Custom networks and subnets require Linux libvirt.</p> : <Networks host={host} run={run} subnets={page === "Subnets"} />
             )}
-            {page === "Virtual Networks" && <HostResources kind="network" />}
+            {page === "Virtual Networks" && !host.direct && <HostResources kind="network" />}
             {(page === "Disks" || page === "Images") && (
               <>
                 <h1>{page}</h1>
-                {page === "Disks" && <DataDisks host={host} run={run} />}
+                {page === "Disks" && !host.direct && <DataDisks host={host} run={run} />}
                 <h2>Default storage pool</h2>
                 <div className="resource-table-wrap">
                   <table className="resource-table">
@@ -436,7 +437,7 @@ function App() {
                   ))}
               </>
             )}
-            {page === "Disks" && <HostResources kind="disk" />}
+            {page === "Disks" && !host.direct && <HostResources kind="disk" />}
             {page === "Settings" && (
               <section className="settings-panel">
                 <h1>Appearance</h1>

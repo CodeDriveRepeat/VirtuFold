@@ -1,3 +1,4 @@
+import {apiFetch} from "./local";
 import { useEffect, useState } from "react";
 
 type Machine = {
@@ -10,10 +11,10 @@ type Machine = {
 const endpoint = "/api/persistent-vms";
 
 export function PersistentVMs({
-  networks,
+  direct, networks,
   refresh,
 }: {
-  networks: string[];
+  direct?:boolean; networks: string[];
   refresh: () => void;
 }) {
   const [machines, setMachines] = useState<Machine[]>([]);
@@ -25,8 +26,8 @@ export function PersistentVMs({
     setError("");
     try {
       if (action) {
-        const { token } = await fetch("/api/session").then((r) => r.json());
-        const response = await fetch(
+        const { token } = await apiFetch("/api/session").then((r) => r.json());
+        const response = await apiFetch(
           endpoint + (action === "create" ? "" : action),
           {
             method: "POST",
@@ -39,7 +40,7 @@ export function PersistentVMs({
         );
         if (!response.ok) throw Error((await response.json()).error);
       }
-      const response = await fetch(endpoint);
+      const response = await apiFetch(endpoint);
       if (!response.headers.get("content-type")?.includes("application/json"))
         throw Error("Launch the local Veyra service with npm start.");
       const rows = await response.json();
@@ -60,8 +61,7 @@ export function PersistentVMs({
     <section className="host-resources persistent">
       <h2>Install from ISO</h2>
       <p>
-        Linux KVM · BIOS · VirtIO network. The system disk and a copy of your
-        installer stay in the default storage pool.
+        {direct?'QEMU x86-64 · software emulation. VMs use your VMs/Veyra folder. Each running VM opens its own window.':'Linux KVM · BIOS · VirtIO network. The system disk and a copy of your installer stay in the default storage pool.'}
       </p>
       <form
         onSubmit={(event) => {
@@ -136,7 +136,7 @@ export function PersistentVMs({
             required
           />
         </label>
-        <label>
+        {!direct && <label>
           Serial port (optional)
           <input
             type="number"
@@ -145,7 +145,7 @@ export function PersistentVMs({
             max="65535"
             placeholder="Local TCP listener"
           />
-        </label>
+        </label>}
         <button className="primary" disabled={busy}>
           Create persistent VM
         </button>
@@ -165,6 +165,7 @@ export function PersistentVMs({
           <button
             disabled={busy}
             onClick={() => {
+              if(direct && action==="reboot" && !confirm("Reset this VM immediately? Unsaved work will be lost."))return;
               if (
                 action === "remove" &&
                 !window.confirm(
@@ -190,7 +191,7 @@ export function PersistentVMs({
               button("start", "Start VM")
             ) : (
               <>
-                {button("console", "Open console")}
+                {!direct && button("console", "Open console")}
                 {button("reboot", "Reboot VM")}
                 {button("shutdown", "Shut down")}
               </>
