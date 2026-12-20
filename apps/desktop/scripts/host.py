@@ -10,6 +10,9 @@ import uuid
 import xml.etree.ElementTree as ET
 
 import libvirt
+import network_groups
+
+CAPABILITIES = json.loads(Path(__file__).with_name('capabilities.json').read_text())['libvirt']
 
 MARK = "{urn:veyra:local:1}managed"
 PRIVATE = [ipaddress.ip_network(x) for x in ('10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16')]
@@ -114,8 +117,10 @@ def inventory(conn):
         for vol in pool.listAllVolumes():
             if vol.name().lower().endswith(('.iso','.qcow2','.img','.raw')):
                 volumes.append(dict(name=vol.name(),file=vol.path(),size=vol.info()[1],managed=(STATE/'disks'/vol.name()).is_file()))
-    return dict(machines=sorted(machines,key=lambda v:v['name']),disks=disks,volumes=volumes,
-                networks=[describe(n) for n in conn.listAllNetworks()],nics=uplinks()[0])
+    networks = [describe(n) for n in conn.listAllNetworks()]
+    groups = network_groups.inventory(STATE, networks)
+    return dict(**groups,capabilities=CAPABILITIES,machines=sorted(machines,key=lambda v:v['name']),disks=disks,volumes=volumes,
+                networks=networks,nics=uplinks()[0])
 
 
 STATE = Path(os.getenv('XDG_STATE_HOME') or Path.home()/'.local/state')/'veyra'
@@ -199,7 +204,28 @@ def data_disk(conn, action, data):
     return True
 
 
+def remove_network(conn,key):
+    net = conn.networkLookupByUUIDString(key)
+    if not describe(net)['managed']:
+        raise ValueError('Only Veyra networks can be removed.')
+    for vm in conn.listAllDomains():
+        for xml in definitions(vm):
+            if any(n.get('network') == net.name() for n in xml.findall('devices/interface/source')):
+                raise ValueError('Network in use by '+vm.name())
+    if net.isActive():
+        if net.listAllPorts():
+            raise ValueError('Network still has connected devices.')
+        net.destroy()
+    net.undefine()
+    (STATE/'networks'/key).unlink()
+    return True
+
+
 def execute(conn,action,data):
+    if action != 'storage-check' and action not in CAPABILITIES['operations']['host']:
+        raise NotImplementedError('Unsupported host action')
+    if action in ('vnet','update-vnet','remove-vnet','subnet','update-subnet','remove-subnet'):
+        return network_groups.execute(conn,STATE,action,data,create_network,remove_network,describe)
     if action in ('disk','attach','detach','remove-disk'):
         return data_disk(conn,action,data)
     if action == 'storage-check':
@@ -210,20 +236,10 @@ def execute(conn,action,data):
     if action == 'network':
         return create_network(conn,data)
     if action == 'remove-network':
-        net = conn.networkLookupByUUIDString(data['id'])
-        if not describe(net)['managed']:
-            raise ValueError('Only Veyra networks can be removed.')
-        for vm in conn.listAllDomains():
-            for xml in definitions(vm):
-                if any(n.get('network') == net.name() for n in xml.findall('devices/interface/source')):
-                    raise ValueError('Network in use by '+vm.name())
-        if net.isActive():
-            if net.listAllPorts():
-                raise ValueError('Network still has connected devices.')
-            net.destroy()
-        net.undefine()
-        (STATE/'networks'/data['id']).unlink()
-        return True
+        key = str(uuid.UUID(data['id']))
+        if any(row['networkId']==key for row in network_groups.load(STATE,'subnets')):
+            raise ValueError('Remove the grouped subnet through Subnets.')
+        return remove_network(conn,key)
     raise ValueError('Unsupported host action')
 
 
@@ -232,4 +248,5 @@ if __name__ == '__main__':
         conn = libvirt.open('qemu:///system')
         print(json.dumps(execute(conn,sys.argv[1],json.loads(sys.argv[2]))))
     except Exception as error:
-        sys.exit(str(error))
+        outcome = 'unsupported' if isinstance(error, NotImplementedError) else 'conflict' if isinstance(error, ValueError) else 'denied' if isinstance(error, PermissionError) else 'failed'
+        sys.exit(json.dumps(dict(outcome=outcome,error=str(error))))

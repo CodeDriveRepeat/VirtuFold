@@ -2,6 +2,7 @@ import { mkdir, writeFile, unlink } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+if(Number(process.versions.node.split('.')[0])<22)throw Error('Veyra requires Node 22 or newer. Use nvm use before installing its launcher.');
 const home = homedir(), script = fileURLToPath(new URL('serve.mjs', import.meta.url));
 const quote = s => '"' + s.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('`', '\\`').replaceAll('$', '\\$') + '"';
 const autostart = process.argv.includes('--autostart');

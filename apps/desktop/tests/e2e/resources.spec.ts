@@ -1,9 +1,12 @@
 import { test, expect } from '@playwright/test';
+import contracts from '../../scripts/capabilities.json' with {type:'json'};
+const inventory={capabilities:contracts.libvirt,machines:[],networks:[],disks:[],volumes:[],nics:[]};
 for (const kind of ['network','disk']) {
  test(`${kind}: create, cancel removal, confirm removal`,async({page})=>{
   let rows: object[]=[];const mutations:string[]=[];
   await page.route('**/api/**',async route=>{
    const req=route.request(), method=req.method();
+   if(req.url().endsWith('/host/inventory'))return route.fulfill({json:inventory});
    if(req.url().endsWith('/session')) return route.fulfill({json:{token:'test-token'}});
    if(method!=='GET') {expect(req.headers()['x-veyra-token']).toBe('test-token');mutations.push(method);}
    if(method==='POST')rows=[{id:'test-id',name:'temporary-test',detail:'Isolated test resource'}];
@@ -19,6 +22,7 @@ for (const kind of ['network','disk']) {
 test('failed inventory refresh displays error without crashing',async({page})=>{
  let gets=0;
  await page.route('**/api/**',route=>{
+  if(route.request().url().endsWith('/host/inventory'))return route.fulfill({json:inventory});
   if(route.request().url().endsWith('/session'))return route.fulfill({json:{token:'test'}});
   gets++;return route.fulfill(gets===1?{json:[]}:{status:500,json:{error:'Inventory unavailable'}});
  });

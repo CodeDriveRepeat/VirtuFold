@@ -4,7 +4,7 @@ The browser service controls real Linux system libvirt resources. An ordinary
 desktop account needs access to qemu:///system, a running default directory pool,
 KVM and an active network. Install qemu-system-x86, qemu-utils, libvirt-daemon-system,
 libvirt-clients, python3-libvirt, iproute2, virt-viewer, xdg-utils and Node 22.
-Run npm ci, npm run build and npm start from this folder.
+Run `nvm use` (Node 22.24.0), `npm ci`, `npm run build` and `npm start` from this folder.
 
 Virtual Machines supports persistent x86 BIOS installs from a local ISO.
 Choose CPU, memory, disk size and a network, create the machine, start it
@@ -12,15 +12,32 @@ and open its console. Shut down to eject the media. Remove VM deletes the
 system disk and installer copy. The original ISO and separate data disks stay.
 Only use Veyra to manage its disks. Do not use them as backing images elsewhere.
 
-Virtual Networks creates internal or NAT networks with DHCP. Internal guests
-share a private network with the host. NAT uses host routing and can be limited
-to the outbound NIC. Disks creates separate QCOW2 data volumes for stopped VMs.
-Images shows ISO volumes and CD attachments. The optional Tauri and Slint
-experiments are separate from this service.
+ISO imports leave other VMs available for power operations. Actions on one VM
+serialize with its attachment, eject and removal operations; network and storage
+changes remain serialized with provisioning. The wizard requires an explicit
+connectivity choice and uses active network UUIDs on Linux. CLI callers must
+pass `networkId` or an explicit legacy `network` name; no network is chosen by default.
+
+Inventory includes the backend's schema-versioned `capabilities`, which the UI
+uses to expose supported operations. Mutation responses add an `outcome` while
+retaining existing result and error fields. Only Linux BIOS guest installs are
+supported; the Windows 11 profile remains unavailable pending firmware and TPM
+qualification. See [the architecture decision](../../docs/research/v0.2/browser-service-decision.md).
+
+Virtual Networks creates logical VNets with private address space. Subnets creates
+separate internal or NAT libvirt networks beneath each VNet, with DHCP and
+overlap checks. Internal guests share a network with the host. NAT uses host
+routing and can be limited to the outbound NIC. No inter-subnet routing is
+configured automatically. Subnet removal checks attachments and records intent
+so interrupted removal can resume. Disks creates separate QCOW2 data volumes for stopped VMs.
+Images shows ISO volumes and CD attachments. The HTML simulator, disconnected
+Tauri shell and Slint blank-machine experiment are retired. Their old entry points
+show a retirement error or notice. Use this service for VM management.
 
 ## Local browser service and icon launch
 
-Run `npm run build`, then `npm start` from this directory. The service opens
+Run `npm run build`, then `npm start` from this directory. `npm run dev` also
+builds and starts this real service; it does not start a frontend-only preview. The service opens
 http://127.0.0.1:1422 and runs as your ordinary user. Linux requires `virsh`
 and permission to access `qemu:///system`. In Virtual Machines, refresh host
 inventory to see actual domains. Start and graceful shutdown request confirmation;
@@ -29,8 +46,16 @@ shutdown completion depends on the guest.
 Run `npm run install-launcher` to create the per-user launcher. Linux uses an
 application-menu desktop entry; Windows uses a Desktop `.cmd` launcher; macOS uses
 a Desktop `.command` launcher. These development launchers require Node and this
-checkout to remain installed at their current paths. Native packaged installers
-and Windows/macOS VM control are not implemented or qualified.
+checkout to remain installed at their current paths. Native Windows/macOS guest
+workflows remain unqualified.
+
+The Windows/macOS direct-QEMU backend keeps a separate supervisor for each
+running guest. Restarting the manager reconnects to that supervisor and queries
+QMP for current status. Unresolved ownership stays Unknown and blocks destructive
+actions; stale locks are not cleared automatically. New direct guests require
+explicit accelerator selection after initialization succeeds: WHPX on Windows
+x64, HVF on Intel macOS, or explicitly selected TCG software emulation. These are
+CPU accelerators; GPU acceleration and ARM guests are outside this prototype.
 
 Login startup is opt-in: `npm run install-launcher -- --autostart`.
 Disable it with `npm run install-launcher -- --disable-autostart`.
@@ -61,7 +86,11 @@ Run `npm install`, then `npx playwright install chromium --only-shell` once.
 `npm run test:unit` runs resource and HTTP boundary tests using Node's test runner.
 `npm run test:e2e` starts an isolated Vite server on port 1433 and runs Chromium
 Playwright tests. Every browser API request is intercepted by fixtures: these
-checks never start VMs or create/delete actual host networks or disks. `npm test`
+browser checks never start VMs or create/delete actual host networks or disks.
+The supervisor test launches a synthetic guest in a temporary directory and
+reconnects from separate manager processes. Run `/usr/bin/python3 tests/host_checks.py`
+and `/usr/bin/python3 -m unittest discover -s tests -p '*_test.py'` for network,
+storage and subnet recovery checks. `npm test`
 runs both suites. Real-host evidence above comes from the separate manual UI run.
 
 Temporary Linux VM creation is now available in Virtual Machines. Supply absolute
@@ -76,6 +105,22 @@ with the built local service on port 1440 (`VEYRA_PORT=1440 npm start`). It uses
 host-specific kernel paths recorded in `test-evidence/README.md`, creates real
 resources through browser controls, verifies guest ping/disk I/O, and removes them.
 Do not run it as part of ordinary mocked tests or against unrelated resources.
+
+### Opt-in real-host acceptance
+
+After reviewing the script, run `sh tests/prepare-alpine-iso.sh`, then
+`npm run test:live` as the ordinary desktop user. This starts a separate service
+on port 1441 with private test state and performs actual libvirt operations. It
+creates a uniquely named NAT subnet, VM and disks, installs the hash-verified
+Alpine ISO, boots from disk, tests guest writes, restarts the manager, reboots and
+shuts down the guest, then removes its exact owned resources. Existing host
+resources stay outside its cleanup scope. It requires available KVM/libvirt,
+Chromium, xorriso, guest internet access and enough space for a 2 GiB sparse
+system disk plus a 1 GiB sparse data disk. It is not part of `npm test`.
+
+Results and serial/API logs go to ignored `test-evidence/live-runtime-*` files.
+A failed cleanup keeps its private state path in the result for identity-based
+recovery; do not delete resources by a name prefix or sweep the host inventory.
 
 ### Licensing
 

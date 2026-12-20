@@ -43,5 +43,38 @@ class HostTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'in use'):
             host.check_storage(conn,['/pool/base'])
 
+    def test_attach_and_delete_cannot_both_succeed(self):
+        import json
+        key='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+        name='veyra-data-aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.qcow2'
+        for attach_first in (True, False):
+            with self.subTest(attach_first=attach_first), TemporaryDirectory() as folder, patch.object(host,'STATE',Path(folder)):
+                state=Path(folder)
+                (state/'disks').mkdir();(state/'machines').mkdir()
+                (state/'disks'/name).write_text('/pool/'+name)
+                (state/'machines'/(key+'.json')).write_text(json.dumps(dict(name='owned')))
+                conn,pool,vol,vm=(Mock() for _ in range(4))
+                conn.storagePoolLookupByName.return_value=pool
+                conn.lookupByUUIDString.return_value=vm
+                conn.listAllDomains.return_value=[vm]
+                conn.listAllStoragePools.return_value=[]
+                vm.name.return_value='owned';vm.UUIDString.return_value=key
+                vm.isActive.return_value=False;vm.listAllSnapshots.return_value=[]
+                vol.path.return_value='/pool/'+name
+                disks=[];exists=[True]
+                def lookup(value):
+                    if not exists[0]:raise ValueError('Volume was removed')
+                    return vol
+                pool.storageVolLookupByName.side_effect=lookup
+                vm.XMLDesc.side_effect=lambda flags:'<domain><devices>'+''.join(disks)+'</devices></domain>'
+                vm.attachDeviceFlags.side_effect=lambda xml,flags:disks.append(xml)
+                vol.delete.side_effect=lambda flags:exists.__setitem__(0,False)
+                actions=['attach','remove-disk'] if attach_first else ['remove-disk','attach']
+                host.data_disk(conn,actions[0],dict(id=key,name=name))
+                with self.assertRaises(ValueError):
+                    host.data_disk(conn,actions[1],dict(id=key,name=name))
+                self.assertEqual(bool(disks),attach_first)
+                self.assertEqual(exists[0],attach_first)
+
 if __name__=='__main__':
     unittest.main()

@@ -2,37 +2,39 @@
 
 [English](en.md) · [Español](es.md)
 
-Veyra permet de gérer des machines virtuelles, des réseaux et des disques locaux. Il s'adresse à toute personne souhaitant créer un laboratoire ou apprendre à administrer une infrastructure. Le moteur Linux commande de vraies ressources QEMU/KVM par libvirt système ; les paquets alpha Windows/macOS utilisent directement QEMU inclus. Lisez les confirmations : certaines actions modifient ou suppriment les données des machines invitées.
+Veyra permet de gérer des machines virtuelles, des réseaux et des disques locaux. Il s'adresse à toute personne souhaitant créer un laboratoire ou apprendre à administrer une infrastructure. Le moteur Linux commande de vraies ressources QEMU/KVM par libvirt système ; les paquets bêta Windows/macOS utilisent directement QEMU inclus. Lisez les confirmations : certaines actions modifient ou suppriment les données des machines invitées.
 
 Les captures montrent l'interface réelle avec des données fictives de documentation. Les noms des boutons restent en anglais dans cette version.
 
 ## Installation et lancement
 
-Linux utilise KVM et libvirt système. Les paquets candidats Windows/macOS utilisent QEMU x86-64 et son émulation logicielle TCG. Ce sont des candidats alpha dont la vérification sur chaque plateforme et la signature restent à réaliser ; cela ne signifie pas qu’un téléchargement publié ou une qualification de production existe.
+Linux utilise KVM et libvirt système. Le prototype Windows/macOS utilise QEMU x86-64 avec sélection explicite de l’accélération. Ce sont des candidats bêta dont la vérification sur chaque plateforme et la signature restent à réaliser ; cela ne signifie pas qu’un téléchargement publié ou une qualification de production existe.
 
 Lorsque le paquet Debian/Ubuntu prévu sera disponible :
 
 ```sh
-sudo apt install ./veyra_0.3.0~alpha1_amd64.deb
+sudo apt install ./veyra_0.3.1~beta1_amd64.deb
 ```
 
-Ce nom désigne un artefact alpha prévu, sans garantir sa publication ni sa qualification sur votre système. Consultez les instructions et la somme de contrôle de la version. Après installation, ouvrez **Veyra** dans le menu des applications.
+Ce nom désigne un artefact bêta prévu, sans garantir sa publication ni sa qualification sur votre système. Consultez les instructions et la somme de contrôle de la version. Après installation, ouvrez **Veyra** dans le menu des applications.
 
 ### Paquet candidat Windows
 
-Lancez l’installateur candidat **Veyra-Windows-x64** fourni par le projet. Il installe l’application pour votre compte dans `%LOCALAPPDATA%\Programs\Veyra`, sans installation administrateur pour tout le système. Ouvrez **Veyra** depuis Démarrer. Node et QEMU sont inclus ; n’installez pas libvirt. L’option **Open Veyra when I sign in** est décochée par défaut. Cochez-la seulement si souhaité ; désactivez ensuite cette entrée avec les contrôles de démarrage Windows.
+Lancez l’installateur candidat **Veyra-0.3.1-beta.1-Windows-x64.exe** fourni par le projet. Il installe l’application pour votre compte dans `%LOCALAPPDATA%\Programs\Veyra`, sans installation administrateur pour tout le système. Ouvrez **Veyra** depuis Démarrer. Node et QEMU sont inclus ; n’installez pas libvirt. L’option **Open Veyra when I sign in** est décochée par défaut. Cochez-la seulement si souhaité ; désactivez ensuite cette entrée avec les contrôles de démarrage Windows.
 
 ### Paquet candidat macOS
 
-Ouvrez **Veyra-macOS-<architecture>.pkg**, adapté à votre architecture. Il installe **Veyra.app** dans `/Applications`. Lancez-la depuis Applications. Node et QEMU sont inclus. Signature, notarisation et vérification native restent en attente ; ne contournez pas un avertissement de sécurité pour une version non fiable. Pour un lancement à la connexion, ajoutez Veyra dans les éléments d’ouverture du système ; retirez cet élément pour désactiver l’option.
+Ouvrez **Veyra-0.3.1-beta.1-macOS-<architecture>.pkg**, adapté à votre architecture. Il installe **Veyra.app** dans `/Applications`. Lancez-la depuis Applications. Node et QEMU sont inclus. Signature, notarisation et vérification native restent en attente ; ne contournez pas un avertissement de sécurité pour une version non fiable. Pour un lancement à la connexion, ajoutez Veyra dans les éléments d’ouverture du système ; retirez cet élément pour désactiver l’option.
 
 ### Utilisation et limites Windows/macOS
 
 Dans **Virtual Machines → Install from ISO**, saisissez nom et chemin absolu de l’ISO, choisissez CPU, mémoire et disque, puis **Offline** ou **Internet (NAT)** dans **Virtual network**. Créez et démarrez la VM. Une fenêtre QEMU native s’ouvre automatiquement, sans commande **Open console** séparée. Installez l’invité, arrêtez-le, éjectez l’ISO et redémarrez depuis le disque. Les fichiers sont dans `~/VMs/Veyra` (`%USERPROFILE%\VMs\Veyra` sous Windows). La suppression d’une VM arrêtée retire profil, disque système et copie privée du support ; l’ISO source reste intacte.
 
-Ces candidats émulent uniquement x86-64 avec TCG, sans accélération matérielle. L’installation et l’utilisation peuvent être lentes, notamment sur Mac ARM. Offline n’ajoute aucun adaptateur réseau. Internet (NAT) utilise le réseau utilisateur QEMU : ni réseau interne partagé entre VM, ni choix d’interface physique. Les réseaux/sous-réseaux personnalisés, disques secondaires et espaces temporaires décrits plus bas sont réservés à Linux. Disks et Images montrent les fichiers des VM, pas un pool libvirt. **Reboot VM** effectue une réinitialisation immédiate et peut perdre le travail non enregistré ; **Shut down** demande un arrêt normal.
+Choisissez explicitement un **Accelerator** disponible. Le prototype teste WHPX sous Windows x64 et HVF sur Mac Intel ; **TCG** est une émulation logicielle qui peut être lente, surtout sur Mac ARM. Une accélération indisponible bloque la création ou le démarrage, sans remplacement automatique. Les parcours natifs Windows/macOS restent à qualifier. Seul le profil invité Linux BIOS est proposé ; firmware, Secure Boot et TPM pour Windows 11 restent à qualifier.
 
-Gardez le service actif pendant l’exécution des invités et arrêtez-les avant de quitter ou de relancer le service. Le processus garde le suivi des VM QEMU actives ; récupération après panne et reconnexion aux processus survivants ne sont pas qualifiées. La persistance des fichiers ne garantit pas la récupération automatique des invités actifs.
+**Offline** ne fournit aucun adaptateur réseau. **Internet (NAT)** autorise les connexions sortantes via le réseau utilisateur QEMU, sans réseau partagé entre VM ni choix d'interface physique. Réseaux/sous-réseaux personnalisés, disques secondaires et espaces temporaires nécessitent Linux libvirt. **Reset VM** réinitialise immédiatement la VM, avec confirmation car le travail non enregistré peut être perdu. **Shut down** demande un arrêt normal.
+
+Un superviseur distinct maintient chaque invité QEMU pendant le redémarrage du gestionnaire. Le gestionnaire se reconnecte et relit l'état. Un propriétaire **Unknown** bloque les actions incompatibles ; vérifiez l'hôte et les journaux au lieu de supprimer les verrous. La qualification native après panne reste en attente. Pendant un import ISO, les commandes d'alimentation des autres VM restent disponibles.
 
 ### Installation depuis les sources (Linux)
 
@@ -64,13 +66,13 @@ Activez le démarrage à la connexion avec `npm run install-launcher -- --autost
 
 ![Formulaire de réseau](images/networks.png)
 
-1. Ouvrez **Virtual Networks** ou **Subnets**.
-2. Indiquez un **Network name** unique et un **Subnet (CIDR)** privé, par exemple `192.168.180.0/24`. Évitez les plages du réseau physique, du VPN et des autres réseaux virtuels.
-3. Choisissez **Internal · guests and host only** pour un laboratoire local. Les invités peuvent joindre leurs voisins et l'hôte. Ce mode n'isole donc pas les invités de l'hôte. Libvirt ne transmet pas leur trafic vers l'extérieur.
-4. Choisissez **Internet · NAT** pour l'accès sortant. **Host routing table** suit les routes de l'hôte. Choisir **Outbound NIC** limite la sortie à cette interface physique, par exemple le Wi-Fi ou l'Ethernet connecté. Une interface déconnectée ou modifiée peut interrompre l'accès.
-5. Cliquez sur **Create network** et vérifiez le sous-réseau, la passerelle, la plage DHCP et l'état actif.
+1. Ouvrez **Virtual Networks**. Indiquez **VNet name** et une plage privée **VNet address space (CIDR)**, par exemple `192.168.180.0/24`, puis **Create VNet**. Évitez les réseaux physiques, VPN et autres plages virtuelles.
+2. Ouvrez **Subnets**. Choisissez **Parent VNet**, un **Subnet name** unique et un **Subnet (CIDR)** contenu dans ce VNet.
+3. Choisissez **Internal · guests and host only** pour communiquer avec les invités et l'hôte sans transmission vers l'extérieur, ou **Internet · NAT** pour les connexions sortantes. Internal n'isole pas les invités de l'hôte. NAT ne publie pas automatiquement leurs services.
+4. Pour NAT, **Host routing table** suit les routes de l'hôte. **Outbound NIC** limite la sortie à cette interface ; sa déconnexion peut couper l'accès.
+5. Cliquez sur **Create subnet** et vérifiez parent, plage, réseau de connexion et état. Choisissez ce réseau lors de la création de la VM.
 
-Chaque nouveau réseau possède un sous-réseau. La première adresse utilisable est la passerelle de l'hôte ; DHCP attribue les adresses des invités. La page Subnets présente cette relation, sans être un éditeur général de sous-réseaux. NAT ne publie pas automatiquement les services invités sur Internet. Supprimez un réseau seulement après avoir retiré les références des machines ; les contrôles peuvent refuser la suppression d'un réseau utilisé.
+Chaque sous-réseau possède un réseau libvirt distinct, une passerelle sur l'hôte et DHCP. Les routes entre sous-réseaux ne sont pas créées automatiquement. Les VM connectées empêchent la suppression. Retirez les sous-réseaux avant le VNet vide. **Resume removal** reprend une suppression interrompue ; **Recovery required** impose de vérifier l'identité avant toute suppression.
 
 ## Installer une machine persistante depuis une ISO (Linux)
 
@@ -78,7 +80,7 @@ Chaque nouveau réseau possède un sous-réseau. La première adresse utilisable
 
 1. Téléchargez et vérifiez une ISO Linux x86-64 compatible auprès de son éditeur. Le parcours actuel utilise BIOS et un réseau VirtIO. UEFI, TPM et l'installation de Windows 11 ne sont pas qualifiés ici.
 2. Dans **Virtual Machines → Install from ISO**, indiquez **VM name** et le chemin local absolu **Installer ISO**.
-3. Choisissez **Virtual network**, le nombre de processeurs, la mémoire en MiB et le disque système en GiB. Gardez des ressources pour l'hôte. Laissez **Serial port (optional)** vide normalement ; ce paramètre avancé sert à un collecteur local.
+3. Choisissez explicitement **Virtual network** ; aucun réseau n’est présélectionné. Choisissez le nombre de processeurs, la mémoire en MiB et le disque système en GiB. Gardez des ressources pour l'hôte. Laissez **Serial port (optional)** vide normalement ; ce paramètre avancé sert à un collecteur local.
 4. Cliquez sur **Create persistent VM**. Veyra crée un disque système et une copie privée de l'ISO dans le pool par défaut. L'ISO source reste intacte.
 5. Cliquez sur **Start VM**, puis **Open console**. Terminez l'installation dans la fenêtre du visualiseur. Sélectionnez le nouveau disque virtuel, jamais un périphérique de l'hôte.
 6. Arrêtez l'invité. À l'état **shut off**, cliquez sur **Eject ISO**, puis **Start VM** pour démarrer sur le disque installé.

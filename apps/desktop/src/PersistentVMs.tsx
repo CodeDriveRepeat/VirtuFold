@@ -1,5 +1,6 @@
 import {apiFetch} from "./local";
 import { useEffect, useRef, useState } from "react";
+import type {Capabilities} from "./Host";
 
 type Machine = {
   id: string;
@@ -13,35 +14,44 @@ type Machine = {
 const endpoint = "/api/persistent-vms";
 
 export function PersistentVMs({
-  direct, networks,
+  capabilities, networks, accelerators = [],
   refresh,
 }: {
-  direct?:boolean; networks: string[];
+  capabilities:Capabilities; networks: {id:string;name:string}[];
+  accelerators?: {id:string;available:boolean;reason:string}[];
   refresh: () => void;
 }) {
+  const [accelerator, setAccelerator] = useState("");
+  const acceleratorAllowed = accelerators.some(a=>a.id===accelerator && a.available);
   const [machines, setMachines] = useState<Machine[]>([]);
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<string[]>([]);
+  const creating = pending.includes("create");
   const [error, setError] = useState("");
 
-  const active = useRef<AbortController | null>(null);
-  const [notice, setNotice] = useState("");
+  const active = useRef(new Map<string,AbortController>());
+  const reads = useRef(0);
+  const [notices, setNotices] = useState<Record<string,string>>({});
 
   async function run(action = "", data = {}) {
-    active.current?.abort();
+    const [, id, operation] = action.split("/");
+    const key=id||action||"refresh";
+    if(active.current.has(key))return;
     const controller = new AbortController();
-    active.current = controller;
+    active.current.set(key,controller);
     const signal = controller.signal;
-    setBusy(true);
+    setPending(previous=>[...previous,key]);
+    const setNotice=(message:string)=>setNotices(previous=>({...previous,[key]:message}));
     setError("");
     setNotice("");
     const getRows = async (): Promise<Machine[]> => {
+      const read=++reads.current;
       const response = await apiFetch(endpoint, {signal});
       if (!response.headers.get("content-type")?.includes("application/json"))
         throw Error("Launch the local Veyra service with npm start.");
       const rows = await response.json();
       if (!response.ok) throw Error(rows.error);
       if (!Array.isArray(rows)) throw Error("Invalid VM inventory. Refresh VMs to retry.");
-      if (!signal.aborted) setMachines(rows);
+      if (!signal.aborted && read===reads.current) setMachines(rows);
       return rows;
     };
     try {
@@ -57,7 +67,6 @@ export function PersistentVMs({
         if (!response.ok) throw Error((await response.json()).error);
       }
       let rows = await getRows();
-      const [, id, operation] = action.split("/");
       const target = operation === "start" ? "running" : operation === "shutdown" ? "shut off" : null;
       if (target) {
         for (let attempt = 0; attempt < 15; attempt++) {
@@ -77,33 +86,38 @@ export function PersistentVMs({
           rows = await getRows();
         }
       }
-      if (operation === "reboot") setNotice("Reboot request accepted. Running state does not confirm guest boot completion; check its console.");
+      if (operation === "reboot") setNotice((capabilities.reboot==="hard-reset"?"Reset":"Reboot")+" request accepted. Running state does not confirm guest boot completion; check its console.");
       else setNotice("");
       if (action && !signal.aborted) refresh();
     } catch (e) {
       if (!signal.aborted) {setError(String(e)); setNotice("");}
     } finally {
-      if (!signal.aborted) setBusy(false);
+      active.current.delete(key);
+      if (!signal.aborted) setPending(previous=>previous.filter(item=>item!==key));
     }
   }
 
   useEffect(() => {
     void run();
-    return () => {active.current?.abort();};
+    return () => {for(const controller of active.current.values())controller.abort();};
   }, []);
   return (
     <section className="host-resources persistent">
       <h2>Install from ISO</h2>
       <p>
-        {direct?'QEMU x86-64 · software emulation. VMs use your VMs/Veyra folder. Each running VM opens its own window.':'Linux KVM · BIOS · VirtIO network. The system disk and a copy of your installer stay in the default storage pool.'}
+        {capabilities.description}
       </p>
+      <p>Only Linux BIOS installs are available. Windows 11 guest creation stays disabled until its firmware, Secure Boot and TPM workflow is qualified.</p>
       <form
         onSubmit={(event) => {
           event.preventDefault();
           const f = new FormData(event.currentTarget);
+          if (capabilities.acceleratorSelection && !acceleratorAllowed) {setError("Choose an available accelerator. No fallback is selected automatically.");return;}
           void run("create", {
+            ...(capabilities.acceleratorSelection ? {accelerator} : {}),
+            guestProfile:f.get("guestProfile"),
             name: f.get("name"),
-            network: f.get("network"),
+            ...(capabilities.networkSelection==="id"?{networkId:f.get("network")}:{network:f.get("network")}),
             iso: f.get("iso"),
             cpu: Number(f.get("cpu")),
             ram: Number(f.get("ram")),
@@ -129,14 +143,20 @@ export function PersistentVMs({
             placeholder="/home/user/Downloads/linux.iso"
           />
         </label>
+        <label>Guest profile<select name="guestProfile" aria-label="Guest profile" defaultValue="linux-bios">
+          {capabilities.guestProfiles.map(profile=><option key={profile} value={profile}>Linux · BIOS</option>)}
+          <option value="windows11" disabled>Windows 11 · firmware and TPM not qualified</option>
+        </select></label>
         <label>
           Virtual network
-          <select name="network" defaultValue="default" required>
+          <select name="network" defaultValue="" required>
+            <option value="">Choose connectivity explicitly</option>
             {networks.map((n) => (
-              <option key={n}>{n}</option>
+              <option key={n.id} value={n.id}>{n.name}</option>
             ))}
           </select>
         </label>
+        {capabilities.acceleratorSelection && <><label>Accelerator<select name="accelerator" aria-label="Accelerator" required value={accelerator} onChange={e=>setAccelerator(e.target.value)}><option value="">Choose explicitly</option>{accelerators.map(a=><option value={a.id} key={a.id} disabled={!a.available}>{a.id}{a.available?'':' · unavailable'}</option>)}</select></label><div>{accelerators.map(a=><p key={a.id}>{a.id}: {a.reason}</p>)}<p>Unavailable or unknown accelerators block creation. Software emulation must be selected explicitly; Veyra does not silently fall back.</p></div></>}
         <label>
           Virtual CPUs
           <input
@@ -170,7 +190,7 @@ export function PersistentVMs({
             required
           />
         </label>
-        {!direct && <label>
+        {capabilities.serialPort && <label>
           Serial port (optional)
           <input
             type="number"
@@ -180,7 +200,7 @@ export function PersistentVMs({
             placeholder="Local TCP listener"
           />
         </label>}
-        <button className="primary" disabled={busy}>
+        <button className="primary" disabled={creating || !capabilities.operations.vm.includes("create") || (capabilities.acceleratorSelection && !acceleratorAllowed)}>
           Create persistent VM
         </button>
       </form>
@@ -188,20 +208,20 @@ export function PersistentVMs({
         Start the VM and open its console to install Linux. Shut down after
         installation to eject the ISO.
       </p>
-      <button disabled={busy} onClick={() => run()}>
+      <button disabled={pending.includes("refresh")} onClick={() => run()}>
         Refresh VMs
       </button>
-      {busy && <span role="status">{notice || "Updating host…"}</span>}
-      {!busy && notice && <p role="status">{notice}</p>}
+      {creating && <p role="status">Importing ISO… Other VMs remain available.</p>}
+      {Object.entries(notices).map(([key,notice])=>notice&&<p key={key} role="status">{notice}</p>)}
       {error && <p role="alert">{error}</p>}
       {machines.map((vm) => {
         const off = vm.state === "shut off";
         const unsafe = Boolean(vm.error) || !["running", "shut off"].includes(vm.state);
         const button = (action: string, label: string) => (
           <button
-            disabled={busy || unsafe || Boolean(error)}
+            disabled={pending.includes(vm.id) || unsafe || !capabilities.operations.vm.includes(action)}
             onClick={() => {
-              if(direct && action==="reboot" && !confirm("Reset this VM immediately? Unsaved work will be lost."))return;
+              if(capabilities.reboot==="hard-reset" && action==="reboot" && !confirm("Reset this VM immediately? Unsaved work will be lost."))return;
               if (
                 action === "remove" &&
                 !window.confirm(
@@ -224,13 +244,13 @@ export function PersistentVMs({
               {vm.state} · {vm.media ? "ISO mounted" : "ISO ejected"}
             </span>
             {unsafe && <p role="alert">{vm.error || `State: ${vm.state}.`} Lifecycle and removal controls are disabled. Refresh VMs; if the state remains unknown, check the host process and service logs before taking action.</p>}
-            {vm.recoverableRemoval && <button disabled={busy} onClick={() => {if (window.confirm("Resume permanent removal of " + vm.name + " and its owned files?")) void run("/" + vm.id + "/remove");}}>Resume removal</button>}
+            {vm.recoverableRemoval && <button disabled={pending.includes(vm.id) || !capabilities.operations.vm.includes("remove")} onClick={() => {if (window.confirm("Resume permanent removal of " + vm.name + " and its owned files?")) void run("/" + vm.id + "/remove");}}>Resume removal</button>}
             {off ? (
               button("start", "Start VM")
             ) : (
               <>
-                {!direct && button("console", "Open console")}
-                {button("reboot", "Reboot VM")}
+                {capabilities.operations.vm.includes("console") && button("console", "Open console")}
+                {button("reboot", capabilities.reboot==="hard-reset"?"Reset VM":"Reboot VM")}
                 {button("shutdown", "Shut down")}
               </>
             )}

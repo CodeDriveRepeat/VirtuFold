@@ -4,7 +4,7 @@ import {EventEmitter} from 'node:events';
 import {PassThrough} from 'node:stream';
 import {monitor} from '../scripts/qmp.mjs';
 
-async function guest(){
+async function guest(uuid='guest'){
  const child=Object.assign(new EventEmitter(),{
   stdin:new PassThrough(),stdout:new PassThrough(),stderr:new PassThrough(),
   exitCode:null,signalCode:null
@@ -18,13 +18,13 @@ async function guest(){
   send({event:'RESET'});
   send({id:id+10,error:{desc:'wrong reply'}});
   if(execute==='system_reset')send({id,error:{desc:'reset refused'}});
-  else send({id,return:execute==='query-status'?{running:true}:{}});
+  else send({id,return:execute==='query-status'?{running:true}:{UUID:'guest'}});
  });
- const ready=qmp.ready();
+ const ready=qmp.ready(uuid);
  send({QMP:{}});
  await ready;
- assert.deepEqual(commands,['qmp_capabilities','query-status']);
- return {child,qmp,commands};
+ assert.deepEqual(commands,['qmp_capabilities','query-uuid','query-status']);
+ return {child,qmp,commands,send};
 }
 test('QMP correlates replies and rejects monitor errors and lost input',async()=>{
  const {qmp,child}=await guest();
@@ -41,4 +41,11 @@ test('accepted powerdown alone cannot confirm guest exit',async()=>{
  const stopped=qmp.control('shutdown');
  setImmediate(()=>{child.exitCode=0;child.emit('exit',0)});
  await stopped;
+});
+test('QMP requires the launched guest UUID',()=>assert.rejects(guest('different'),/identity mismatch/));
+test('status observes a paused guest after startup',async()=>{
+ const {child,qmp,send}=await guest();
+ child.stdin.removeAllListeners('data');
+ child.stdin.on('data',data=>send({id:JSON.parse(data).id,return:{running:false,status:'paused'}}));
+ assert.equal(await qmp.status(),'paused');
 });

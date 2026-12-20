@@ -1,3 +1,5 @@
+import {operationQueue,vmKeys} from './operations.mjs';
+import {contracts,requireOperation,failure,failureStatus} from './capabilities.mjs';
 import {direct} from './direct.mjs';
 const native = process.platform === 'win32' || process.platform === 'darwin';
 import { localPeer } from './local-peer.mjs';
@@ -28,18 +30,15 @@ async function virsh(...args) {
     })
   ).stdout.trim();
 }
-// Serialize host mutations so attachment checks cannot race resource removal.
-let mutationQueue = Promise.resolve();
-function mutate(operation) {
-  const result = mutationQueue.then(operation);
-  mutationQueue = result.catch(() => {});
-  return result;
-}
+const capabilities=native?contracts.direct:contracts.libvirt;
+const mutate = operationQueue();
 const server = http.createServer(async (req, res) => {
   res.setHeader('X-Frame-Options','DENY');
   res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'");
   res.setHeader('Cross-Origin-Resource-Policy','same-origin');
-  const json = (status, data) => {
+  const json = (status, data, outcome) => {
+    if(status>=400)data={outcome:status===403?'denied':status===405||status===404?'unsupported':'failed',...data};
+    else if(req.method!=='GET')data={...(data && typeof data==='object'?data:{result:data}),outcome:outcome||'succeeded'};
     res.writeHead(status, {
       "Content-Type": "application/json",
       "Cache-Control": "no-store",
@@ -71,14 +70,17 @@ const server = http.createServer(async (req, res) => {
         let body='';
         req.setEncoding('utf8');
         for await(const chunk of req){body+=chunk;if(body.length>8192)return json(413,{error:'Request too large'})}
-        return json(200,await mutate(()=>direct(route?.[2]||'create',route?.[1],JSON.parse(body||'{}'))));
+        const action=route?.[2]||'create';
+        requireOperation(capabilities,'vm',action);
+        return json(200,await mutate(()=>direct(action,route?.[1],JSON.parse(body||'{}')), ...vmKeys(action,route?.[1])), ['start','shutdown','reboot'].includes(action)?'pending':'succeeded');
       }
-      if(req.url.startsWith('/api/'))return json(404,{error:'Unavailable on this platform'});
+      if(req.url.startsWith('/api/'))return json(405,{error:'Unavailable on this backend'});
     }
     const host = req.url?.match(
-      /^\/api\/host\/(inventory|network|remove-network|disk|attach|detach|remove-disk)$/,
+      /^\/api\/host\/(inventory|network|remove-network|vnet|update-vnet|remove-vnet|subnet|update-subnet|remove-subnet|disk|attach|detach|remove-disk)$/,
     );
     if (host) {
+      requireOperation(capabilities,"host",host[1]);
       const read = host[1] === "inventory";
       if (req.method !== (read ? "GET" : "POST"))
         return json(405, { error: "Invalid method" });
@@ -109,12 +111,15 @@ const server = http.createServer(async (req, res) => {
             )
           ).stdout,
         );
-      return json(200, await (read ? operation() : mutate(operation)));
+      const data=JSON.parse(body||'{}');
+      return json(200, await (read ? operation() : mutate(operation,'resources',
+        ['attach','detach'].includes(host[1]) && 'vm:'+data.id)));
     }
     const persistent = req.url?.match(
       /^\/api\/persistent-vms(?:\/([a-f0-9-]{36})\/(start|shutdown|reboot|console|eject|remove))?$/,
     );
     if (persistent) {
+      requireOperation(capabilities,"vm",req.method==="GET"?"list":persistent[2]||"create");
       if (req.method === "GET" && !persistent[1])
         return json(200, await persistentVMs("list", null, null, virsh));
       if (req.method !== "POST")
@@ -140,13 +145,16 @@ const server = http.createServer(async (req, res) => {
             JSON.parse(body || "{}"),
             virsh,
           ),
+          ...vmKeys(persistent[2]||'create',persistent[1]),
         ),
+        ['start','shutdown','reboot'].includes(persistent[2])?'pending':'succeeded',
       );
     }
     const vmRoute = req.url?.match(
       /^\/api\/temporary-vms(?:\/([a-f0-9-]{36}))?$/,
     );
     if (vmRoute) {
+      requireOperation(capabilities,"temporaryVM",req.method);
       if (!["GET", "POST", "DELETE"].includes(req.method))
         return json(405, { error: "Unsupported method" });
       if (req.method !== "GET" && req.headers["x-veyra-token"] !== token)
@@ -166,13 +174,14 @@ const server = http.createServer(async (req, res) => {
         );
       return json(
         200,
-        await (req.method === "GET" ? operation() : mutate(operation)),
+        await (req.method === "GET" ? operation() : mutate(operation,"resources",vmRoute[1]&&"vm:"+vmRoute[1])),
       );
     }
     const resourceRoute = req.url?.match(
       /^\/api\/resources\/(network|disk)(?:\/([a-f0-9-]{36}))?$/,
     );
     if (resourceRoute) {
+      requireOperation(capabilities,"resource",req.method);
       if (!["GET", "POST", "DELETE"].includes(req.method))
         return json(405, { error: "Unsupported method" });
       if (req.method !== "GET" && req.headers["x-veyra-token"] !== token)
@@ -205,8 +214,9 @@ const server = http.createServer(async (req, res) => {
     if (match && req.method === "POST") {
       if (req.headers["x-veyra-token"] !== token)
         return json(403, { error: "Invalid session" });
-      await mutate(() => virsh(match[2], match[1]));
-      return json(200, { accepted: true });
+      requireOperation(capabilities,"vm",match[2]);
+      await mutate(() => virsh(match[2], match[1]), ...vmKeys(match[2],match[1]));
+      return json(200, { accepted: true }, "pending");
     }
     if (req.url?.startsWith("/api/"))
       return json(404, { error: "Unknown operation" });
@@ -232,7 +242,8 @@ const server = http.createServer(async (req, res) => {
     });
     res.end(data);
   } catch (error) {
-    json(500, { error: error.stderr?.trim() || error.message });
+    const result=failure(error);
+    json(failureStatus[result.outcome]||500,result);
   }
 });
 function openBrowser() {

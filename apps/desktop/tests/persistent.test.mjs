@@ -11,7 +11,7 @@ test("ISO provisioning rolls back its volumes after failed definition and preser
   const { persistentVMs, validate } =
     await import("../scripts/persistent-vms.mjs");
   const iso = path.join(dir, "install.iso");
-  const config = { name: "lab-01", iso, cpu: 2, ram: 2048, size: 16 };
+  const config = { name: "lab-01", iso, cpu: 2, ram: 2048, size: 16, network: "default" };
   for (const invalid of [
     { name: "a</name>" },
     { size: -1 },
@@ -52,10 +52,10 @@ test('interrupted removal resumes after undefine and one deleted volume',async(t
  await writeFile(path.join(registry,id+'.json'),JSON.stringify(row));
  let exists=true,failed=false;const vols=new Map([['veyra-'+id+'.qcow2',row.disk],['veyra-'+id+'.iso',row.iso]]);const checks=[];
  const options={registry,storageCheck:async paths=>checks.push(paths)};
- async function vir(cmd,arg){
+ async function vir(cmd,arg,...args){
   if(cmd==='list')return exists?id:'';
   if(cmd==='domname')return row.name;if(cmd==='domstate')return 'shut off';
-  if(cmd==='vol-list')return [...vols.keys()].join('\n');if(cmd==='vol-path')return vols.get(arg);
+  if(cmd==='vol-list'){assert.equal(args.includes('--name'),false);return ' Name Path\n-------------\n'+[...vols].map(([name,file])=>name+' '+file).join('\n');}if(cmd==='vol-path')return vols.get(arg);
   if(cmd==='undefine'){exists=false;return '';}
   if(cmd==='vol-delete'){if(arg.endsWith('.iso')&&!failed){failed=true;throw Error('injected deletion failure');}vols.delete(arg);}
   return '';
@@ -75,4 +75,26 @@ test('corrupt registry entry is isolated and unknown storage identity blocks rec
  await assert.rejects(persistentVMs('remove',id,null,()=>assert.fail('no host call'),{registry}),/manual identity/);
  await writeFile(path.join(registry,id+'.json'),JSON.stringify({id,name:'owned',phase:'removing',disk:'/expected',iso:null}));
  await assert.rejects(persistentVMs('remove',id,null,async cmd=>cmd==='list'?'':cmd==='vol-list'?'veyra-'+id+'.qcow2':'/foreign',{registry,storageCheck:()=>assert.fail('identity must be checked first')}),/Storage identity changed/);
+});
+
+test('network connectivity is explicit and stable IDs must be active before allocation',async t=>{
+ const registry=await mkdtemp(path.join(tmpdir(),'veyra-net-id-'));t.after(()=>rm(registry,{recursive:true,force:true}));
+ const {persistentVMs}=await import('../scripts/persistent-vms.mjs');
+ const iso=path.join(registry,'linux.iso'),media=Buffer.alloc(33000);media.write('CD001',32769);await writeFile(iso,media);
+ const data={name:'lab',iso,cpu:1,ram:512,size:1};
+ const calls=[];
+ const vir=async(cmd,...args)=>{
+  calls.push([cmd,...args]);
+  if(cmd==='net-list')return args.includes('--uuid')?'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa':'lab-net';
+  if(cmd==='net-name')return 'lab-net';
+  if(cmd==='vol-path')return '/pool/'+args[0];
+  if(cmd==='define')assert.match(await (await import('node:fs/promises')).readFile(args[0],'utf8'),/network='lab-net'/);
+  return '';
+ };
+ for(const choice of [{},{networkId:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'}]){
+  await assert.rejects(persistentVMs('create',null,{...data,...choice},vir,{registry}),error=>error.outcome==='conflict');
+  assert.equal(calls.some(([cmd])=>cmd==='vol-create-as'),false);
+ }
+ await persistentVMs('create',null,{...data,networkId:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'},vir,{registry});
+ assert.ok(calls.some(([cmd])=>cmd==='net-name'));
 });

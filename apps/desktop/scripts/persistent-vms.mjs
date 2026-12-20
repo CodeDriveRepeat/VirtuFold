@@ -14,6 +14,8 @@ import { spawn,execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 
+import {contracts,requireOperation,operationError} from './capabilities.mjs';
+
 const defaultRegistry = path.join(
   process.env.XDG_STATE_HOME || path.join(homedir(), ".local/state"),
   "veyra",
@@ -24,6 +26,8 @@ const encode = (s) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll("'", "&apos;");
 const lines = (s) => s.split("\n").filter(Boolean);
 export function validate(config) {
+  if(config.guestProfile && !contracts.libvirt.guestProfiles.includes(config.guestProfile))
+    throw operationError('unsupported','This guest profile requires qualified firmware and TPM support. Only Linux BIOS guests are available.');
   const { name, iso, cpu, ram, size, port } = config;
   if (!/^[A-Za-z][A-Za-z0-9_-]{0,62}$/.test(name) || typeof name !== "string")
     throw Error(
@@ -64,9 +68,17 @@ async function create(config, vir, registry) {
   }
   if (lines(await vir("list", "--all", "--name")).includes(name))
     throw Error("A VM already uses this name.");
-  const network = config.network ?? "default";
-  if (!lines(await vir("net-list", "--name")).includes(network))
-    throw Error("Choose an active network.");
+  let network;
+  if(config.networkId){
+    if(!uuid.test(config.networkId) || !lines(await vir("net-list","--uuid")).includes(config.networkId))
+      throw operationError('conflict','Choose an active network ID.');
+    network=await vir('net-name',config.networkId);
+  }else{
+    // Existing CLI callers may still select a network by name; never default to NAT.
+    network=config.network;
+    if(typeof network!=="string" || !lines(await vir("net-list", "--name")).includes(network))
+      throw operationError('conflict',"Choose an active network explicitly.");
+  }
   const id = randomUUID();
   const manifest = path.join(registry, id + ".json");
   const definition = path.join(registry, id + ".xml");
@@ -132,6 +144,7 @@ async function create(config, vir, registry) {
 }
 
 export async function persistentVMs(action, id, data, vir, options = {}) {
+  requireOperation(contracts.libvirt,"vm",action);
   const registry = options.registry || defaultRegistry;
   const storageCheck = options.storageCheck || (async (paths, owner) => promisify(execFile)(
     '/usr/bin/python3', [fileURLToPath(new URL('./host.py', import.meta.url)), 'storage-check', JSON.stringify({paths,owner})], {timeout:30000}));
@@ -142,9 +155,9 @@ export async function persistentVMs(action, id, data, vir, options = {}) {
     const row = JSON.parse(
       await readFile(path.join(registry, key + ".json"), "utf8"),
     );
-    if (row.phase && row.phase !== 'ready') throw Error('Interrupted operation requires recovery');
+    if (row.phase && row.phase !== 'ready') throw operationError('conflict','Interrupted operation requires recovery');
     if (row.id !== key || (await vir("domname", key)) !== row.name)
-      throw Error("VM identity changed");
+      throw operationError("conflict","VM identity changed");
     const devices = await vir("domblklist", key, "--inactive");
     return {
       ...row,
@@ -172,27 +185,27 @@ export async function persistentVMs(action, id, data, vir, options = {}) {
     if (!uuid.test(id)) throw Error('Invalid VM ID');
     const manifest = path.join(registry, id + '.json');
     const row = JSON.parse(await readFile(manifest, 'utf8'));
-    if (row.id !== id || typeof row.name !== 'string') throw Error('VM identity changed');
-    if (row.pendingVolume) throw Error('Creation interrupted during volume allocation; manual identity reconciliation required');
+    if (row.id !== id || typeof row.name !== 'string') throw operationError('conflict','VM identity changed');
+    if (row.pendingVolume) throw operationError('conflict','Creation interrupted during volume allocation; manual identity reconciliation required');
     const exists = lines(await vir('list', '--all', '--uuid')).includes(id);
     if (exists) {
-      if (await vir('domname', id) !== row.name) throw Error('VM identity changed');
-      if (await vir('domstate', id) !== 'shut off') throw Error('Shut down the VM first.');
-    } else if (!['creating','removing'].includes(row.phase)) throw Error('VM missing without removal journal');
-    const available = lines(await vir('vol-list', '--pool', 'default', '--name'));
-    if (row.phase !== 'removing' && row.phase !== 'creating' && [row.disk,row.iso].some((file,i) => !file || !available.includes('veyra-'+id+['.qcow2','.iso'][i]))) throw Error('Storage missing without removal journal');
+      if (await vir('domname', id) !== row.name) throw operationError('conflict','VM identity changed');
+      if (await vir('domstate', id) !== 'shut off') throw operationError('conflict','Shut down the VM first.');
+    } else if (!['creating','removing'].includes(row.phase)) throw operationError('conflict','VM missing without removal journal');
+    const available = lines(await vir('vol-list', '--pool', 'default')).map(line=>line.trim().split(/\s+/)[0]);
+    if (row.phase !== 'removing' && row.phase !== 'creating' && [row.disk,row.iso].some((file,i) => !file || !available.includes('veyra-'+id+['.qcow2','.iso'][i]))) throw operationError('conflict','Storage missing without removal journal');
     const volumes = [['.qcow2',row.disk],['.iso',row.iso]].filter(([ext,file]) => {
-      if (!file && available.includes('veyra-'+id+ext)) throw Error('Storage identity unavailable');
+      if (!file && available.includes('veyra-'+id+ext)) throw operationError('conflict','Storage identity unavailable');
       return file && available.includes('veyra-'+id+ext);
     });
     for (const [ext,file] of volumes) {
-      if (await vir('vol-path','veyra-'+id+ext,'--pool','default') !== file) throw Error('Storage identity changed');
+      if (await vir('vol-path','veyra-'+id+ext,'--pool','default') !== file) throw operationError('conflict','Storage identity changed');
     }
     await storageCheck(volumes.map(([,file])=>file), id);
     row.phase = 'removing'; await save(manifest,row);
     if (exists) await vir('undefine',id);
     for (const [ext,file] of volumes) {
-      if (await vir('vol-path','veyra-'+id+ext,'--pool','default') !== file) throw Error('Storage identity changed');
+      if (await vir('vol-path','veyra-'+id+ext,'--pool','default') !== file) throw operationError('conflict','Storage identity changed');
       await storageCheck([file],id);
       await vir('vol-delete','veyra-'+id+ext,'--pool','default');
     }
@@ -213,7 +226,7 @@ export async function persistentVMs(action, id, data, vir, options = {}) {
   } else if (["start", "shutdown", "reboot"].includes(action)) {
     await vir(action, id);
   } else {
-    if (row.state !== "shut off") throw Error("Shut down the VM first.");
+    if (row.state !== "shut off") throw operationError("conflict","Shut down the VM first.");
     if (action === "eject")
       await vir("change-media", id, "sda", "--eject", "--config");
     else throw Error("Unsupported action");

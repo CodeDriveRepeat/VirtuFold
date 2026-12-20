@@ -1,0 +1,275 @@
+import { Button, VerticalBox, HorizontalBox, GroupBox, LineEdit } from "std-widgets.slint";
+
+export struct VmRow {
+    name: string,
+    guest_os: string,
+    resources: string,
+    state: string,
+    accelerator: string,
+    disk_path: string,
+    can_start: bool,
+}
+
+export component MainWindow inherits Window {
+    in-out property <[VmRow]> vms;
+    in property <string> message;
+    in-out property <string> wiz_name;
+    in-out property <string> wiz_disk_dir: "";
+    in-out property <string> wiz_iso_path;
+    in-out property <string> wiz_size_gib;
+    in-out property <string> wiz_ram_mb;
+    in-out property <string> wiz_cpus;
+    in-out property <string> wiz_os;
+    in-out property <string> wiz_error;
+    in-out property <bool> show_wizard;
+    in property <string> host_accelerator;
+    callback browse-iso();
+    callback browse-disk-dir();
+    callback submit-wizard();
+    callback start-vm(int, string);
+    callback stop-vm(int);
+
+    title: "Veyra · Virtual machines";
+    preferred-width: 1180px;
+    preferred-height: 800px;
+    min-width: 720px;
+    min-height: 620px;
+    background: #0d111b;
+
+    HorizontalBox {
+        Rectangle {
+            width: 216px;
+            background: #151a27;
+            border-color: #293145;
+            border-width: 1px;
+            VerticalBox {
+                padding: 14px;
+                spacing: 14px;
+                HorizontalBox {
+                    spacing: 10px;
+                    Rectangle {
+                        width: 34px;
+                        height: 34px;
+                        border-radius: 10px;
+                        background: #7666ed;
+                        Text { text: "V"; color: #ffffff; font-size: 20px; font-weight: 700; horizontal-alignment: center; }
+                    }
+                    VerticalBox {
+                        alignment: center;
+                        spacing: 1px;
+                        Text { text: "veyra"; color: #f2f4fa; font-size: 19px; font-weight: 700; }
+                        Text { text: "VIRTUALIZATION"; color: #8a95ae; font-size: 8px; }
+                    }
+                }
+                Rectangle {
+                    height: 54px;
+                    background: #1c2433;
+                    border-width: 1px;
+                    border-color: #2b3548;
+                    border-radius: 8px;
+                    VerticalBox {
+                        padding: 10px;
+                        spacing: 2px;
+                        Text { text: "●  Local workstation"; color: #e3e9f5; font-size: 11px; font-weight: 600; }
+                        Text { text: "Preview environment"; color: #8995ad; font-size: 9px; }
+                    }
+                }
+                Text { text: "WORKSPACE"; color: #66738c; font-size: 9px; }
+                Rectangle { height: 34px; background: #26263e; border-radius: 7px; Text { x: 10px; text: "▦   Overview"; color: #a9a0ff; font-size: 11px; vertical-alignment: center; } }
+                Rectangle { height: 34px; Text { x: 10px; text: "▣   Virtual machines"; color: #a8b2c7; font-size: 11px; vertical-alignment: center; } }
+                Rectangle { height: 34px; Text { x: 10px; text: "▤   Storage"; color: #a8b2c7; font-size: 11px; vertical-alignment: center; } }
+                Rectangle { height: 34px; Text { x: 10px; text: "⌘   Networks"; color: #a8b2c7; font-size: 11px; vertical-alignment: center; } }
+                Rectangle { height: 34px; Text { x: 10px; text: "◷   Backups"; color: #a8b2c7; font-size: 11px; vertical-alignment: center; } }
+                Rectangle { height: 34px; Text { x: 10px; text: "⚙   Settings"; color: #a8b2c7; font-size: 11px; vertical-alignment: center; } }
+                Rectangle { vertical-stretch: 1; }
+                Rectangle {
+                    background: #171f2c;
+                    border-width: 1px;
+                    border-color: #293549;
+                    border-radius: 8px;
+                    VerticalBox {
+                        padding: 10px;
+                        spacing: 3px;
+                        Text { text: "SAFE PREVIEW"; color: #7ee0bb; font-size: 10px; font-weight: 600; }
+                        Text { text: "Host is not connected"; color: #8995ad; font-size: 9px; }
+                    }
+                }
+                Text { text: "Local user · Preview mode"; color: #8995ad; font-size: 9px; }
+            }
+        }
+        VerticalBox {
+            padding: 22px;
+            spacing: 16px;
+            HorizontalBox {
+                spacing: 10px;
+                Text { text: "LOCAL HOST"; color: #8290aa; font-size: 9px; }
+                Text { text: "/"; color: #536078; font-size: 9px; }
+                Text { text: "OVERVIEW"; color: #c5cede; font-size: 9px; }
+                Rectangle { horizontal-stretch: 1; }
+                Rectangle {
+                    background: #1d1d35;
+                    border-radius: 20px;
+                    HorizontalBox { padding: 8px; Text { text: "●  SIMULATION"; color: #a49aff; font-size: 9px; } }
+                }
+            }
+            HorizontalBox {
+                Text { text: "Good afternoon"; color: #f3f4f8; font-size: 25px; font-weight: 700; }
+                Rectangle { horizontal-stretch: 1; }
+                Button {
+                    text: "+  New virtual machine";
+                    clicked => {
+                        root.wiz_name = "";
+                        root.wiz_size_gib = "64";
+                        root.wiz_ram_mb = "4096";
+                        root.wiz_cpus = "2";
+                        root.wiz_os = "Ubuntu Linux";
+                        root.wiz_iso_path = "";
+                        root.wiz_error = "";
+                        root.show_wizard = true;
+                    }
+                }
+            }
+            Text { text: "Your virtualization workspace at a glance."; color: #9ca9bf; font-size: 11px; }
+            HorizontalBox {
+                spacing: 10px;
+                Rectangle { horizontal-stretch: 1; background: #171d2a; border-width: 1px; border-color: #2a3448; border-radius: 9px; VerticalBox { padding: 13px; spacing: 5px; Text { text: "VIRTUAL MACHINES"; color: #8794ad; font-size: 8px; } Text { text: "" + root.vms.length; color: #eff1f7; font-size: 20px; font-weight: 700; } Text { text: "profiles saved"; color: #8e9bb3; font-size: 9px; } } }
+                Rectangle { horizontal-stretch: 1; background: #171d2a; border-width: 1px; border-color: #2a3448; border-radius: 9px; VerticalBox { padding: 13px; spacing: 5px; Text { text: "HOST ACCELERATOR"; color: #8794ad; font-size: 8px; } Text { text: root.host_accelerator; color: #a49aff; font-size: 20px; font-weight: 700; } Text { text: "explicit selection"; color: #8e9bb3; font-size: 9px; } } }
+                Rectangle { horizontal-stretch: 1; background: #171d2a; border-width: 1px; border-color: #2a3448; border-radius: 9px; VerticalBox { padding: 13px; spacing: 5px; Text { text: "HOST CONNECTION"; color: #8794ad; font-size: 8px; } Text { text: "Offline"; color: #f1bc74; font-size: 20px; font-weight: 700; } Text { text: "no existing VMs touched"; color: #8e9bb3; font-size: 9px; } } }
+            }
+            Rectangle {
+                background: #121a22;
+                border-width: 1px;
+                border-color: #273a3b;
+                border-radius: 8px;
+                HorizontalBox {
+                    padding: 12px;
+                    spacing: 10px;
+                    Text { text: "⌁"; color: #67d6ae; font-size: 18px; }
+                    VerticalBox { spacing: 2px; Text { text: "Preview is isolated"; color: #e8eef2; font-size: 10px; font-weight: 600; } Text { text: "Only prototype profiles are shown. No existing host VMs are imported."; color: #98a8b2; font-size: 9px; } }
+                    Rectangle { horizontal-stretch: 1; }
+                    Text { text: "NOMINAL"; color: #67d6ae; font-size: 8px; }
+                }
+            }
+            HorizontalBox {
+                Text { text: "Recent virtual machines"; color: #e8ecf5; font-size: 13px; font-weight: 600; }
+                Rectangle { horizontal-stretch: 1; }
+                Text { text: "Studio · card library"; color: #929fba; font-size: 9px; }
+            }
+            GroupBox {
+                title: "";
+                VerticalBox {
+                    padding: 12px;
+                    spacing: 8px;
+                    if root.vms.length == 0: Rectangle {
+                        height: 150px;
+                        background: #141b28;
+                        border-width: 1px;
+                        border-color: #293347;
+                        border-radius: 8px;
+                        VerticalBox {
+                            alignment: center;
+                            spacing: 8px;
+                            Text { text: "Your library is ready"; color: #e9edf6; font-size: 15px; font-weight: 600; horizontal-alignment: center; }
+                            Text { text: "Create your first VM profile to see it here."; color: #929fba; font-size: 10px; horizontal-alignment: center; }
+                        }
+                    }
+                    for row[index] in root.vms: Rectangle {
+                        height: 94px;
+                        background: #171d2a;
+                        border-width: 1px;
+                        border-color: #303a50;
+                        border-radius: 8px;
+                        HorizontalBox {
+                            padding: 11px;
+                            spacing: 11px;
+                            Rectangle { width: 32px; height: 32px; border-radius: 8px; background: #262644; Text { text: "▦"; color: #a49aff; font-size: 17px; horizontal-alignment: center; vertical-alignment: center; } }
+                            VerticalBox { horizontal-stretch: 1; alignment: center; spacing: 3px; Text { text: row.name; color: #f0f2f7; font-size: 11px; font-weight: 600; } Text { text: row.guest_os + "   ·   " + row.resources; color: #9da9bf; font-size: 9px; } Text { text: "Disk  " + row.disk_path; color: #7e8ba5; font-size: 8px; overflow: elide; } }
+                            Rectangle { width: 76px; Text { text: "●  " + row.state; color: #65d4aa; font-size: 9px; vertical-alignment: center; } }
+                            HorizontalBox { alignment: end; spacing: 5px; Button { text: "Start " + root.host_accelerator; enabled: row.can_start; clicked => { root.start-vm(index, root.host_accelerator); } } Button { text: "Stop"; clicked => { root.stop-vm(index); } } }
+                        }
+                    }
+                }
+            }
+            Rectangle { vertical-stretch: 1; }
+            HorizontalBox {
+                spacing: 8px;
+                Rectangle { width: 6px; height: 6px; border-radius: 3px; background: #66d7ad; }
+                Text { text: "Preview ready · VM data is local prototype metadata"; color: #929fba; font-size: 9px; }
+                Rectangle { horizontal-stretch: 1; }
+                Text { text: "VEYRA PREVIEW"; color: #66738c; font-size: 8px; }
+            }
+        }
+    }
+
+    if root.show_wizard: Rectangle {
+        width: parent.width;
+        height: parent.height;
+        background: #050914;
+        opacity: 0.76;
+        TouchArea { width: parent.width; height: parent.height; }
+    }
+
+    if root.show_wizard: Rectangle {
+        width: min(parent.width - 32px, 620px);
+        height: min(parent.height - 32px, 680px);
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        background: #141e30;
+        border-width: 1px;
+        border-color: #34445f;
+        border-radius: 14px;
+        VerticalBox {
+            padding: 22px;
+            spacing: 10px;
+            HorizontalBox {
+                spacing: 12px;
+                Rectangle {
+                    width: 38px;
+                    height: 38px;
+                    border-radius: 11px;
+                    background: #5865e8;
+                    Text { text: "+"; color: #ffffff; font-size: 22px; horizontal-alignment: center; }
+                }
+                VerticalBox {
+                    alignment: center;
+                    spacing: 2px;
+                    Text { text: "Create a virtual machine"; color: #f1f5ff; font-size: 20px; font-weight: 700; }
+                    Text { text: "Set up a profile and a new virtual disk"; color: #9eabc2; font-size: 11px; }
+                }
+            }
+            Rectangle { height: 1px; background: #29364d; }
+            Text { text: "This preview saves settings and creates a sparse QCOW2 disk. It does not attach media to a guest yet."; color: #aab6ca; font-size: 11px; wrap: word-wrap; }
+            Text { text: "VM NAME"; color: #b9c5da; font-size: 10px; }
+            LineEdit { width: 100%; min-width: 0px; placeholder-text: "For example, Ubuntu Lab"; text <=> root.wiz_name; }
+            Text { text: "GUEST PROFILE"; color: #b9c5da; font-size: 10px; }
+            LineEdit { width: 100%; min-width: 0px; text <=> root.wiz_os; }
+            HorizontalBox {
+                spacing: 12px;
+                VerticalBox { horizontal-stretch: 1; min-width: 0px; spacing: 5px; Text { text: "MEMORY · MiB"; color: #b9c5da; font-size: 10px; } LineEdit { width: 100%; min-width: 0px; text <=> root.wiz_ram_mb; } }
+                VerticalBox { horizontal-stretch: 1; min-width: 0px; spacing: 5px; Text { text: "CPUs"; color: #b9c5da; font-size: 10px; } LineEdit { width: 100%; min-width: 0px; text <=> root.wiz_cpus; } }
+                VerticalBox { horizontal-stretch: 1; min-width: 0px; spacing: 5px; Text { text: "DISK · GiB"; color: #b9c5da; font-size: 10px; } LineEdit { width: 100%; min-width: 0px; text <=> root.wiz_size_gib; } }
+            }
+            Text { text: "VM STORAGE FOLDER"; color: #b9c5da; font-size: 10px; }
+            HorizontalBox {
+                spacing: 8px;
+                LineEdit { horizontal-stretch: 1; min-width: 0px; text <=> root.wiz_disk_dir; }
+                Button { text: "Browse…"; clicked => { root.browse-disk-dir(); } }
+            }
+            Text { text: "BOOT ISO · OPTIONAL"; color: #b9c5da; font-size: 10px; }
+            HorizontalBox {
+                spacing: 8px;
+                LineEdit { horizontal-stretch: 1; min-width: 0px; text <=> root.wiz_iso_path; }
+                Button { text: "Browse…"; clicked => { root.browse-iso(); } }
+            }
+            Text { text: root.wiz_error; color: #ff9c92; font-size: 11px; wrap: word-wrap; }
+            Rectangle { vertical-stretch: 1; }
+            Rectangle { height: 1px; background: #29364d; }
+            HorizontalBox {
+                alignment: end;
+                spacing: 8px;
+                Button { text: "Cancel"; clicked => { root.show_wizard = false; } }
+                Button { text: "Create VM and disk"; clicked => { root.submit-wizard(); } }
+            }
+        }
+    }
+}

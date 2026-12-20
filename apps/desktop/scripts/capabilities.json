@@ -1,0 +1,83 @@
+{
+  "libvirt": {
+    "backend": "libvirt",
+    "label": "QEMU / KVM",
+    "description": "Linux KVM \u00b7 BIOS \u00b7 VirtIO network. The system disk and installer copy stay in the default storage pool.",
+    "storageLabel": "Default storage pool",
+    "networkSelection": "id",
+    "acceleratorSelection": false,
+    "serialPort": true,
+    "reboot": "guest-request",
+    "guestProfiles": [
+      "linux-bios"
+    ],
+    "operations": {
+      "vm": [
+        "list",
+        "create",
+        "start",
+        "shutdown",
+        "reboot",
+        "console",
+        "eject",
+        "remove"
+      ],
+      "host": [
+        "inventory",
+        "network",
+        "remove-network",
+        "vnet",
+        "update-vnet",
+        "remove-vnet",
+        "subnet",
+        "update-subnet",
+        "remove-subnet",
+        "disk",
+        "attach",
+        "detach",
+        "remove-disk"
+      ],
+      "temporaryVM": [
+        "GET",
+        "POST",
+        "DELETE"
+      ],
+      "resource": [
+        "GET",
+        "POST",
+        "DELETE"
+      ]
+    },
+    "schemaVersion": 1
+  },
+  "direct": {
+    "backend": "direct-qemu",
+    "label": "QEMU x86-64",
+    "description": "QEMU x86-64 \u00b7 explicit acceleration selection. VMs use your VMs/Veyra folder. Each running VM opens its own window.",
+    "storageLabel": "VM profile storage",
+    "networkSelection": "mode",
+    "acceleratorSelection": true,
+    "serialPort": false,
+    "reboot": "hard-reset",
+    "guestProfiles": [
+      "linux-bios"
+    ],
+    "operations": {
+      "vm": [
+        "list",
+        "create",
+        "start",
+        "shutdown",
+        "reboot",
+        "eject",
+        "remove"
+      ],
+      "host": [
+        "inventory"
+      ],
+      "temporaryVM": [],
+      "resource": []
+    },
+    "schemaVersion": 1
+  }
+}
