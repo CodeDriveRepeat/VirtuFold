@@ -1,0 +1,4 @@
+# VYR-SPEC-009: Development and release gates
+Version 0.1 | 2026-12-17 | Draft; approval pending
+
+G0 specification: independent architecture/security/QA/compliance review, findings resolved or accepted with owner and review date, owner approval. G1 feasibility: native Home/Pro Intel/AMD WHPX evidence, no security downgrade, pinned QEMU and safe process/IPC/network proof. G2 prototype: P0 acceptance and regression evidence. G3 full release: P1 acceptance, signed artifacts, SBOM, recovery tests, licensing and branding clearance. G4 later features: individual capability qualification. No public release or deployment authorized; qualification disabled. Implementation requires G0 approval; native feasibility experiments may be separately authorized. Changes to normative requirements require versioned review and traceability update.

@@ -1,0 +1,9 @@
+{
+  "browser": "161.0.8219.4",
+  "extractedPackageFirstRun": true,
+  "backend": "libvirt",
+  "reflowWidth": 320,
+  "themeSelectionAndEscapeFocus": true,
+  "apiMutations": [],
+  "cleanInstallation": false
+}

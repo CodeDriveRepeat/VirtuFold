@@ -1,0 +1,98 @@
+name: Beta candidate installers
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['apps/desktop/**', '.github/workflows/alpha.yml']
+  push:
+    branches: [alpha/installer-docs, 'beta/**']
+concurrency:
+  group: virtufold-candidate-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - name: Extract exact source archive
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > source.tar.gz
+          sha256sum source.tar.gz > source-archive.sha256
+          tar -xzf source.tar.gz --strip-components=1
+          mv source.tar.gz "$RUNNER_TEMP/source.tar.gz"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22.24.0
+      - run: sudo apt-get update && sudo apt-get install -y python3-libvirt
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: /usr/bin/python3 tests/host_checks.py
+      - run: /usr/bin/python3 tests/network_groups_test.py
+      - run: /usr/bin/python3 tests/packaging-macos-fixture.py
+      - run: pwsh -NoProfile -File tests/packaging-windows-fixture.ps1
+  package:
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - name: Extract exact source archive
+        shell: bash
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > source.tar.gz
+          if command -v sha256sum >/dev/null; then
+            sha256sum source.tar.gz > source-archive.sha256
+          else
+            shasum -a 256 source.tar.gz > source-archive.sha256
+          fi
+          tar -xzf source.tar.gz --strip-components=1
+          mv source.tar.gz "$RUNNER_TEMP/source.tar.gz"
+          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq '.commit.committer.date' > source-commit-date.txt
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22.24.0
+      - name: Set reproducible source timestamp
+        run: node -e "const fs=require('fs');const epoch=Date.parse(fs.readFileSync('../../source-commit-date.txt','utf8').trim())/1000;if(!Number.isSafeInteger(epoch))throw Error('Invalid commit timestamp');fs.appendFileSync(process.env.GITHUB_ENV,'SOURCE_DATE_EPOCH='+epoch+'\n')"
+      - run: npm ci
+      - run: npm run build
+      - if: runner.os == 'Linux'
+        run: bash packaging/linux.sh
+      - if: runner.os == 'Windows'
+        run: ./packaging/windows.ps1
+      - if: runner.os == 'Windows'
+        name: Inspect installed documentation from the exact Windows installer
+        run: ./tests/inspect-windows-documentation.ps1
+      - if: runner.os == 'macOS'
+        run: bash packaging/macos.sh
+      - name: Record candidate digests and scoped dependency evidence
+        run: node scripts/build-evidence.mjs installers
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: VirtuFold-beta-candidate-${{ matrix.os }}-${{ github.sha }}
+          path: |
+            apps/desktop/installers/**
+            source-archive.sha256
+            source-commit-date.txt
+            ${{ runner.temp }}/source.tar.gz
+          if-no-files-found: error
+          retention-days: 90

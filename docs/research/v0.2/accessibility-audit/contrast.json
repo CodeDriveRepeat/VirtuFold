@@ -1,0 +1,516 @@
+{
+  "dark": [
+    {
+      "text": "Lab Overview",
+      "tag": "BUTTON",
+      "color": "rgb(193, 199, 206)",
+      "bg": "rgb(37, 41, 45)",
+      "font": "12px",
+      "weight": "400"
+    },
+    {
+      "text": "Virtual Machines",
+      "tag": "BUTTON",
+      "color": "rgb(241, 243, 245)",
+      "bg": "rgb(24, 61, 104)",
+      "font": "12px",
+      "weight": "600"
+    },
+    {
+      "text": "Virtual Networks",
+      "tag": "BUTTON",
+      "color": "rgb(193, 199, 206)",
+      "bg": "rgb(37, 41, 45)",
+      "font": "12px",
+      "weight": "400"
+    },
+    {
+      "text": "Subnets",
+      "tag": "BUTTON",
+      "color": "rgb(193, 199, 206)",
+      "bg": "rgb(37, 41, 45)",
+      "font": "12px",
+      "weight": "400"
+    },
+    {
+      "text": "Disks",
+      "tag": "BUTTON",
+      "color": "rgb(193, 199, 206)",
+      "bg": "rgb(37, 41, 45)",
+      "font": "12px",
+      "weight": "400"
+    },
+    {
+      "text": "Images",
+      "tag": "BUTTON",
+      "color": "rgb(193, 199, 206)",
+      "bg": "rgb(37, 41, 45)",
+      "font": "12px",
+      "weight": "400"
+    },
+    {
+      "text": "Settings",
+      "tag": "BUTTON",
+      "color": "rgb(193, 199, 206)",
+      "bg": "rgb(37, 41, 45)",
+      "font": "12px",
+      "weight": "400"
+    },
+    {
+      "text": "Refresh host",
+      "tag": "BUTTON",
+      "color": "rgb(241, 243, 245)",
+      "bg": "rgb(48, 53, 58)",
+      "font": "12px",
+      "weight": "600"
+    },
+    {
+      "text": "Install from ISO",
+      "tag": "H2",
+      "color": "rgb(241, 243, 245)",
+      "bg": "rgb(41, 45, 49)",
+      "font": "21px",
+      "weight": "700"
+    },
+    {
+      "text": "Linux KVM · BIOS · VirtIO network. The system disk and insta",
+      "tag": "P",
+      "color": "rgb(241, 243, 245)",
+      "bg": "rgb(41, 45, 49)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Only Linux BIOS installs are available. Windows 11 guest cre",
+      "tag": "P",
+      "color": "rgb(241, 243, 245)",
+      "bg": "rgb(41, 45, 49)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Linux · BIOSWindows 11 · firmware and TPM not qualified",
+      "tag": "SELECT",
+      "color": "rgb(241, 243, 245)",
+      "bg": "rgb(41, 45, 49)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Choose connectivity explicitlyveyra-test-9d42f327-c91c-4945-",
+      "tag": "SELECT",
+      "color": "rgb(241, 243, 245)",
+      "bg": "rgb(41, 45, 49)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Create persistent VM",
+      "tag": "BUTTON",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(22, 116, 220)",
+      "font": "12px",
+      "weight": "600"
+    },
+    {
+      "text": "Refresh VMs",
+      "tag": "BUTTON",
+      "color": "rgb(241, 243, 245)",
+      "bg": "rgb(48, 53, 58)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Virtual machines · 0 running",
+      "tag": "H2",
+      "color": "rgb(241, 243, 245)",
+      "bg": "rgb(32, 35, 38)",
+      "font": "21px",
+      "weight": "700"
+    },
+    {
+      "text": "All statesshut off",
+      "tag": "SELECT",
+      "color": "rgb(241, 243, 245)",
+      "bg": "rgb(48, 53, 58)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Temporary Linux VMs",
+      "tag": "H2",
+      "color": "rgb(241, 243, 245)",
+      "bg": "rgb(41, 45, 49)",
+      "font": "21px",
+      "weight": "700"
+    },
+    {
+      "text": "Direct kernel boot · 1 vCPU · 256 MiB. Select a temporary is",
+      "tag": "P",
+      "color": "rgb(241, 243, 245)",
+      "bg": "rgb(41, 45, 49)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Create temporary VM",
+      "tag": "BUTTON",
+      "color": "rgb(241, 243, 245)",
+      "bg": "rgb(48, 53, 58)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Refresh temporary VMs",
+      "tag": "BUTTON",
+      "color": "rgb(241, 243, 245)",
+      "bg": "rgb(48, 53, 58)",
+      "font": "14px",
+      "weight": "400"
+    }
+  ],
+  "light": [
+    {
+      "text": "Lab Overview",
+      "tag": "BUTTON",
+      "color": "rgb(67, 80, 94)",
+      "bg": "rgb(255, 255, 255)",
+      "font": "12px",
+      "weight": "400"
+    },
+    {
+      "text": "Virtual Machines",
+      "tag": "BUTTON",
+      "color": "rgb(23, 32, 42)",
+      "bg": "rgb(217, 234, 255)",
+      "font": "12px",
+      "weight": "600"
+    },
+    {
+      "text": "Virtual Networks",
+      "tag": "BUTTON",
+      "color": "rgb(67, 80, 94)",
+      "bg": "rgb(255, 255, 255)",
+      "font": "12px",
+      "weight": "400"
+    },
+    {
+      "text": "Subnets",
+      "tag": "BUTTON",
+      "color": "rgb(67, 80, 94)",
+      "bg": "rgb(255, 255, 255)",
+      "font": "12px",
+      "weight": "400"
+    },
+    {
+      "text": "Disks",
+      "tag": "BUTTON",
+      "color": "rgb(67, 80, 94)",
+      "bg": "rgb(255, 255, 255)",
+      "font": "12px",
+      "weight": "400"
+    },
+    {
+      "text": "Images",
+      "tag": "BUTTON",
+      "color": "rgb(67, 80, 94)",
+      "bg": "rgb(255, 255, 255)",
+      "font": "12px",
+      "weight": "400"
+    },
+    {
+      "text": "Settings",
+      "tag": "BUTTON",
+      "color": "rgb(67, 80, 94)",
+      "bg": "rgb(255, 255, 255)",
+      "font": "12px",
+      "weight": "400"
+    },
+    {
+      "text": "Refresh host",
+      "tag": "BUTTON",
+      "color": "rgb(23, 32, 42)",
+      "bg": "rgb(237, 240, 243)",
+      "font": "12px",
+      "weight": "600"
+    },
+    {
+      "text": "Install from ISO",
+      "tag": "H2",
+      "color": "rgb(23, 32, 42)",
+      "bg": "rgb(255, 255, 255)",
+      "font": "21px",
+      "weight": "700"
+    },
+    {
+      "text": "Linux KVM · BIOS · VirtIO network. The system disk and insta",
+      "tag": "P",
+      "color": "rgb(23, 32, 42)",
+      "bg": "rgb(255, 255, 255)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Only Linux BIOS installs are available. Windows 11 guest cre",
+      "tag": "P",
+      "color": "rgb(23, 32, 42)",
+      "bg": "rgb(255, 255, 255)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Linux · BIOSWindows 11 · firmware and TPM not qualified",
+      "tag": "SELECT",
+      "color": "rgb(23, 32, 42)",
+      "bg": "rgb(255, 255, 255)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Choose connectivity explicitlyveyra-test-9d42f327-c91c-4945-",
+      "tag": "SELECT",
+      "color": "rgb(23, 32, 42)",
+      "bg": "rgb(255, 255, 255)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Create persistent VM",
+      "tag": "BUTTON",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(18, 108, 204)",
+      "font": "12px",
+      "weight": "600"
+    },
+    {
+      "text": "Refresh VMs",
+      "tag": "BUTTON",
+      "color": "rgb(23, 32, 42)",
+      "bg": "rgb(237, 240, 243)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Virtual machines · 0 running",
+      "tag": "H2",
+      "color": "rgb(23, 32, 42)",
+      "bg": "rgb(245, 246, 247)",
+      "font": "21px",
+      "weight": "700"
+    },
+    {
+      "text": "All statesshut off",
+      "tag": "SELECT",
+      "color": "rgb(23, 32, 42)",
+      "bg": "rgb(237, 240, 243)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Temporary Linux VMs",
+      "tag": "H2",
+      "color": "rgb(23, 32, 42)",
+      "bg": "rgb(255, 255, 255)",
+      "font": "21px",
+      "weight": "700"
+    },
+    {
+      "text": "Direct kernel boot · 1 vCPU · 256 MiB. Select a temporary is",
+      "tag": "P",
+      "color": "rgb(23, 32, 42)",
+      "bg": "rgb(255, 255, 255)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Create temporary VM",
+      "tag": "BUTTON",
+      "color": "rgb(23, 32, 42)",
+      "bg": "rgb(237, 240, 243)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Refresh temporary VMs",
+      "tag": "BUTTON",
+      "color": "rgb(23, 32, 42)",
+      "bg": "rgb(237, 240, 243)",
+      "font": "14px",
+      "weight": "400"
+    }
+  ],
+  "High contrast": [
+    {
+      "text": "Lab Overview",
+      "tag": "BUTTON",
+      "color": "rgb(240, 240, 240)",
+      "bg": "rgb(5, 5, 5)",
+      "font": "12px",
+      "weight": "400"
+    },
+    {
+      "text": "Virtual Machines",
+      "tag": "BUTTON",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(0, 47, 101)",
+      "font": "12px",
+      "weight": "600"
+    },
+    {
+      "text": "Virtual Networks",
+      "tag": "BUTTON",
+      "color": "rgb(240, 240, 240)",
+      "bg": "rgb(5, 5, 5)",
+      "font": "12px",
+      "weight": "400"
+    },
+    {
+      "text": "Subnets",
+      "tag": "BUTTON",
+      "color": "rgb(240, 240, 240)",
+      "bg": "rgb(5, 5, 5)",
+      "font": "12px",
+      "weight": "400"
+    },
+    {
+      "text": "Disks",
+      "tag": "BUTTON",
+      "color": "rgb(240, 240, 240)",
+      "bg": "rgb(5, 5, 5)",
+      "font": "12px",
+      "weight": "400"
+    },
+    {
+      "text": "Images",
+      "tag": "BUTTON",
+      "color": "rgb(240, 240, 240)",
+      "bg": "rgb(5, 5, 5)",
+      "font": "12px",
+      "weight": "400"
+    },
+    {
+      "text": "Settings",
+      "tag": "BUTTON",
+      "color": "rgb(240, 240, 240)",
+      "bg": "rgb(5, 5, 5)",
+      "font": "12px",
+      "weight": "400"
+    },
+    {
+      "text": "Refresh host",
+      "tag": "BUTTON",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(22, 22, 22)",
+      "font": "12px",
+      "weight": "600"
+    },
+    {
+      "text": "Install from ISO",
+      "tag": "H2",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(8, 8, 8)",
+      "font": "21px",
+      "weight": "700"
+    },
+    {
+      "text": "Linux KVM · BIOS · VirtIO network. The system disk and insta",
+      "tag": "P",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(8, 8, 8)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Only Linux BIOS installs are available. Windows 11 guest cre",
+      "tag": "P",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(8, 8, 8)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Linux · BIOSWindows 11 · firmware and TPM not qualified",
+      "tag": "SELECT",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(8, 8, 8)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Choose connectivity explicitlyveyra-test-9d42f327-c91c-4945-",
+      "tag": "SELECT",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(8, 8, 8)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Create persistent VM",
+      "tag": "BUTTON",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(0, 107, 230)",
+      "font": "12px",
+      "weight": "600"
+    },
+    {
+      "text": "Refresh VMs",
+      "tag": "BUTTON",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(22, 22, 22)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Virtual machines · 0 running",
+      "tag": "H2",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(0, 0, 0)",
+      "font": "21px",
+      "weight": "700"
+    },
+    {
+      "text": "All statesshut off",
+      "tag": "SELECT",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(22, 22, 22)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Temporary Linux VMs",
+      "tag": "H2",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(8, 8, 8)",
+      "font": "21px",
+      "weight": "700"
+    },
+    {
+      "text": "Direct kernel boot · 1 vCPU · 256 MiB. Select a temporary is",
+      "tag": "P",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(8, 8, 8)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Create temporary VM",
+      "tag": "BUTTON",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(22, 22, 22)",
+      "font": "14px",
+      "weight": "400"
+    },
+    {
+      "text": "Refresh temporary VMs",
+      "tag": "BUTTON",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(22, 22, 22)",
+      "font": "14px",
+      "weight": "400"
+    }
+  ],
+  "focus": {
+    "outline": "2px solid rgb(113, 192, 255)",
+    "offset": "2px"
+  }
+}

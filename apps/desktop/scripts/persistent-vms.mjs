@@ -1,0 +1,235 @@
+import {
+  mkdir,
+  open,
+  readFile,
+  readdir,
+  writeFile,
+  unlink,
+  rename,
+} from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { homedir } from "node:os";
+import path from "node:path";
+import { spawn,execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { fileURLToPath } from "node:url";
+
+import {contracts,requireOperation,operationError} from './capabilities.mjs';
+
+const defaultRegistry = path.join(
+  process.env.XDG_STATE_HOME || path.join(homedir(), ".local/state"),
+  "virtufold",
+  "machines",
+);
+const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
+const encode = (s) =>
+  s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll("'", "&apos;");
+const lines = (s) => s.split("\n").filter(Boolean);
+export function validate(config) {
+  if(config.guestProfile && !contracts.libvirt.guestProfiles.includes(config.guestProfile))
+    throw operationError('unsupported','This guest profile requires qualified firmware and TPM support. Only Linux BIOS guests are available.');
+  const { name, iso, cpu, ram, size, port } = config;
+  if (!/^[A-Za-z][A-Za-z0-9_-]{0,62}$/.test(name) || typeof name !== "string")
+    throw Error(
+      "Use a VM name starting with a letter, followed by letters, digits, underscores or hyphens.",
+    );
+  if (typeof iso !== "string" || !path.isAbsolute(iso) || !/\.iso$/i.test(iso))
+    throw Error("Enter the absolute path to an ISO file.");
+  for (const [value, min, max, label] of [
+    [cpu, 1, 16, "CPUs"],
+    [ram, 512, 32768, "Memory"],
+    [size, 1, 512, "Disk"],
+    [port ?? 1024, 1024, 65535, "Serial port"],
+  ]) {
+    if (!Number.isInteger(value) || value < min || value > max)
+      throw Error(label + " outside allowed range");
+  }
+}
+
+async function save(file, row) {
+  const temp = file + '.tmp';
+  await writeFile(temp, JSON.stringify(row), { mode: 0o600 });
+  await rename(temp, file);
+}
+async function create(config, vir, registry) {
+  validate(config);
+  const { name, iso, cpu, ram, size, port } = config;
+  const file = await open(iso, "r");
+  let bytes;
+  try {
+    const info = await file.stat();
+    const signature = Buffer.alloc(5);
+    await file.read(signature, 0, 5, 32769);
+    if (!info.isFile() || signature.toString() !== "CD001")
+      throw Error("Expected an ISO 9660 installer image.");
+    bytes = info.size;
+  } finally {
+    await file.close();
+  }
+  if (lines(await vir("list", "--all", "--name")).includes(name))
+    throw Error("A VM already uses this name.");
+  let network;
+  if(config.networkId){
+    if(!uuid.test(config.networkId) || !lines(await vir("net-list","--uuid")).includes(config.networkId))
+      throw operationError('conflict','Choose an active network ID.');
+    network=await vir('net-name',config.networkId);
+  }else{
+    // Existing CLI callers may still select a network by name; never default to NAT.
+    network=config.network;
+    if(typeof network!=="string" || !lines(await vir("net-list", "--name")).includes(network))
+      throw operationError('conflict',"Choose an active network explicitly.");
+  }
+  const id = randomUUID();
+  const manifest = path.join(registry, id + ".json");
+  const definition = path.join(registry, id + ".xml");
+  const created = [];
+  const row = { id, name, disk: null, iso: null, phase: 'creating', pendingVolume: null };
+  await writeFile(manifest, JSON.stringify(row), { flag: 'wx', mode: 0o600 });
+  async function volume(ext, capacity, format) {
+    const vol = "virtufold-" + id + ext;
+    row.pendingVolume = vol;
+    await save(manifest, row);
+    await vir(
+      "vol-create-as",
+      "default",
+      vol,
+      capacity,
+      "--format",
+      format,
+      "--allocation",
+      "0",
+    );
+    created.push(vol);
+    const file = await vir("vol-path", vol, "--pool", "default");
+    row[ext === '.qcow2' ? 'disk' : 'iso'] = file;
+    row.pendingVolume = null;
+    await save(manifest, row);
+    return file;
+  }
+  try {
+    const disk = await volume(".qcow2", size + "GiB", "qcow2");
+    const media = await volume(".iso", String(bytes), "raw");
+    await vir("vol-upload", created[1], iso, "--pool", "default");
+    const serial = port
+      ? `<serial type='tcp'><source mode='connect' host='127.0.0.1' service='${port}'/><protocol type='raw'/></serial>`
+      : "<serial type='pty'/>";
+    const xml = `<domain type='kvm'>
+      <name>${name}</name><uuid>${id}</uuid>
+      <memory unit='MiB'>${ram}</memory><vcpu>${cpu}</vcpu>
+      <os><type arch='x86_64' machine='q35'>hvm</type><boot dev='hd'/><boot dev='cdrom'/><bootmenu enable='yes' timeout='2000'/></os>
+      <features><acpi/><apic/></features><cpu mode='host-passthrough'/>
+      <devices>
+        <disk type='file' device='disk'><driver name='qemu' type='qcow2'/><source file='${encode(disk)}'/><target dev='vda' bus='virtio'/></disk>
+        <disk type='file' device='cdrom'><driver name='qemu' type='raw'/><source file='${encode(media)}'/><target dev='sda' bus='sata'/><readonly/></disk>
+        <interface type='network'><source network='${encode(network)}'/><model type='virtio'/></interface>
+        <graphics type='spice' autoport='yes' listen='127.0.0.1'/><video><model type='vga'/></video>
+        ${serial}
+      </devices></domain>`;
+
+    await writeFile(definition, xml, { flag: "wx" });
+    await save(manifest, row);
+    await vir("define", definition, "--validate");
+    row.phase = 'ready';
+    await save(manifest, row);
+    return row;
+  } catch (error) {
+    if (lines(await vir("list", "--all", "--uuid")).includes(id)) throw error;
+    for (const vol of created.reverse())
+      await vir("vol-delete", vol, "--pool", "default");
+    await unlink(manifest).catch(() => {});
+    throw error;
+  } finally {
+    await unlink(definition).catch(() => {});
+  }
+}
+
+export async function persistentVMs(action, id, data, vir, options = {}) {
+  requireOperation(contracts.libvirt,"vm",action);
+  const registry = options.registry || defaultRegistry;
+  const storageCheck = options.storageCheck || (async (paths, owner) => promisify(execFile)(
+    '/usr/bin/python3', [fileURLToPath(new URL('./host.py', import.meta.url)), 'storage-check', JSON.stringify({paths,owner})], {timeout:30000}));
+  await mkdir(registry, { recursive: true, mode: 0o700 });
+  if (action === "create") return create(data, vir, registry);
+  async function inspect(key) {
+    if (!uuid.test(key)) throw Error("Invalid VM ID");
+    const row = JSON.parse(
+      await readFile(path.join(registry, key + ".json"), "utf8"),
+    );
+    if (row.phase && row.phase !== 'ready') throw operationError('conflict','Interrupted operation requires recovery');
+    if (row.id !== key || (await vir("domname", key)) !== row.name)
+      throw operationError("conflict","VM identity changed");
+    const devices = await vir("domblklist", key, "--inactive");
+    return {
+      ...row,
+      state: await vir("domstate", key),
+      media: devices.includes(row.iso),
+    };
+  }
+  if (action === "list") {
+    const files = (await readdir(registry)).filter((f) => f.endsWith(".json"));
+    return Promise.all(files.map(async f => {
+      const key = f.slice(0, -5);
+      try { return await inspect(key); }
+      catch (error) {
+        let recoverableRemoval = false;
+        try {
+          const record = JSON.parse(await readFile(path.join(registry,f),'utf8'));
+          recoverableRemoval = uuid.test(key) && record.id === key && typeof record.name === 'string' &&
+            record.phase === 'removing' && !record.pendingVolume && typeof record.disk === 'string' && typeof record.iso === 'string';
+        } catch { /* Corrupt records remain read-only. */ }
+        return { id: key, name: key, state: 'unknown', media: false, disk: '', error: error.message, recoverableRemoval };
+      }
+    }));
+  }
+  if (action === 'remove') {
+    if (!uuid.test(id)) throw Error('Invalid VM ID');
+    const manifest = path.join(registry, id + '.json');
+    const row = JSON.parse(await readFile(manifest, 'utf8'));
+    if (row.id !== id || typeof row.name !== 'string') throw operationError('conflict','VM identity changed');
+    if (row.pendingVolume) throw operationError('conflict','Creation interrupted during volume allocation; manual identity reconciliation required');
+    const exists = lines(await vir('list', '--all', '--uuid')).includes(id);
+    if (exists) {
+      if (await vir('domname', id) !== row.name) throw operationError('conflict','VM identity changed');
+      if (await vir('domstate', id) !== 'shut off') throw operationError('conflict','Shut down the VM first.');
+    } else if (!['creating','removing'].includes(row.phase)) throw operationError('conflict','VM missing without removal journal');
+    const available = lines(await vir('vol-list', '--pool', 'default')).map(line=>line.trim().split(/\s+/)[0]);
+    if (row.phase !== 'removing' && row.phase !== 'creating' && [row.disk,row.iso].some((file,i) => !file || !available.includes('virtufold-'+id+['.qcow2','.iso'][i]))) throw operationError('conflict','Storage missing without removal journal');
+    const volumes = [['.qcow2',row.disk],['.iso',row.iso]].filter(([ext,file]) => {
+      if (!file && available.includes('virtufold-'+id+ext)) throw operationError('conflict','Storage identity unavailable');
+      return file && available.includes('virtufold-'+id+ext);
+    });
+    for (const [ext,file] of volumes) {
+      if (await vir('vol-path','virtufold-'+id+ext,'--pool','default') !== file) throw operationError('conflict','Storage identity changed');
+    }
+    await storageCheck(volumes.map(([,file])=>file), id);
+    row.phase = 'removing'; await save(manifest,row);
+    if (exists) await vir('undefine',id);
+    for (const [ext,file] of volumes) {
+      if (await vir('vol-path','virtufold-'+id+ext,'--pool','default') !== file) throw operationError('conflict','Storage identity changed');
+      await storageCheck([file],id);
+      await vir('vol-delete','virtufold-'+id+ext,'--pool','default');
+    }
+    await unlink(manifest);
+    return {accepted:true};
+  }
+  const row = await inspect(id);
+  if (action === "console") {
+    const viewer = spawn(
+      "/usr/bin/virt-viewer",
+      ["--connect", "qemu:///system", id],
+      { stdio: "ignore", detached: true },
+    );
+    await new Promise((resolve, reject) =>
+      viewer.once("error", reject).once("spawn", resolve),
+    );
+    viewer.unref();
+  } else if (["start", "shutdown", "reboot"].includes(action)) {
+    await vir(action, id);
+  } else {
+    if (row.state !== "shut off") throw operationError("conflict","Shut down the VM first.");
+    if (action === "eject")
+      await vir("change-media", id, "sda", "--eject", "--config");
+    else throw Error("Unsupported action");
+  }
+  return { accepted: true };
+}

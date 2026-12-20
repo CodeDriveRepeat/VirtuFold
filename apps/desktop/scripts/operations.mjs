@@ -1,0 +1,18 @@
+// Reserve every conflict key before running; disjoint operations never wait on one another.
+export function operationQueue(){
+ const pending=new Map();
+ return (operation,...keys)=>{
+  keys=[...new Set(keys.filter(Boolean))];
+  if(!keys.length)keys=['resources'];
+  const result=Promise.all(keys.map(key=>pending.get(key))).then(operation);
+  const settled=result.catch(()=>{});
+  for(const key of keys)pending.set(key,settled);
+  settled.then(()=>{
+   for(const key of keys)if(pending.get(key)===settled)pending.delete(key);
+  });
+  return result;
+ };
+}
+export function vmKeys(action,id){
+ return [id && 'vm:'+id,...(['create','eject','remove'].includes(action)?['resources']:[])];
+}

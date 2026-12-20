@@ -1,0 +1,114 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "Veyra locked production npm inventory ONLY",
+  "documentNamespace": "https://github.com/CodeDriveRepeat/Veyra/spdx/9160fc79-832c-457b-9ace-934ed41405c4",
+  "creationInfo": {
+    "creators": [
+      "Tool: veyra-release-evidence-1"
+    ],
+    "created": "2026-12-20T18:14:32Z"
+  },
+  "comment": "Native runtimes, firmware, Node and OS packages EXCLUDED. Not a complete distribution SBOM.",
+  "packages": [
+    {
+      "name": "@tauri-apps/api",
+      "SPDXID": "SPDXRef-Package-0",
+      "versionInfo": "2.13.0",
+      "downloadLocation": "https://registry.npmjs.org/@tauri-apps/api/-/api-2.13.0.tgz",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0 OR MIT",
+      "copyrightText": "NOASSERTION",
+      "sourceInfo": "Locked npm production set; not proof of shipped inclusion. Lock integrity: sha512-O0uLpOZcFxbHMtkSv8sE6WNTuoUu4pOHtKQn0R6GPAFNJaOgaFa+LrR3emw1jRWA9ebVC8PZUS3Q2p881yFNrA=="
+    },
+    {
+      "name": "@tauri-apps/plugin-store",
+      "SPDXID": "SPDXRef-Package-1",
+      "versionInfo": "2.5.1",
+      "downloadLocation": "https://registry.npmjs.org/@tauri-apps/plugin-store/-/plugin-store-2.5.1.tgz",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "copyrightText": "NOASSERTION",
+      "sourceInfo": "Locked npm production set; not proof of shipped inclusion. Lock integrity: sha512-lm/84hFRWHKayZI08p4upYYvhujcULXZLIJuATz3Ky6ZUN0hlmgvOIUytl8iTJA/no0nfhnaxDDHrPk1C5psaQ=="
+    },
+    {
+      "name": "lucide-react",
+      "SPDXID": "SPDXRef-Package-2",
+      "versionInfo": "0.468.0",
+      "downloadLocation": "https://registry.npmjs.org/lucide-react/-/lucide-react-0.468.0.tgz",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "ISC",
+      "copyrightText": "NOASSERTION",
+      "sourceInfo": "Locked npm production set; not proof of shipped inclusion. Lock integrity: sha512-6koYRhnM2N0GGZIdXzSeiNwguv1gt/FAjZOiPl76roBi3xKEXa4WmfpxgQwTTL4KipXjefrnf3oV4IsYhi4JFA=="
+    },
+    {
+      "name": "react",
+      "SPDXID": "SPDXRef-Package-3",
+      "versionInfo": "19.3.1",
+      "downloadLocation": "https://registry.npmjs.org/react/-/react-19.3.1.tgz",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "sourceInfo": "Locked npm production set; not proof of shipped inclusion. Lock integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw=="
+    },
+    {
+      "name": "react-dom",
+      "SPDXID": "SPDXRef-Package-4",
+      "versionInfo": "19.3.1",
+      "downloadLocation": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "sourceInfo": "Locked npm production set; not proof of shipped inclusion. Lock integrity: sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ=="
+    },
+    {
+      "name": "scheduler",
+      "SPDXID": "SPDXRef-Package-5",
+      "versionInfo": "0.28.0",
+      "downloadLocation": "https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "sourceInfo": "Locked npm production set; not proof of shipped inclusion. Lock integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw=="
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-0"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-1"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-2"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-3"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-4"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-5"
+    }
+  ]
+}
