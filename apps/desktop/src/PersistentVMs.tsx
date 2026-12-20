@@ -1,5 +1,5 @@
 import {apiFetch} from "./local";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Machine = {
   id: string;
@@ -7,6 +7,8 @@ type Machine = {
   state: string;
   media: boolean;
   disk: string;
+  error?: string;
+  recoverableRemoval?: boolean;
 };
 const endpoint = "/api/persistent-vms";
 
@@ -21,41 +23,73 @@ export function PersistentVMs({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  const active = useRef<AbortController | null>(null);
+  const [notice, setNotice] = useState("");
+
   async function run(action = "", data = {}) {
+    active.current?.abort();
+    const controller = new AbortController();
+    active.current = controller;
+    const signal = controller.signal;
     setBusy(true);
     setError("");
-    try {
-      if (action) {
-        const { token } = await apiFetch("/api/session").then((r) => r.json());
-        const response = await apiFetch(
-          endpoint + (action === "create" ? "" : action),
-          {
-            method: "POST",
-            headers: {
-              "X-Veyra-Token": token,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data),
-          },
-        );
-        if (!response.ok) throw Error((await response.json()).error);
-      }
-      const response = await apiFetch(endpoint);
+    setNotice("");
+    const getRows = async (): Promise<Machine[]> => {
+      const response = await apiFetch(endpoint, {signal});
       if (!response.headers.get("content-type")?.includes("application/json"))
         throw Error("Launch the local Veyra service with npm start.");
       const rows = await response.json();
       if (!response.ok) throw Error(rows.error);
-      setMachines(rows);
-      if (action) refresh();
+      if (!Array.isArray(rows)) throw Error("Invalid VM inventory. Refresh VMs to retry.");
+      if (!signal.aborted) setMachines(rows);
+      return rows;
+    };
+    try {
+      if (action) {
+        const session = await apiFetch("/api/session", {signal});
+        const {token, error: sessionError} = await session.json();
+        if (!session.ok) throw Error(sessionError || "Could not open local session");
+        const response = await apiFetch(endpoint + (action === "create" ? "" : action), {
+          method: "POST", signal,
+          headers: {"X-Veyra-Token": token, "Content-Type": "application/json"},
+          body: JSON.stringify(data),
+        });
+        if (!response.ok) throw Error((await response.json()).error);
+      }
+      let rows = await getRows();
+      const [, id, operation] = action.split("/");
+      const target = operation === "start" ? "running" : operation === "shutdown" ? "shut off" : null;
+      if (target) {
+        for (let attempt = 0; attempt < 15; attempt++) {
+          const vm = rows.find(row => row.id === id);
+          if (!vm) throw Error("VM disappeared from inventory. Refresh VMs and check the host.");
+          if (vm.error || !["running", "shut off", "starting", "shutdown", "shutting down"].includes(vm.state))
+            throw Error(vm.error || "VM state is unknown. Refresh VMs and check the host before acting.");
+          if (vm.state === target) break;
+          if (attempt === 14) throw Error("The guest has not reached the requested state. Refresh VMs to check progress; do not assume it stopped.");
+          setNotice("Waiting for guest state…");
+          await new Promise<void>((resolve, reject) => {
+            const cancel = () => {clearTimeout(timer); reject(new DOMException("Cancelled", "AbortError"));};
+            const timer = setTimeout(() => {signal.removeEventListener("abort", cancel); resolve();}, 1000);
+            signal.addEventListener("abort", cancel, {once:true});
+            if (signal.aborted) cancel();
+          });
+          rows = await getRows();
+        }
+      }
+      if (operation === "reboot") setNotice("Reboot request accepted. Running state does not confirm guest boot completion; check its console.");
+      else setNotice("");
+      if (action && !signal.aborted) refresh();
     } catch (e) {
-      setError(String(e));
+      if (!signal.aborted) {setError(String(e)); setNotice("");}
     } finally {
-      setBusy(false);
+      if (!signal.aborted) setBusy(false);
     }
   }
 
   useEffect(() => {
     void run();
+    return () => {active.current?.abort();};
   }, []);
   return (
     <section className="host-resources persistent">
@@ -157,13 +191,15 @@ export function PersistentVMs({
       <button disabled={busy} onClick={() => run()}>
         Refresh VMs
       </button>
-      {busy && <span role="status">Updating host…</span>}
+      {busy && <span role="status">{notice || "Updating host…"}</span>}
+      {!busy && notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
       {machines.map((vm) => {
         const off = vm.state === "shut off";
+        const unsafe = Boolean(vm.error) || !["running", "shut off"].includes(vm.state);
         const button = (action: string, label: string) => (
           <button
-            disabled={busy}
+            disabled={busy || unsafe || Boolean(error)}
             onClick={() => {
               if(direct && action==="reboot" && !confirm("Reset this VM immediately? Unsaved work will be lost."))return;
               if (
@@ -187,6 +223,8 @@ export function PersistentVMs({
             <span>
               {vm.state} · {vm.media ? "ISO mounted" : "ISO ejected"}
             </span>
+            {unsafe && <p role="alert">{vm.error || `State: ${vm.state}.`} Lifecycle and removal controls are disabled. Refresh VMs; if the state remains unknown, check the host process and service logs before taking action.</p>}
+            {vm.recoverableRemoval && <button disabled={busy} onClick={() => {if (window.confirm("Resume permanent removal of " + vm.name + " and its owned files?")) void run("/" + vm.id + "/remove");}}>Resume removal</button>}
             {off ? (
               button("start", "Start VM")
             ) : (

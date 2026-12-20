@@ -294,7 +294,7 @@ function App() {
             {vmPage && (
               <PersistentVMs direct={host.direct}
                 refresh={refresh}
-                networks={host.networks
+                networks={host.networkModes ?? host.networks
                   .filter((n) => n.active)
                   .map((n) => n.name)
                   .sort(

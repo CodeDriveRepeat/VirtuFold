@@ -5,6 +5,7 @@ import {
   readdir,
   writeFile,
   unlink,
+  rename,
 } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { homedir } from "node:os";
@@ -13,7 +14,7 @@ import { spawn,execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 
-const registry = path.join(
+const defaultRegistry = path.join(
   process.env.XDG_STATE_HOME || path.join(homedir(), ".local/state"),
   "veyra",
   "machines",
@@ -41,7 +42,12 @@ export function validate(config) {
   }
 }
 
-async function create(config, vir) {
+async function save(file, row) {
+  const temp = file + '.tmp';
+  await writeFile(temp, JSON.stringify(row), { mode: 0o600 });
+  await rename(temp, file);
+}
+async function create(config, vir, registry) {
   validate(config);
   const { name, iso, cpu, ram, size, port } = config;
   const file = await open(iso, "r");
@@ -65,8 +71,12 @@ async function create(config, vir) {
   const manifest = path.join(registry, id + ".json");
   const definition = path.join(registry, id + ".xml");
   const created = [];
+  const row = { id, name, disk: null, iso: null, phase: 'creating', pendingVolume: null };
+  await writeFile(manifest, JSON.stringify(row), { flag: 'wx', mode: 0o600 });
   async function volume(ext, capacity, format) {
     const vol = "veyra-" + id + ext;
+    row.pendingVolume = vol;
+    await save(manifest, row);
     await vir(
       "vol-create-as",
       "default",
@@ -78,7 +88,11 @@ async function create(config, vir) {
       "0",
     );
     created.push(vol);
-    return vir("vol-path", vol, "--pool", "default");
+    const file = await vir("vol-path", vol, "--pool", "default");
+    row[ext === '.qcow2' ? 'disk' : 'iso'] = file;
+    row.pendingVolume = null;
+    await save(manifest, row);
+    return file;
   }
   try {
     const disk = await volume(".qcow2", size + "GiB", "qcow2");
@@ -99,10 +113,12 @@ async function create(config, vir) {
         <graphics type='spice' autoport='yes' listen='127.0.0.1'/><video><model type='vga'/></video>
         ${serial}
       </devices></domain>`;
-    const row = { id, name, disk, iso: media };
+
     await writeFile(definition, xml, { flag: "wx" });
-    await writeFile(manifest, JSON.stringify(row), { flag: "wx" });
+    await save(manifest, row);
     await vir("define", definition, "--validate");
+    row.phase = 'ready';
+    await save(manifest, row);
     return row;
   } catch (error) {
     if (lines(await vir("list", "--all", "--uuid")).includes(id)) throw error;
@@ -115,14 +131,18 @@ async function create(config, vir) {
   }
 }
 
-export async function persistentVMs(action, id, data, vir) {
+export async function persistentVMs(action, id, data, vir, options = {}) {
+  const registry = options.registry || defaultRegistry;
+  const storageCheck = options.storageCheck || (async (paths, owner) => promisify(execFile)(
+    '/usr/bin/python3', [fileURLToPath(new URL('./host.py', import.meta.url)), 'storage-check', JSON.stringify({paths,owner})], {timeout:30000}));
   await mkdir(registry, { recursive: true, mode: 0o700 });
-  if (action === "create") return create(data, vir);
+  if (action === "create") return create(data, vir, registry);
   async function inspect(key) {
     if (!uuid.test(key)) throw Error("Invalid VM ID");
     const row = JSON.parse(
       await readFile(path.join(registry, key + ".json"), "utf8"),
     );
+    if (row.phase && row.phase !== 'ready') throw Error('Interrupted operation requires recovery');
     if (row.id !== key || (await vir("domname", key)) !== row.name)
       throw Error("VM identity changed");
     const devices = await vir("domblklist", key, "--inactive");
@@ -134,7 +154,50 @@ export async function persistentVMs(action, id, data, vir) {
   }
   if (action === "list") {
     const files = (await readdir(registry)).filter((f) => f.endsWith(".json"));
-    return Promise.all(files.map((f) => inspect(f.slice(0, -5))));
+    return Promise.all(files.map(async f => {
+      const key = f.slice(0, -5);
+      try { return await inspect(key); }
+      catch (error) {
+        let recoverableRemoval = false;
+        try {
+          const record = JSON.parse(await readFile(path.join(registry,f),'utf8'));
+          recoverableRemoval = uuid.test(key) && record.id === key && typeof record.name === 'string' &&
+            record.phase === 'removing' && !record.pendingVolume && typeof record.disk === 'string' && typeof record.iso === 'string';
+        } catch { /* Corrupt records remain read-only. */ }
+        return { id: key, name: key, state: 'unknown', media: false, disk: '', error: error.message, recoverableRemoval };
+      }
+    }));
+  }
+  if (action === 'remove') {
+    if (!uuid.test(id)) throw Error('Invalid VM ID');
+    const manifest = path.join(registry, id + '.json');
+    const row = JSON.parse(await readFile(manifest, 'utf8'));
+    if (row.id !== id || typeof row.name !== 'string') throw Error('VM identity changed');
+    if (row.pendingVolume) throw Error('Creation interrupted during volume allocation; manual identity reconciliation required');
+    const exists = lines(await vir('list', '--all', '--uuid')).includes(id);
+    if (exists) {
+      if (await vir('domname', id) !== row.name) throw Error('VM identity changed');
+      if (await vir('domstate', id) !== 'shut off') throw Error('Shut down the VM first.');
+    } else if (!['creating','removing'].includes(row.phase)) throw Error('VM missing without removal journal');
+    const available = lines(await vir('vol-list', '--pool', 'default', '--name'));
+    if (row.phase !== 'removing' && row.phase !== 'creating' && [row.disk,row.iso].some((file,i) => !file || !available.includes('veyra-'+id+['.qcow2','.iso'][i]))) throw Error('Storage missing without removal journal');
+    const volumes = [['.qcow2',row.disk],['.iso',row.iso]].filter(([ext,file]) => {
+      if (!file && available.includes('veyra-'+id+ext)) throw Error('Storage identity unavailable');
+      return file && available.includes('veyra-'+id+ext);
+    });
+    for (const [ext,file] of volumes) {
+      if (await vir('vol-path','veyra-'+id+ext,'--pool','default') !== file) throw Error('Storage identity changed');
+    }
+    await storageCheck(volumes.map(([,file])=>file), id);
+    row.phase = 'removing'; await save(manifest,row);
+    if (exists) await vir('undefine',id);
+    for (const [ext,file] of volumes) {
+      if (await vir('vol-path','veyra-'+id+ext,'--pool','default') !== file) throw Error('Storage identity changed');
+      await storageCheck([file],id);
+      await vir('vol-delete','veyra-'+id+ext,'--pool','default');
+    }
+    await unlink(manifest);
+    return {accepted:true};
   }
   const row = await inspect(id);
   if (action === "console") {
@@ -153,21 +216,7 @@ export async function persistentVMs(action, id, data, vir) {
     if (row.state !== "shut off") throw Error("Shut down the VM first.");
     if (action === "eject")
       await vir("change-media", id, "sda", "--eject", "--config");
-    else if (action === "remove") {
-      const volumes = ["veyra-" + id + ".qcow2", "veyra-" + id + ".iso"];
-      for (const [i, file] of [row.disk, row.iso].entries()) {
-        if ((await vir("vol-path", volumes[i], "--pool", "default")) !== file)
-          throw Error("Storage identity changed");
-      }
-      await promisify(execFile)("/usr/bin/python3", [
-        fileURLToPath(new URL("./host.py", import.meta.url)), "storage-check",
-        JSON.stringify({paths:[row.disk,row.iso],owner:id})
-      ],{timeout:30000});
-      await vir("undefine", id);
-      for (const vol of volumes)
-        await vir("vol-delete", vol, "--pool", "default");
-      await unlink(path.join(registry, id + ".json"));
-    } else throw Error("Unsupported action");
+    else throw Error("Unsupported action");
   }
   return { accepted: true };
 }

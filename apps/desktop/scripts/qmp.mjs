@@ -1,0 +1,67 @@
+import {createInterface} from 'node:readline';
+
+// The service serializes mutations. Match replies even after a timed-out command.
+export function monitor(child, timeout=30000) {
+ let sequence=0, pending, failure, reason='';
+ function disconnect(error){
+  failure ??= error;
+  pending?.finish(failure);
+ }
+ function wait(command){
+  if(failure)return Promise.reject(failure);
+  if(pending)return Promise.reject(Error('QEMU monitor is busy'));
+  return new Promise((resolve,reject)=>{
+   const id=sequence++;
+   const timer=setTimeout(()=>finish(Error(`QEMU ${command || 'greeting'} timed out`)),timeout);
+   function finish(error,value){
+    clearTimeout(timer);
+    pending=null;
+    if(error)reject(error);
+    else resolve(value);
+   }
+   pending={id,finish};
+   if(command)child.stdin.write(JSON.stringify({execute:command,id})+'\n');
+  });
+ }
+ child.stderr.on('data',data=>{reason=(reason+data).slice(-1024)});
+ child.on('error',disconnect);
+ child.stdin.on('error',disconnect);
+ const lines=createInterface({input:child.stdout});
+ lines.on('error',disconnect);
+ lines.on('close',()=>disconnect(Error(reason||'QEMU monitor disconnected')));
+ lines.on('line',line=>{
+  if(!pending)return;
+  let message;
+  try{message=JSON.parse(line)}catch{return}
+  if(!message || typeof message!=='object')return;
+  if(pending.id===0){
+   if(message.QMP)pending.finish();
+  }else if(message.id===pending.id){
+   if(message.error)pending.finish(Error(message.error.desc||'QEMU command failed'));
+   else if('return' in message)pending.finish(null,message.return);
+  }
+ });
+ return {
+  get error(){return failure?.message},
+  async ready(){
+   await wait();
+   await wait('qmp_capabilities');
+   if(!(await wait('query-status'))?.running)throw Error('QEMU guest did not start running');
+  },
+  async control(action){
+   if(action==='reboot')return wait('system_reset');
+   await wait('system_powerdown');
+   if(child.exitCode===null && child.signalCode===null){
+    await new Promise((resolve,reject)=>{
+     const timer=setTimeout(()=>{
+      child.off('exit',done);
+      reject(Error('Shutdown requested but QEMU has not exited. Check the guest before retrying.'));
+     },timeout);
+     function done(){clearTimeout(timer);resolve()}
+     child.once('exit',done);
+    });
+   }
+   if(child.exitCode!==0)throw Error(reason||'QEMU exited abnormally during shutdown');
+  }
+ };
+}
