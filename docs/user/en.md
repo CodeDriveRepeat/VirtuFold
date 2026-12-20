@@ -2,7 +2,7 @@
 
 [English](en.md) · [Français](fr.md) · [Español](es.md) · [Italiano](it.md) · [Deutsch](de.md)
 
-**VirtuFold rebrand, 2026-12-20:** This manual describes source candidate 0.3.2-beta.1. No VirtuFold release has been published. The existing Veyra 0.3.1-beta.1 private draft and its tested artifacts retain their original names and bytes. Platform qualification remains **NO-GO for public promotion**. Internal storage and launcher identifiers now use VirtuFold/virtufold; this pre-release rename does not migrate old Veyra state. Screenshots predate the rename and retain the old branding. See the [documentation status](../README.md).
+**Publication update, 2026-12-20:** [VirtuFold 0.3.2-beta.1](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.2-beta.1) is a published beta prerelease in the private repository. The owner waived qualification-based publication holds; outstanding checks remain unverified. See the [owner release decision](../owner-release-decision-2026-12-20.md).
 
 VirtuFold manages local virtual machines, networks and disks. It is for anyone who wants to run a lab or learn infrastructure skills. The Linux backend controls real QEMU/KVM resources through system libvirt; Windows and macOS beta packages use bundled QEMU directly. Read confirmations carefully: actions can change or delete real guest data.
 

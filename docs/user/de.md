@@ -2,7 +2,7 @@
 
 [English](en.md) · [Français](fr.md) · [Español](es.md) · [Italiano](it.md) · [Deutsch](de.md)
 
-**Umbenennung in VirtuFold, 2026-12-20:** Dieses Handbuch beschreibt den Quellcode-Kandidaten 0.3.2-beta.1. Es wurde keine VirtuFold-Version veröffentlicht. Der private Entwurf Veyra 0.3.1-beta.1 und seine geprüften Artefakte behalten ihre ursprünglichen Namen und Bytes. Die Qualifizierung bleibt **NO-GO für die Veröffentlichung**. Pfade und Kennungen verwenden jetzt VirtuFold/virtufold; alte Veyra-Daten werden nicht migriert. Frühere Bildschirmabbildungen behalten den alten Namen. Siehe [Dokumentationsstatus](../README.md).
+**Veröffentlichung, 2026-12-20:** [VirtuFold 0.3.2-beta.1](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.2-beta.1) ist als Beta-Vorabversion im privaten Repository veröffentlicht. Der Eigentümer hat die qualifizierungsbedingten Veröffentlichungssperren aufgehoben; ausstehende Prüfungen bleiben ungeprüft. Siehe [Veröffentlichungsentscheidung](../owner-release-decision-2026-12-20.md).
 
 Geprüft am 2026-12-20. VirtuFold verwaltet **echte** virtuelle Maschinen, Netzwerke und Datenträger. Linux verwendet systemweites libvirt mit QEMU/KVM; Windows-/macOS-Kandidaten enthalten direktes QEMU. Bestätigte Aktionen können echte Gastdaten verändern oder löschen.
 
