@@ -1,6 +1,8 @@
 # Veyra user manual
 
-[Français](fr.md) · [Español](es.md)
+[English](en.md) · [Français](fr.md) · [Español](es.md) · [Italiano](it.md) · [Deutsch](de.md)
+
+> Reviewed 2026-12-20 against main `6a97a628c14948b7713cea4321db21ef05e2d8143559c18e416297ffab6c2020`. Version 0.3.1-beta.1 remains a private unpublished draft. Independent qualification recommends **NO-GO for public promotion**. Build success does not establish native installation, signing or distribution clearance. See the [documentation status](../README.md). Italian/German manuals are added in source; existing verified beta installers are not rebuilt by this documentation change.
 
 Veyra manages local virtual machines, networks and disks. It is for anyone who wants to run a lab or learn infrastructure skills. The Linux backend controls real QEMU/KVM resources through system libvirt; Windows and macOS beta packages use bundled QEMU directly. Read confirmations carefully: actions can change or delete real guest data.
 
@@ -13,7 +15,7 @@ Linux uses KVM with system libvirt. Windows and macOS package candidates use dir
 For the planned Debian/Ubuntu package, once the release artifact is available:
 
 ```sh
-sudo apt install ./veyra_0.3.1~beta1_amd64.deb
+sudo apt install ./veyra_0.3.1-beta.1_amd64.deb
 ```
 
 The package name describes a planned beta artifact, not a promise that it has been published or qualified on your system. Use the release's checksum and installation notes. Start **Veyra** from the application menu after installation.
@@ -24,7 +26,7 @@ Run the candidate **Veyra-0.3.1-beta.1-Windows-x64.exe** installer when supplied
 
 ### macOS package candidate
 
-Open the candidate **Veyra-0.3.1-beta.1-macOS-<architecture>.pkg** appropriate to your host architecture. It installs **Veyra.app** in `/Applications`; launch it from Applications. Node and QEMU are included. Signing/notarization and native platform verification remain pending; do not bypass a security warning to run an untrusted build. To opt into login startup, add Veyra using the operating system's Login Items controls; remove that item to disable it.
+Open the candidate **Veyra-0.3.1-beta.1-macOS-x86_64.pkg / Veyra-0.3.1-beta.1-macOS-arm64.pkg** appropriate to your host architecture. It installs **Veyra.app** in `/Applications`; launch it from Applications. Node and QEMU are included. Signing/notarization and native platform verification remain pending; do not bypass a security warning to run an untrusted build. To opt into login startup, add Veyra using the operating system's Login Items controls; remove that item to disable it.
 
 ### Windows/macOS workflow and limits
 
@@ -38,9 +40,9 @@ A separate supervisor keeps each direct-QEMU guest running across manager restar
 
 ### Source setup (Linux)
 
-For a source checkout, install Node 22 and the Linux dependencies: `qemu-system-x86`, `qemu-utils`, `libvirt-daemon-system`, `libvirt-clients`, `python3-libvirt`, `iproute2`, `virt-viewer`, and `xdg-utils`. Enable hardware virtualization in firmware if needed. Your ordinary user must have permission to use `qemu:///system`; a running default directory storage pool and an active network are required. Ask your administrator to configure access if necessary. Do not run the browser service as root.
+For a source checkout, install Node 22.24.0 and the Linux dependencies: `qemu-system-x86`, `qemu-utils`, `libvirt-daemon-system`, `libvirt-clients`, `python3-libvirt`, `iproute2`, `virt-viewer`, `xdg-utils` and `dnsmasq-base`. Enable hardware virtualization in firmware if needed. Your ordinary user must have permission to use `qemu:///system`; a running default directory storage pool and an active network are required. Ask your administrator to configure access if necessary. Do not run the browser service as root.
 
-From `apps/desktop`:
+From `apps/desktop`, run `nvm use` if nvm is installed (Node 22.24.0), then:
 
 ```sh
 npm ci

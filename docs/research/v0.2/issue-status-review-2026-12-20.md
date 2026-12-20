@@ -1,5 +1,8 @@
 # GitHub issue review — 2026-12-20
 
+> Historical sequence of dated reviews: earlier counts below are snapshots. As of this documentation review (2026-12-20), 20 issues comprise 5 closed and 15 open; #27/#28 are closed after independent retests. Read [current documentation status](../../README.md) and live trackers for present state. Prior measurements and closure evidence remain unchanged.
+
+
 Repository: [CodeDriveRepeat/Veyra](https://github.com/CodeDriveRepeat/Veyra).
 Reviewed all 15 issues, their recorded scope and existing UX follow-up comment,
 merged PRs #10–#14 and #21–#24, and the relevant specification/research/source
@@ -88,3 +91,13 @@ Accessibility Tester filed [#27](https://github.com/CodeDriveRepeat/Veyra/issues
 Release and Supply-Chain Engineer filed [#29](https://github.com/CodeDriveRepeat/Veyra/issues/29) (build/trust/retention gates) and [#30](https://github.com/CodeDriveRepeat/Veyra/issues/30) (stale native staging). Four saved installer hashes/sizes matched draft metadata; npm audit reported no known advisories in scope; the partial npm SPDX JSON passed official schema validation. Linux build and missing-notice failure checks ran privately; the two build digests differed. Signing/native completeness/provenance/recovery remain unresolved.
 
 [Draft PR #31](https://github.com/CodeDriveRepeat/Veyra/pull/31), stacked on #26, retains both role reports, scripts and sanitized evidence. #5/#8/#25 now link the results. All four new findings remain open. Live readback verifies **20 issues: 3 closed, 17 open**, excluding PRs. The existing v0.3.0-alpha.1 release remains an unpublished draft with five assets; no asset or publication state changed.
+
+## Beta fixes and independent qualification — 2026-12-20
+
+#27/#28 are closed completed after developer fixes and independent extracted-package accessibility retests. #30 staging implementation is fixed and all native/Linux packagers build, with native retry/install acceptance still open. #29 has source/unit/browser/Python gates, action/Node pins, exact source archives and per-artifact evidence; complete native trust/input/provenance policy remains open.
+
+[PR32](https://github.com/CodeDriveRepeat/Veyra/pull/32) contains the full real-runtime candidate and fixes. [PR33](https://github.com/CodeDriveRepeat/Veyra/pull/33) was merged during qualification; [PR34](https://github.com/CodeDriveRepeat/Veyra/pull/34) retains final independent evidence. Source282a6ed03a8c0921a3c75e95332102684ad868b1602945effa4dcdd47641d328 built successfully in [run50663932402](https://github.com/CodeDriveRepeat/Veyra/actions/runs/50663932402), all5jobs.
+
+Private beta draft v0.3.1-beta.1, release490303472, contains four installers plus source/checksums/scopedSBOM/unsigned observations/qualification evidence (17verifiedassets). It remains unpublished. Linux release filename is veyra_0.3.1-beta.1_amd64.deb, an unchanged-byte alias of the CI filename containing~; the manifest and checksums use the actual release download name. Existing alpha release/assets remain intact.
+
+Platform Qualification Engineer recommendation: **NO-GO for qualified public promotion**. Exact hosted Linux first-run/reflow/focus and actual source guest install/diskIO/NAT/HTTPS/restart/reboot/shutdown passed; original18VM/5network baseline restored. Mandatory WindowsHome/ProIntelAMD, native clean-install/upgrade/recovery/trust, fullAT, licensing/source/branding and trusted-provenance gates remain open under25/29/30/8. No security setting, signature identity or qualification approval was fabricated.

@@ -1,5 +1,8 @@
 # Veyra alpha security engineering review
 
+> Historical/versioned record: original decisions, dates and verification statuses below are preserved. Read [current documentation status](../README.md) for implemented behavior and later evidence; this record is not current release approval.
+
+
 Scope: defensive static review of apps/desktop/scripts/{serve,host,persistent-vms,temporary-vms,resources,launcher} and package.json. No active probing, exploitation, dependency advisory lookup, or host changes performed. Findings are code-based risks, not demonstrated attacks. This review precedes red-team testing.
 
 ## Release-blocking findings

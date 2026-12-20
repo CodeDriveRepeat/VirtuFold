@@ -73,7 +73,7 @@ libvirt VM references. Remove resources before restarting the service: ownership
 is currently held in memory. These controls do not implement persistent network
 management, subnet DHCP, disk attachment, resizing, or snapshots.
 
-UI validation: created an isolated network and disk through the browser, verified
+Earlier temporary-workspace observation (historical scope): created an isolated network and disk through the browser, verified
 network XML had no forward/IP configuration and `qemu-img check` passed, then
 removed both through the browser. The original four host networks remained and
 the temporary disk directory was absent. Authorization and unknown-resource
@@ -81,17 +81,16 @@ removal rejection checks passed. Guest traffic and guest disk I/O were not teste
 
 ### Automated tests
 
-Use Node 22 (`nvm use` in this directory); Playwright requires Node 20 or newer.
-Run `npm install`, then `npx playwright install chromium --only-shell` once.
+Use Node 22.24.0 (`nvm use` in this directory).
+Run `npm ci`, then `npx playwright install chromium --only-shell` once.
 `npm run test:unit` runs resource and HTTP boundary tests using Node's test runner.
 `npm run test:e2e` starts an isolated Vite server on port 1433 and runs Chromium
-Playwright tests. Every browser API request is intercepted by fixtures: these
-browser checks never start VMs or create/delete actual host networks or disks.
+Playwright tests. Workflow browser tests intercept API requests; accessibility regressions inspect the frontend. These checks do not qualify native guest execution or create/delete host resources.
 The supervisor test launches a synthetic guest in a temporary directory and
 reconnects from separate manager processes. Run `/usr/bin/python3 tests/host_checks.py`
 and `/usr/bin/python3 -m unittest discover -s tests -p '*_test.py'` for network,
 storage and subnet recovery checks. `npm test`
-runs both suites. Real-host evidence above comes from the separate manual UI run.
+runs both suites. Real-host evidence comes from the separate opt-in acceptance runs; see the current qualification report.
 
 Temporary Linux VM creation is now available in Virtual Machines. Supply absolute
 kernel/initrd paths, select an owned temporary network and disk, then create and
@@ -100,11 +99,13 @@ PTY serial. The fixed temporary profile uses 1 vCPU and 256 MiB. Removal force-s
 and undefines only the owned VM. This is not an ISO installer or persistent VM
 library; remove all temporary resources before restarting the service.
 
-The manual live Playwright test is `python3 tests/live-ui.py` from this directory,
+The legacy maintainer-only Playwright fixture is `python3 tests/live-ui.py` from this directory,
 with the built local service on port 1440 (`VEYRA_PORT=1440 npm start`). It uses
 host-specific kernel paths recorded in `test-evidence/README.md`, creates real
 resources through browser controls, verifies guest ping/disk I/O, and removes them.
-Do not run it as part of ordinary mocked tests or against unrelated resources.
+Its host-specific private evidence paths are not a portable setup guide. Prefer
+the opt-in acceptance procedure below. Do not run it as part of ordinary mocked
+tests or against unrelated resources.
 
 ### Opt-in real-host acceptance
 
@@ -125,3 +126,7 @@ recovery; do not delete resources by a name prefix or sweep the host inventory.
 ### Licensing
 
 Project-owned code uses [Apache-2.0](../../LICENSE). Third-party terms are retained separately. `npm run build` writes full frontend notices, exact npm dependency metadata and the project LICENSE/NOTICE into `dist`; all three packaging scripts require those files. QEMU, native libraries, firmware, Node and OS dependencies require their own audit. See the [licensing review and distribution blockers](../../docs/research/v0.2/licensing-review-2026-12-20.md). The name remains a private codename pending clearance.
+
+### Current documentation and release state
+
+[Current status and evidence](../../docs/README.md) distinguish the implemented Node service from historical Rust/Tauri proposals. [User manuals](../../docs/user/README.md) are available in English, French, Spanish, Italian and German; UI labels remain English. Version 0.3.1-beta.1 is a private unpublished draft, with NO-GO for qualified public promotion. New documentation does not rebuild existing verified installer assets. Maintainers review these instructions whenever scripts, capabilities, ownership or package/release state changes.
