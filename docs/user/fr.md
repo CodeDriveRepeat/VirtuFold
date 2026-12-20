@@ -2,13 +2,13 @@
 
 [English](en.md) · [Español](es.md)
 
-Veyra permet de gérer des machines virtuelles, des réseaux et des disques locaux. Il s'adresse à toute personne souhaitant créer un laboratoire ou apprendre à administrer une infrastructure. Cette version alpha commande de vraies ressources Linux QEMU/KVM par libvirt système. Lisez les confirmations : certaines actions modifient ou suppriment les données des machines invitées.
+Veyra permet de gérer des machines virtuelles, des réseaux et des disques locaux. Il s'adresse à toute personne souhaitant créer un laboratoire ou apprendre à administrer une infrastructure. Le moteur Linux commande de vraies ressources QEMU/KVM par libvirt système ; les paquets alpha Windows/macOS utilisent directement QEMU inclus. Lisez les confirmations : certaines actions modifient ou suppriment les données des machines invitées.
 
 Les captures montrent l'interface réelle avec des données fictives de documentation. Les noms des boutons restent en anglais dans cette version.
 
 ## Installation et lancement
 
-Le moteur actuel fonctionne sur un hôte Linux x86-64 avec KVM et des invités BIOS. Les scripts Windows/macOS sont des lanceurs de développement, pas un moteur de virtualisation fonctionnel sur ces systèmes. Leurs paquets natifs sont en préparation.
+Linux utilise KVM et libvirt système. Les paquets candidats Windows/macOS utilisent QEMU x86-64 et son émulation logicielle TCG. Ce sont des candidats alpha dont la vérification sur chaque plateforme et la signature restent à réaliser ; cela ne signifie pas qu’un téléchargement publié ou une qualification de production existe.
 
 Lorsque le paquet Debian/Ubuntu prévu sera disponible :
 
@@ -17,6 +17,24 @@ sudo apt install ./veyra_0.3.0~alpha1_amd64.deb
 ```
 
 Ce nom désigne un artefact alpha prévu, sans garantir sa publication ni sa qualification sur votre système. Consultez les instructions et la somme de contrôle de la version. Après installation, ouvrez **Veyra** dans le menu des applications.
+
+### Paquet candidat Windows
+
+Lancez l’installateur candidat **Veyra-Windows-x64** fourni par le projet. Il installe l’application pour votre compte dans `%LOCALAPPDATA%\Programs\Veyra`, sans installation administrateur pour tout le système. Ouvrez **Veyra** depuis Démarrer. Node et QEMU sont inclus ; n’installez pas libvirt. L’option **Open Veyra when I sign in** est décochée par défaut. Cochez-la seulement si souhaité ; désactivez ensuite cette entrée avec les contrôles de démarrage Windows.
+
+### Paquet candidat macOS
+
+Ouvrez **Veyra-macOS-<architecture>.pkg**, adapté à votre architecture. Il installe **Veyra.app** dans `/Applications`. Lancez-la depuis Applications. Node et QEMU sont inclus. Signature, notarisation et vérification native restent en attente ; ne contournez pas un avertissement de sécurité pour une version non fiable. Pour un lancement à la connexion, ajoutez Veyra dans les éléments d’ouverture du système ; retirez cet élément pour désactiver l’option.
+
+### Utilisation et limites Windows/macOS
+
+Dans **Virtual Machines → Install from ISO**, saisissez nom et chemin absolu de l’ISO, choisissez CPU, mémoire et disque, puis **Offline** ou **Internet (NAT)** dans **Virtual network**. Créez et démarrez la VM. Une fenêtre QEMU native s’ouvre automatiquement, sans commande **Open console** séparée. Installez l’invité, arrêtez-le, éjectez l’ISO et redémarrez depuis le disque. Les fichiers sont dans `~/VMs/Veyra` (`%USERPROFILE%\VMs\Veyra` sous Windows). La suppression d’une VM arrêtée retire profil, disque système et copie privée du support ; l’ISO source reste intacte.
+
+Ces candidats émulent uniquement x86-64 avec TCG, sans accélération matérielle. L’installation et l’utilisation peuvent être lentes, notamment sur Mac ARM. Offline n’ajoute aucun adaptateur réseau. Internet (NAT) utilise le réseau utilisateur QEMU : ni réseau interne partagé entre VM, ni choix d’interface physique. Les réseaux/sous-réseaux personnalisés, disques secondaires et espaces temporaires décrits plus bas sont réservés à Linux. Disks et Images montrent les fichiers des VM, pas un pool libvirt. **Reboot VM** effectue une réinitialisation immédiate et peut perdre le travail non enregistré ; **Shut down** demande un arrêt normal.
+
+Gardez le service actif pendant l’exécution des invités et arrêtez-les avant de quitter ou de relancer le service. Le processus garde le suivi des VM QEMU actives ; récupération après panne et reconnexion aux processus survivants ne sont pas qualifiées. La persistance des fichiers ne garantit pas la récupération automatique des invités actifs.
+
+### Installation depuis les sources (Linux)
 
 Pour utiliser les sources, installez Node 22 et les dépendances Linux : `qemu-system-x86`, `qemu-utils`, `libvirt-daemon-system`, `libvirt-clients`, `python3-libvirt`, `iproute2`, `virt-viewer` et `xdg-utils`. Activez la virtualisation matérielle dans le micrologiciel si nécessaire. Votre compte habituel doit pouvoir accéder à `qemu:///system`. Le pool de stockage répertoire `default` doit fonctionner et un réseau doit être actif. Demandez à l'administrateur de configurer ces accès. Ne lancez pas le service web en tant que root.
 
@@ -32,9 +50,9 @@ Ouvrez [Veyra localement](http://127.0.0.1:1422). Laissez le service fonctionner
 
 ### Icône et ouverture de session
 
-Depuis les sources, `npm run install-launcher` crée une entrée dans le menu Linux. Les lanceurs de développement Windows/macOS sont des fichiers de commande sur le bureau. Node et les sources doivent rester aux mêmes emplacements.
+Depuis les sources, `npm run install-launcher` crée une entrée dans le menu Linux. Les lanceurs de développement Windows/macOS sont des fichiers de commande sur le bureau. Node et les sources doivent rester aux mêmes emplacements. Ces lanceurs des sources sont distincts des lanceurs des paquets décrits ci-dessus.
 
-Activez le démarrage à la connexion avec `npm run install-launcher -- --autostart`, ou désactivez-le avec `npm run install-launcher -- --disable-autostart`. Cette option démarre le service à votre ouverture de session, pas avant la connexion. Un seul service peut utiliser le port 1422.
+Activez le démarrage à la connexion avec `npm run install-launcher -- --autostart`, ou désactivez-le avec `npm run install-launcher -- --disable-autostart`. Avec le paquet Linux, utilisez `/opt/veyra/node /opt/veyra/scripts/launcher.mjs --autostart` ou `--disable-autostart`. Cette option démarre le service à votre ouverture de session, pas avant la connexion. Un seul service peut utiliser le port 1422.
 
 ## Consulter les ressources
 
@@ -42,7 +60,7 @@ Activez le démarrage à la connexion avec `npm run install-launcher -- --autost
 
 **Lab Overview** présente les ressources de l'hôte. **Refresh host** actualise leur état. Dans **Virtual Machines**, recherchez un nom ou un réseau et filtrez par état. Les machines libvirt existantes peuvent apparaître avec celles créées par Veyra : leur présence ne signifie pas que Veyra possède tous leurs fichiers. Utilisez les commandes persistantes Veyra pour installer et supprimer ses machines.
 
-## Réseaux et sous-réseaux
+## Réseaux et sous-réseaux (Linux)
 
 ![Formulaire de réseau](images/networks.png)
 
@@ -54,7 +72,7 @@ Activez le démarrage à la connexion avec `npm run install-launcher -- --autost
 
 Chaque nouveau réseau possède un sous-réseau. La première adresse utilisable est la passerelle de l'hôte ; DHCP attribue les adresses des invités. La page Subnets présente cette relation, sans être un éditeur général de sous-réseaux. NAT ne publie pas automatiquement les services invités sur Internet. Supprimez un réseau seulement après avoir retiré les références des machines ; les contrôles peuvent refuser la suppression d'un réseau utilisé.
 
-## Installer une machine persistante depuis une ISO
+## Installer une machine persistante depuis une ISO (Linux)
 
 ![Formulaire d'installation](images/vms.png)
 
@@ -68,7 +86,7 @@ Chaque nouveau réseau possède un sous-réseau. La première adresse utilisable
 
 Les définitions persistantes et les disques survivent à la fermeture du navigateur. Supprimer une machine Veyra arrêtée supprime son disque système et sa copie de l'ISO. L'ISO source et les disques de données séparés sont conservés. Sauvegardez les données importantes avant suppression. N'utilisez pas un disque géré par Veyra comme image de base d'autres disques et ne le gérez pas simultanément avec un autre outil.
 
-## Disques de données
+## Disques de données (Linux)
 
 ![Commandes des disques](images/disks.png)
 
@@ -80,7 +98,7 @@ Les définitions persistantes et les disques survivent à la fermeture du naviga
 
 **Default storage pool** et **Guest attachments** montrent les volumes et leurs associations. **Images** affiche les volumes ISO et les lecteurs CD attachés ; ce n'est pas un catalogue de téléchargement. Les instantanés, le redimensionnement, le clonage et la sauvegarde/restauration n'ont pas de parcours actuel dans l'interface.
 
-## Espace temporaire de test
+## Espace temporaire de test (Linux)
 
 Les commandes avancées temporaires créent de vraies ressources. Les réseaux temporaires sont des ponts L2 isolés sans DHCP ni passerelle. Les disques font 64 MiB au format QCOW2. Les machines Linux temporaires démarrent avec un noyau/initrd fourni, un petit profil fixe et un réseau/disque temporaire sélectionné. Ce parcours sert aux tests jetables, pas à l'installation par ISO.
 

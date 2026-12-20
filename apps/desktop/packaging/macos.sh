@@ -15,6 +15,9 @@ dylibbundler -od -b -x "$dir/qemu/qemu-system-x86_64" -x "$dir/qemu/qemu-img" -d
 for binary in "$dir/qemu/lib/"* "$dir/qemu/"qemu-*; do codesign -fs - "$binary"; done
 "$dir/qemu/qemu-system-x86_64" --version
 "$dir/qemu/qemu-img" --version
+"$dir/node" tests/packaged-qemu.mjs "$dir/qemu"
+curl -fsSL "https://raw.githubusercontent.com/nodejs/node/v$(node -p process.versions.node)/LICENSE" -o "$dir/Node-LICENSE"
+cp "$prefix/COPYING" "$dir/qemu/" || curl -fsSL https://raw.githubusercontent.com/qemu/qemu/master/COPYING -o "$dir/qemu/COPYING"
 cat > "$app/MacOS/Veyra" <<'LAUNCH'
 #!/bin/sh
 cd "$(dirname "$0")/../Resources"

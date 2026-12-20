@@ -3,7 +3,7 @@ import {execFile,spawn} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import {promisify} from 'node:util';
 import {createInterface} from 'node:readline';
-import {mkdir,readFile,readdir,writeFile,rename,copyFile,unlink,rmdir,open} from 'node:fs/promises';
+import {mkdir,readFile,readdir,writeFile,rename,copyFile,unlink,rmdir,open,lstat} from 'node:fs/promises';
 import {homedir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -20,6 +20,7 @@ async function list(){
  const rows=[];
  for(const id of (await readdir(home)).filter(v=>validId.test(v))){
   const dir=path.join(home,id);
+  if(!(await lstat(dir)).isDirectory())throw Error('Expected a VM directory');
   const profile=JSON.parse(await readFile(path.join(dir,'machine.json'),'utf8'));
   if(profile.id!==id) throw Error('Invalid VM identity');
   rows.push({...profile,state:running.has(id)?'running':'shut off',disk:path.join(dir,'disk.qcow2'),iso:path.join(dir,'installer.iso'),networks:[profile.network]});
@@ -30,6 +31,9 @@ async function launch(row,dir){
  const args=['-name',row.name,'-accel','tcg','-m',String(row.ram),'-smp',String(row.cpu),'-drive','file=disk.qcow2,format=qcow2,if=virtio','-nic',row.network===modes[1]?'user,model=virtio-net-pci':'none','-qmp','stdio'];
  if(process.platform==='darwin')args.push('-L',path.join(runtime,'share'));
  if(row.media)args.push('-cdrom','installer.iso','-boot','order=cd,menu=on');
+ // An interrupted manager must never mistake a surviving guest for a stopped VM.
+ const lock=path.join(dir,'running.lock');
+ await mkdir(lock);
  const child=spawn(binary('qemu-system-x86_64'),args,{cwd:dir,windowsHide:true});
  running.set(row.id,child);
  let reason='';
@@ -37,7 +41,12 @@ async function launch(row,dir){
  child.stdin.on('error',()=>{});
  await new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>{child.kill();reject(Error('QEMU startup timed out'))},30000);
-  const finish=err=>{clearTimeout(timer);running.delete(row.id);reject(err)};
+  const finish=err=>{
+    clearTimeout(timer);
+    if(!running.delete(row.id))return;
+    rmdir(lock).catch(error=>console.error(error.message));
+    reject(err);
+  };
   child.once('error',finish);
   child.once('exit',()=>finish(Error(reason||'QEMU exited')));
   createInterface({input:child.stdout}).on('line',line=>{
@@ -94,16 +103,24 @@ export async function direct(action,id,data){
    if(!['shutdown','reboot'].includes(action))throw Error('Shut down the VM first');
    child.stdin.write(JSON.stringify({execute:action==='reboot'?'system_reset':'system_powerdown'})+'\n');
  }else if(action==='start')await launch(row,dir);
- else if(action==='eject'){
+ else if(action==='eject'||action==='remove'){
+   const lock=path.join(dir,'running.lock');
+   await mkdir(lock);
+   try{
+    if(action==='remove')await removeFiles(dir,false);
+    else{
    await writeFile(path.join(dir,'machine.tmp'),JSON.stringify({...row,media:false}));
    await rename(path.join(dir,'machine.tmp'),path.join(dir,'machine.json'));
- }else if(action==='remove')await removeFiles(dir);
+    }
+   }finally{await rmdir(lock)}
+   if(action==='remove')await rmdir(dir);
+ }
  else throw Error('Unsupported VM action');
  return {accepted:true};
 }
-async function removeFiles(dir){
+async function removeFiles(dir,removeDir=true){
  for(const name of ['disk.qcow2','installer.iso','machine.json']){
    try{await unlink(path.join(dir,name))}catch(error){if(error.code!=='ENOENT')throw error}
  }
- await rmdir(dir);
+ if(removeDir)await rmdir(dir);
 }

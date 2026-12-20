@@ -11,5 +11,8 @@ if ($LASTEXITCODE -ne 0) { throw 'QEMU extraction failed' }
 if ($LASTEXITCODE -ne 0) { throw 'QEMU runtime check failed' }
 & ./stage/qemu/qemu-img.exe --version
 if ($LASTEXITCODE -ne 0) { throw 'qemu-img failed' }
+& ./stage/node.exe tests/packaged-qemu.mjs stage/qemu
+if ($LASTEXITCODE -ne 0) { throw 'QEMU smoke test failed' }
+Invoke-WebRequest "https://raw.githubusercontent.com/nodejs/node/v$(node -p process.versions.node)/LICENSE" -OutFile stage/Node-LICENSE
 & 'C:/Program Files (x86)/Inno Setup 6/ISCC.exe' packaging/windows.iss
 if ($LASTEXITCODE -ne 0) { throw 'Compiler failed' }

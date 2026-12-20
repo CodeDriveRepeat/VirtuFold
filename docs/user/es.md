@@ -2,13 +2,13 @@
 
 [English](en.md) · [Français](fr.md)
 
-Veyra permite gestionar máquinas virtuales, redes y discos locales. Está dirigido a cualquier persona que quiera crear un laboratorio o aprender administración de infraestructura. Esta versión alfa controla recursos reales de Linux QEMU/KVM mediante libvirt del sistema. Lea las confirmaciones: algunas acciones modifican o eliminan datos reales de los invitados.
+Veyra permite gestionar máquinas virtuales, redes y discos locales. Está dirigido a cualquier persona que quiera crear un laboratorio o aprender administración de infraestructura. El motor Linux controla recursos reales QEMU/KVM mediante libvirt del sistema; los paquetes alfa Windows/macOS usan directamente QEMU incluido. Lea las confirmaciones: algunas acciones modifican o eliminan datos reales de los invitados.
 
 Las capturas muestran la interfaz real con datos ficticios de documentación. Los botones siguen apareciendo en inglés en esta versión.
 
 ## Instalación e inicio
 
-El motor actual funciona en un equipo Linux x86-64 con KVM e invitados BIOS. Los scripts de Windows/macOS son lanzadores de desarrollo; no proporcionan un motor local de virtualización funcional en esos sistemas. Los paquetes nativos están en preparación.
+Linux utiliza KVM y libvirt del sistema. Los paquetes candidatos Windows/macOS usan QEMU x86-64 con emulación por software TCG. Son candidatos alfa pendientes de verificación en cada plataforma y firma; no implican descargas publicadas ni preparación para producción.
 
 Cuando esté disponible el paquete previsto para Debian/Ubuntu:
 
@@ -17,6 +17,24 @@ sudo apt install ./veyra_0.3.0~alpha1_amd64.deb
 ```
 
 Este nombre corresponde a un artefacto alfa previsto; no garantiza que ya esté publicado ni validado en su sistema. Consulte las instrucciones y la suma de comprobación de la versión. Tras instalarlo, abra **Veyra** desde el menú de aplicaciones.
+
+### Paquete candidato Windows
+
+Ejecute el instalador candidato **Veyra-Windows-x64** proporcionado por el proyecto. Instala para su usuario en `%LOCALAPPDATA%\Programs\Veyra`, sin una instalación de administrador para todo el sistema. Abra **Veyra** desde Inicio. Incluye Node y QEMU; no instale libvirt. La opción **Open Veyra when I sign in** está desmarcada inicialmente. Márquela solo si desea inicio automático; desactive después esa entrada mediante los controles de inicio de Windows.
+
+### Paquete candidato macOS
+
+Abra **Veyra-macOS-<architecture>.pkg** correspondiente a su arquitectura. Instala **Veyra.app** en `/Applications`; ábrala desde Aplicaciones. Incluye Node y QEMU. Firma, notarización y verificación nativa siguen pendientes; no evite advertencias de seguridad para ejecutar una versión no fiable. Para iniciar al entrar en su sesión, agregue Veyra a los elementos de inicio del sistema; elimine esa entrada para desactivarlo.
+
+### Uso y límites Windows/macOS
+
+En **Virtual Machines → Install from ISO**, introduzca nombre y ruta absoluta de la ISO, elija CPU, memoria y disco, y seleccione **Offline** o **Internet (NAT)** en **Virtual network**. Cree y arranque la VM. Se abre automáticamente una ventana nativa QEMU, sin acción **Open console** separada. Instale el invitado, apáguelo, expulse la ISO y arranque desde disco. Los archivos se guardan en `~/VMs/Veyra` (`%USERPROFILE%\VMs\Veyra` en Windows). Eliminar una VM apagada borra perfil, disco del sistema y copia privada del instalador; conserva la ISO original.
+
+Estos candidatos emulan x86-64 mediante TCG, sin aceleración por hardware. La instalación y el uso pueden ser lentos, especialmente en Mac ARM. Offline no proporciona adaptador de red. Internet (NAT) usa la red de usuario QEMU: no hay red interna compartida entre VM ni selección de interfaz física. Redes/subredes personalizadas, discos secundarios y entornos temporales descritos abajo son exclusivos de Linux. Disks e Images muestran archivos de las VM, no un pool libvirt. **Reboot VM** realiza un reinicio inmediato que puede perder trabajo sin guardar; **Shut down** solicita apagado normal.
+
+Mantenga el servicio funcionando mientras los invitados estén activos y apáguelos antes de salir o reiniciarlo. El proceso mantiene el seguimiento de QEMU activo; no están validadas la recuperación tras fallos ni la reconexión a procesos supervivientes. La persistencia de archivos no garantiza recuperar automáticamente invitados activos.
+
+### Instalación desde fuentes (Linux)
 
 Para trabajar desde el código fuente, instale Node 22 y estas dependencias Linux: `qemu-system-x86`, `qemu-utils`, `libvirt-daemon-system`, `libvirt-clients`, `python3-libvirt`, `iproute2`, `virt-viewer` y `xdg-utils`. Active la virtualización por hardware en el firmware si hace falta. Su usuario normal necesita acceso a `qemu:///system`, un pool de almacenamiento de tipo directorio llamado `default` en funcionamiento y una red activa. Pida al administrador que configure el acceso. No ejecute el servicio web como root.
 
@@ -32,9 +50,9 @@ Abra [Veyra local](http://127.0.0.1:1422). Mantenga el servicio activo durante e
 
 ### Icono e inicio de sesión
 
-Con una instalación desde fuentes, `npm run install-launcher` crea una entrada en el menú Linux. Los lanzadores de desarrollo de Windows/macOS son archivos de comandos en el escritorio. Node y el código deben permanecer en las mismas rutas.
+Con una instalación desde fuentes, `npm run install-launcher` crea una entrada en el menú Linux. Los lanzadores de desarrollo de Windows/macOS son archivos de comandos en el escritorio. Node y el código deben permanecer en las mismas rutas. Estos lanzadores de fuentes son distintos de los lanzadores de paquetes descritos arriba.
 
-Active el inicio automático con `npm run install-launcher -- --autostart`. Desactívelo con `npm run install-launcher -- --disable-autostart`. Es una opción voluntaria que arranca al iniciar su sesión, no antes de ella. Solo un servicio puede ocupar el puerto 1422.
+Active el inicio automático con `npm run install-launcher -- --autostart`. Desactívelo con `npm run install-launcher -- --disable-autostart`. Con el paquete Linux, use `/opt/veyra/node /opt/veyra/scripts/launcher.mjs --autostart` o `--disable-autostart`. Es una opción voluntaria que arranca al iniciar su sesión, no antes de ella. Solo un servicio puede ocupar el puerto 1422.
 
 ## Consultar los recursos
 
@@ -42,7 +60,7 @@ Active el inicio automático con `npm run install-launcher -- --autostart`. Desa
 
 **Lab Overview** muestra los recursos del equipo. **Refresh host** actualiza sus estados. **Virtual Machines** permite buscar por nombre o red y filtrar por estado. Las VM de libvirt existentes pueden aparecer junto a las creadas por Veyra; eso no significa que Veyra sea propietario de todos sus archivos. Use los controles persistentes de Veyra para instalar y eliminar sus propias máquinas.
 
-## Crear una red y una subred
+## Crear una red y una subred (Linux)
 
 ![Formulario de red](images/networks.png)
 
@@ -54,7 +72,7 @@ Active el inicio automático con `npm run install-launcher -- --autostart`. Desa
 
 Cada red nueva tiene una subred. La primera dirección utilizable es la puerta de enlace del anfitrión; DHCP asigna direcciones a los invitados. La página Subnets muestra esta relación, pero no es un editor general de subredes. NAT no publica automáticamente los servicios invitados en Internet. Elimine redes solo después de retirar las referencias de las VM. Los controles pueden impedir eliminar una red que todavía está en uso.
 
-## Instalar una VM persistente desde ISO
+## Instalar una VM persistente desde ISO (Linux)
 
 ![Formulario de instalación](images/vms.png)
 
@@ -68,7 +86,7 @@ Cada red nueva tiene una subred. La primera dirección utilizable es la puerta d
 
 Las definiciones y los discos persistentes sobreviven al cierre del navegador. Eliminar una VM Veyra apagada borra su disco del sistema y su copia del instalador. No borra la ISO original ni los discos de datos separados. Haga copias de seguridad antes de eliminar datos importantes. No use discos gestionados por Veyra como imágenes base de otros discos ni los gestione al mismo tiempo con otra herramienta.
 
-## Discos de datos
+## Discos de datos (Linux)
 
 ![Controles de discos](images/disks.png)
 
@@ -80,7 +98,7 @@ Las definiciones y los discos persistentes sobreviven al cierre del navegador. E
 
 **Default storage pool** y **Guest attachments** muestran volúmenes y conexiones. **Images** muestra ISO y lectores CD conectados; no es un catálogo de descargas. Instantáneas, redimensionamiento, clonación y copias de seguridad/restauración no son procesos disponibles actualmente en la interfaz.
 
-## Entorno temporal de pruebas
+## Entorno temporal de pruebas (Linux)
 
 Los controles temporales avanzados crean recursos reales. Las redes temporales son puentes L2 aislados, sin DHCP ni puerta de enlace. Los discos temporales son QCOW2 de 64 MiB. Las VM Linux temporales usan un kernel/initrd suministrado, un perfil pequeño fijo y una red/disco temporal seleccionado. Es un proceso para pruebas desechables, no para instalar desde ISO.
 
