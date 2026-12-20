@@ -129,6 +129,6 @@ Project-owned code uses [Apache-2.0](../../LICENSE). Third-party terms are retai
 
 ### Current documentation and release state
 
-[Current status and evidence](../../docs/README.md) distinguish the implemented Node service from historical Rust/Tauri proposals. [User manuals](../../docs/user/README.md) are available in English, French, Spanish, Italian and German; UI labels remain English. Source candidate 0.3.2-beta.1 uses VirtuFold. Historical Veyra version 0.3.1-beta.1 is a private unpublished draft, with NO-GO for qualified public promotion. New documentation does not rebuild existing verified installer assets. Maintainers review these instructions whenever scripts, capabilities, ownership or package/release state changes.
+[Current status and evidence](../../docs/README.md) distinguish the implemented Node service from historical Rust/Tauri proposals. [User manuals](../../docs/user/README.md) are available in English, French, Spanish, Italian and German; UI labels remain English. Source candidate 0.3.3-beta.1 uses VirtuFold. Historical Veyra version 0.3.1-beta.1 is a private unpublished draft, with NO-GO for qualified public promotion. This release rebuild includes the current five manuals and screenshots; previous immutable installer assets remain unchanged. Maintainers review these instructions whenever scripts, capabilities, ownership or package/release state changes.
 
 See [branding and pre-release identifiers](../../docs/branding.md) before using old development state.

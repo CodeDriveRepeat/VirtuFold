@@ -2,7 +2,7 @@
 
 [English](en.md) · [Français](fr.md) · [Español](es.md) · [Italiano](it.md) · [Deutsch](de.md)
 
-**Veröffentlichung, 2026-12-20:** [VirtuFold 0.3.2-beta.1](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.2-beta.1) ist als Beta-Vorabversion im privaten Repository veröffentlicht. Der Eigentümer hat die qualifizierungsbedingten Veröffentlichungssperren aufgehoben; ausstehende Prüfungen bleiben ungeprüft. Siehe [Veröffentlichungsentscheidung](../owner-release-decision-2026-12-20.md).
+**Veröffentlichung, 2026-12-20:** [VirtuFold 0.3.3-beta.1](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.3-beta.1) ist als Beta-Vorabversion im privaten Repository veröffentlicht. Der Eigentümer hat die qualifizierungsbedingten Veröffentlichungssperren aufgehoben; ausstehende Prüfungen bleiben ungeprüft. Siehe [Veröffentlichungsentscheidung](../owner-release-decision-2026-12-20.md).
 
 Geprüft am 2026-12-20. VirtuFold verwaltet **echte** virtuelle Maschinen, Netzwerke und Datenträger. Linux verwendet systemweites libvirt mit QEMU/KVM; Windows-/macOS-Kandidaten enthalten direktes QEMU. Bestätigte Aktionen können echte Gastdaten verändern oder löschen.
 
@@ -12,21 +12,21 @@ Die Abbildungen stammen aus dem veröffentlichten Linux-Paket VirtuFold 0.3.2-be
 
 Die Beta ist im privaten Repository veröffentlicht. Sicherheitswarnungen des Betriebssystems nicht umgehen. Native Prüfung, Signierung und Notarisierung bleiben unvollständig. Downloads mit `SHA256SUMS` derselben Version vergleichen; eine Prüfsumme bestätigt keine Signiereridentität.
 
-Der Download heißt `virtufold_0.3.2-beta.1_amd64.deb`; die interne Debian-Version lautet `0.3.2~beta1`.
+Der Download heißt `virtufold_0.3.3-beta.1_amd64.deb`; die interne Debian-Version lautet `0.3.3~beta1`.
 
 ```sh
-sudo apt install ./virtufold_0.3.2-beta.1_amd64.deb
+sudo apt install ./virtufold_0.3.3-beta.1_amd64.deb
 ```
 
 Nach der Installation **VirtuFold** im Anwendungsmenü starten. Die Veröffentlichung der Beta belegt keine Qualifizierung auf Ihrem System.
 
 ### Windows
 
-`VirtuFold-0.3.2-beta.1-Windows-x64.exe` installiert benutzerspezifisch unter `%LOCALAPPDATA%\Programs\VirtuFold`, ohne systemweite Administratorinstallation. **VirtuFold** über Start öffnen. Node und QEMU sind enthalten; libvirt nicht installieren. **Open VirtuFold when I sign in** ist standardmäßig abgewählt. Nur auf Wunsch aktivieren; später über die Windows-Autostartverwaltung deaktivieren.
+`VirtuFold-0.3.3-beta.1-Windows-x64.exe` installiert benutzerspezifisch unter `%LOCALAPPDATA%\Programs\VirtuFold`, ohne systemweite Administratorinstallation. **VirtuFold** über Start öffnen. Node und QEMU sind enthalten; libvirt nicht installieren. **Open VirtuFold when I sign in** ist standardmäßig abgewählt. Nur auf Wunsch aktivieren; später über die Windows-Autostartverwaltung deaktivieren.
 
 ### macOS
 
-Für Intel `VirtuFold-0.3.2-beta.1-macOS-x86_64.pkg`, für Apple Silicon `VirtuFold-0.3.2-beta.1-macOS-arm64.pkg` wählen. Das Paket installiert **VirtuFold.app** mit Node und QEMU unter `/Applications`; über Programme starten. Einen gewünschten Login-Start über die Anmeldeobjekte des Betriebssystems hinzufügen und dort wieder entfernen. Signatur, Notarisierung und native Installation bleiben ungeprüft.
+Für Intel `VirtuFold-0.3.3-beta.1-macOS-x86_64.pkg`, für Apple Silicon `VirtuFold-0.3.3-beta.1-macOS-arm64.pkg` wählen. Das Paket installiert **VirtuFold.app** mit Node und QEMU unter `/Applications`; über Programme starten. Einen gewünschten Login-Start über die Anmeldeobjekte des Betriebssystems hinzufügen und dort wieder entfernen. Signatur, Notarisierung und native Installation bleiben ungeprüft.
 
 ### Windows-/macOS-Ablauf und Grenzen
 
