@@ -2,29 +2,29 @@
 
 [English](en.md) · [Español](es.md)
 
-Veyra permet de gérer des machines virtuelles, des réseaux et des disques locaux. Il s'adresse à toute personne souhaitant créer un laboratoire ou apprendre à administrer une infrastructure. Le moteur Linux commande de vraies ressources QEMU/KVM par libvirt système ; les paquets alpha Windows/macOS utilisent directement QEMU inclus. Lisez les confirmations : certaines actions modifient ou suppriment les données des machines invitées.
+Veyra permet de gérer des machines virtuelles, des réseaux et des disques locaux. Il s'adresse à toute personne souhaitant créer un laboratoire ou apprendre à administrer une infrastructure. Le moteur Linux commande de vraies ressources QEMU/KVM par libvirt système ; les paquets bêta Windows/macOS utilisent directement QEMU inclus. Lisez les confirmations : certaines actions modifient ou suppriment les données des machines invitées.
 
 Les captures montrent l'interface réelle avec des données fictives de documentation. Les noms des boutons restent en anglais dans cette version.
 
 ## Installation et lancement
 
-Linux utilise KVM et libvirt système. Le prototype Windows/macOS utilise QEMU x86-64 avec sélection explicite de l’accélération. Ce sont des candidats alpha dont la vérification sur chaque plateforme et la signature restent à réaliser ; cela ne signifie pas qu’un téléchargement publié ou une qualification de production existe.
+Linux utilise KVM et libvirt système. Le prototype Windows/macOS utilise QEMU x86-64 avec sélection explicite de l’accélération. Ce sont des candidats bêta dont la vérification sur chaque plateforme et la signature restent à réaliser ; cela ne signifie pas qu’un téléchargement publié ou une qualification de production existe.
 
 Lorsque le paquet Debian/Ubuntu prévu sera disponible :
 
 ```sh
-sudo apt install ./veyra_0.3.0~alpha1_amd64.deb
+sudo apt install ./veyra_0.3.1~beta1_amd64.deb
 ```
 
-Ce nom désigne un artefact alpha prévu, sans garantir sa publication ni sa qualification sur votre système. Consultez les instructions et la somme de contrôle de la version. Après installation, ouvrez **Veyra** dans le menu des applications.
+Ce nom désigne un artefact bêta prévu, sans garantir sa publication ni sa qualification sur votre système. Consultez les instructions et la somme de contrôle de la version. Après installation, ouvrez **Veyra** dans le menu des applications.
 
 ### Paquet candidat Windows
 
-Lancez l’installateur candidat **Veyra-Windows-x64** fourni par le projet. Il installe l’application pour votre compte dans `%LOCALAPPDATA%\Programs\Veyra`, sans installation administrateur pour tout le système. Ouvrez **Veyra** depuis Démarrer. Node et QEMU sont inclus ; n’installez pas libvirt. L’option **Open Veyra when I sign in** est décochée par défaut. Cochez-la seulement si souhaité ; désactivez ensuite cette entrée avec les contrôles de démarrage Windows.
+Lancez l’installateur candidat **Veyra-0.3.1-beta.1-Windows-x64.exe** fourni par le projet. Il installe l’application pour votre compte dans `%LOCALAPPDATA%\Programs\Veyra`, sans installation administrateur pour tout le système. Ouvrez **Veyra** depuis Démarrer. Node et QEMU sont inclus ; n’installez pas libvirt. L’option **Open Veyra when I sign in** est décochée par défaut. Cochez-la seulement si souhaité ; désactivez ensuite cette entrée avec les contrôles de démarrage Windows.
 
 ### Paquet candidat macOS
 
-Ouvrez **Veyra-macOS-<architecture>.pkg**, adapté à votre architecture. Il installe **Veyra.app** dans `/Applications`. Lancez-la depuis Applications. Node et QEMU sont inclus. Signature, notarisation et vérification native restent en attente ; ne contournez pas un avertissement de sécurité pour une version non fiable. Pour un lancement à la connexion, ajoutez Veyra dans les éléments d’ouverture du système ; retirez cet élément pour désactiver l’option.
+Ouvrez **Veyra-0.3.1-beta.1-macOS-<architecture>.pkg**, adapté à votre architecture. Il installe **Veyra.app** dans `/Applications`. Lancez-la depuis Applications. Node et QEMU sont inclus. Signature, notarisation et vérification native restent en attente ; ne contournez pas un avertissement de sécurité pour une version non fiable. Pour un lancement à la connexion, ajoutez Veyra dans les éléments d’ouverture du système ; retirez cet élément pour désactiver l’option.
 
 ### Utilisation et limites Windows/macOS
 

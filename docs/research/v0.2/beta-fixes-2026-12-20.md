@@ -19,3 +19,7 @@ Local checks: production build passed; **32 Node tests and 14 browser tests pass
 The ARM macOS build still refuses to substitute a moving master COPYING when its installed QEMU prefix lacks a matching file. Homebrew/native build inputs remain unresolved. No new signing identity or secret was created. The existing alpha draft/assets are preserved.
 
 Platform Qualification Engineer must independently review the exact candidate revision and artifact hashes, retest the fixed accessibility cases, separate fixture/source checks from native execution, and record a release recommendation before promotion. Missing Windows Home/Pro Intel/AMD evidence, clean install/upgrade/recovery, full native AT and legal/source obligations cannot be inferred from successful packaging.
+
+## Qualification feedback and hosted retry
+
+The first hosted verification gate passed, as did Linux and ARM macOS packaging. Windows exposed a source-archive checksum bootstrap failure because shasum is absent from Git Bash; the workflow now selects sha256sum where available and shasum otherwise. The Platform Qualification Engineer independently verified the extracted Linux candidate's reflow/focus fixes and found stale alpha installer names in the bundled English/French/Spanish guides. Those guides now name the versioned beta candidates while preserving all qualification/signing warnings. A fresh candidate build is required for the updated help files.

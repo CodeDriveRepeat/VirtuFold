@@ -2,29 +2,29 @@
 
 [Français](fr.md) · [Español](es.md)
 
-Veyra manages local virtual machines, networks and disks. It is for anyone who wants to run a lab or learn infrastructure skills. The Linux backend controls real QEMU/KVM resources through system libvirt; Windows and macOS alpha packages use bundled QEMU directly. Read confirmations carefully: actions can change or delete real guest data.
+Veyra manages local virtual machines, networks and disks. It is for anyone who wants to run a lab or learn infrastructure skills. The Linux backend controls real QEMU/KVM resources through system libvirt; Windows and macOS beta packages use bundled QEMU directly. Read confirmations carefully: actions can change or delete real guest data.
 
 Screenshots show the real interface with fictional documentation data. They do not show a real user's computers. Interface labels remain in English in this release.
 
 ## Install and start
 
-Linux uses KVM with system libvirt. Windows and macOS package candidates use direct QEMU x86-64 with explicit accelerator selection. These are alpha candidates pending platform verification and release signing; no published download or production qualification is implied.
+Linux uses KVM with system libvirt. Windows and macOS package candidates use direct QEMU x86-64 with explicit accelerator selection. These are beta candidates pending platform verification and release signing; no published download or production qualification is implied.
 
 For the planned Debian/Ubuntu package, once the release artifact is available:
 
 ```sh
-sudo apt install ./veyra_0.3.0~alpha1_amd64.deb
+sudo apt install ./veyra_0.3.1~beta1_amd64.deb
 ```
 
-The package name describes a planned alpha artifact, not a promise that it has been published or qualified on your system. Use the release's checksum and installation notes. Start **Veyra** from the application menu after installation.
+The package name describes a planned beta artifact, not a promise that it has been published or qualified on your system. Use the release's checksum and installation notes. Start **Veyra** from the application menu after installation.
 
 ### Windows package candidate
 
-Run the candidate **Veyra-Windows-x64** installer when supplied by the project. It installs for your user under `%LOCALAPPDATA%\Programs\Veyra`, without requiring a system-wide administrator installation. Open **Veyra** from Start. The installer includes Node and QEMU; do not install libvirt. The optional **Open Veyra when I sign in** task is unchecked by default. Select it only if desired; disable the resulting startup entry later through Windows startup controls.
+Run the candidate **Veyra-0.3.1-beta.1-Windows-x64.exe** installer when supplied by the project. It installs for your user under `%LOCALAPPDATA%\Programs\Veyra`, without requiring a system-wide administrator installation. Open **Veyra** from Start. The installer includes Node and QEMU; do not install libvirt. The optional **Open Veyra when I sign in** task is unchecked by default. Select it only if desired; disable the resulting startup entry later through Windows startup controls.
 
 ### macOS package candidate
 
-Open the candidate **Veyra-macOS-<architecture>.pkg** appropriate to your host architecture. It installs **Veyra.app** in `/Applications`; launch it from Applications. Node and QEMU are included. Signing/notarization and native platform verification remain pending; do not bypass a security warning to run an untrusted build. To opt into login startup, add Veyra using the operating system's Login Items controls; remove that item to disable it.
+Open the candidate **Veyra-0.3.1-beta.1-macOS-<architecture>.pkg** appropriate to your host architecture. It installs **Veyra.app** in `/Applications`; launch it from Applications. Node and QEMU are included. Signing/notarization and native platform verification remain pending; do not bypass a security warning to run an untrusted build. To opt into login startup, add Veyra using the operating system's Login Items controls; remove that item to disable it.
 
 ### Windows/macOS workflow and limits
 

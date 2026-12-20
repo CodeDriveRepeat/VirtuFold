@@ -2,29 +2,29 @@
 
 [English](en.md) · [Français](fr.md)
 
-Veyra permite gestionar máquinas virtuales, redes y discos locales. Está dirigido a cualquier persona que quiera crear un laboratorio o aprender administración de infraestructura. El motor Linux controla recursos reales QEMU/KVM mediante libvirt del sistema; los paquetes alfa Windows/macOS usan directamente QEMU incluido. Lea las confirmaciones: algunas acciones modifican o eliminan datos reales de los invitados.
+Veyra permite gestionar máquinas virtuales, redes y discos locales. Está dirigido a cualquier persona que quiera crear un laboratorio o aprender administración de infraestructura. El motor Linux controla recursos reales QEMU/KVM mediante libvirt del sistema; los paquetes beta Windows/macOS usan directamente QEMU incluido. Lea las confirmaciones: algunas acciones modifican o eliminan datos reales de los invitados.
 
 Las capturas muestran la interfaz real con datos ficticios de documentación. Los botones siguen apareciendo en inglés en esta versión.
 
 ## Instalación e inicio
 
-Linux utiliza KVM y libvirt del sistema. El prototipo Windows/macOS usa QEMU x86-64 con selección explícita de la aceleración. Son candidatos alfa pendientes de verificación en cada plataforma y firma; no implican descargas publicadas ni preparación para producción.
+Linux utiliza KVM y libvirt del sistema. El prototipo Windows/macOS usa QEMU x86-64 con selección explícita de la aceleración. Son candidatos beta pendientes de verificación en cada plataforma y firma; no implican descargas publicadas ni preparación para producción.
 
 Cuando esté disponible el paquete previsto para Debian/Ubuntu:
 
 ```sh
-sudo apt install ./veyra_0.3.0~alpha1_amd64.deb
+sudo apt install ./veyra_0.3.1~beta1_amd64.deb
 ```
 
-Este nombre corresponde a un artefacto alfa previsto; no garantiza que ya esté publicado ni validado en su sistema. Consulte las instrucciones y la suma de comprobación de la versión. Tras instalarlo, abra **Veyra** desde el menú de aplicaciones.
+Este nombre corresponde a un artefacto beta previsto; no garantiza que ya esté publicado ni validado en su sistema. Consulte las instrucciones y la suma de comprobación de la versión. Tras instalarlo, abra **Veyra** desde el menú de aplicaciones.
 
 ### Paquete candidato Windows
 
-Ejecute el instalador candidato **Veyra-Windows-x64** proporcionado por el proyecto. Instala para su usuario en `%LOCALAPPDATA%\Programs\Veyra`, sin una instalación de administrador para todo el sistema. Abra **Veyra** desde Inicio. Incluye Node y QEMU; no instale libvirt. La opción **Open Veyra when I sign in** está desmarcada inicialmente. Márquela solo si desea inicio automático; desactive después esa entrada mediante los controles de inicio de Windows.
+Ejecute el instalador candidato **Veyra-0.3.1-beta.1-Windows-x64.exe** proporcionado por el proyecto. Instala para su usuario en `%LOCALAPPDATA%\Programs\Veyra`, sin una instalación de administrador para todo el sistema. Abra **Veyra** desde Inicio. Incluye Node y QEMU; no instale libvirt. La opción **Open Veyra when I sign in** está desmarcada inicialmente. Márquela solo si desea inicio automático; desactive después esa entrada mediante los controles de inicio de Windows.
 
 ### Paquete candidato macOS
 
-Abra **Veyra-macOS-<architecture>.pkg** correspondiente a su arquitectura. Instala **Veyra.app** en `/Applications`; ábrala desde Aplicaciones. Incluye Node y QEMU. Firma, notarización y verificación nativa siguen pendientes; no evite advertencias de seguridad para ejecutar una versión no fiable. Para iniciar al entrar en su sesión, agregue Veyra a los elementos de inicio del sistema; elimine esa entrada para desactivarlo.
+Abra **Veyra-0.3.1-beta.1-macOS-<architecture>.pkg** correspondiente a su arquitectura. Instala **Veyra.app** en `/Applications`; ábrala desde Aplicaciones. Incluye Node y QEMU. Firma, notarización y verificación nativa siguen pendientes; no evite advertencias de seguridad para ejecutar una versión no fiable. Para iniciar al entrar en su sesión, agregue Veyra a los elementos de inicio del sistema; elimine esa entrada para desactivarlo.
 
 ### Uso y límites Windows/macOS
 
