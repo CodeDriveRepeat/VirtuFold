@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 export type Host = {
+  direct?: boolean;
   machines: {
     id: string;
     name: string;

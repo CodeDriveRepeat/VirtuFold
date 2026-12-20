@@ -1,0 +1,43 @@
+name: Alpha installers
+on:
+  workflow_dispatch:
+  push:
+    branches: [alpha/installer-docs]
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - name: Extract the exact commit archive
+        shell: bash
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > source.tar.gz
+          tar -xzf source.tar.gz --strip-components=1
+          rm source.tar.gz
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - if: runner.os == 'Windows'
+        run: ./packaging/windows.ps1
+      - if: runner.os == 'macOS'
+        run: bash packaging/macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Veyra-${{ matrix.os }}
+          path: apps/desktop/installers/*
+          if-no-files-found: error
