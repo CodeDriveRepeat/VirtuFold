@@ -1,0 +1,2544 @@
+{
+  "review_date": "2026-12-20",
+  "scope": "Exact private f31a66a evaluation artifact set; file inventory, not a completed SPDX SBOM",
+  "artifacts": [
+    {
+      "artifact": "veyra_0.3.0.alpha1_amd64.deb",
+      "size": 44649942,
+      "sha256": "92095053f96c1c57be32638b8a589aa8214e8d90ce2522b397854abbe38f6ce8",
+      "payload_inspected": true,
+      "inspection_limit": null,
+      "redistribution_approved": false,
+      "files": [
+        {
+          "path": "opt/veyra/Node-LICENSE",
+          "size": 145485,
+          "sha256": "c738ae413cf561f174e34f6961f8ca458aae2369a73640dda6234c629b98bcc4",
+          "category": "node-runtime",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/dist/assets/index-DOU2Eyoy.css",
+          "size": 21342,
+          "sha256": "71e9a04b517730d9f1bbbcf7387701bcb6207b6a3bd2541a70968c15cd2aba60",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/dist/assets/index-ZZYbnkls.js",
+          "size": 251554,
+          "sha256": "97ed7c43cb558ec177c33cbc290f03f08643dbb2b89f96113d8d6a86895b226e",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/dist/index.html",
+          "size": 420,
+          "sha256": "624b385d33a738a10ba3cd3323c060d29d2362b49cce19bac599f3dc4f74972c",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/help/README.md",
+          "size": 1139,
+          "sha256": "5c6ca8c7a2035dbf904d31dc9ece9fdb50c5fc99a98c6b8b1d3dcb200742c5bc",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/help/en.md",
+          "size": 12394,
+          "sha256": "14dd2b701b321e5be3bc07bde6f79cc4b25ec92086cc4f70621d77505427f007",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/help/es.md",
+          "size": 12759,
+          "sha256": "473802048d2fdee5df895449fca18aabf279c44ab5af4b3be54116fa8a7d0921",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/help/fr.md",
+          "size": 13534,
+          "sha256": "182f967c519be541418c051bbfee87b977c0a25760e631a3aab5e34f172f70e5",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/help/images/disks.png",
+          "size": 109288,
+          "sha256": "2ecfbaa297ffca963957db19a2848f4b581beb8f24e3ca64c7977c2801f22603",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/help/images/networks.png",
+          "size": 115995,
+          "sha256": "8c2ab9b422ed81fa04cfc3daea1e7556f5acbcf325ba6da5495ff8bd7b2f409b",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/help/images/overview.png",
+          "size": 78001,
+          "sha256": "1744979650035dc6c65d78c5ef5a762a8f699454973d09d37f7f04e11b189194",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/help/images/settings.png",
+          "size": 41980,
+          "sha256": "ee16c23544164a69b03168e2af68b93b5753d1fa9a4d93cd6471d2b5b5e9d6d0",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/help/images/vms.png",
+          "size": 125174,
+          "sha256": "e33380fd7bdcb2db3eca18afa1a06d31e7ec54990c99cb18a9b8da45c113d1f4",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/node",
+          "size": 124721368,
+          "sha256": "72e21d4997cdf1d1b4046a02d2d8556a5efae6d1d734d077674bc6b1e83a117e",
+          "category": "node-runtime",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/scripts/direct.mjs",
+          "size": 5674,
+          "sha256": "0963d74c20c9ac4c0c95a4c012fea78a27696650398fbfce830ece8ed6b93a54",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/scripts/host.py",
+          "size": 10720,
+          "sha256": "e4a824645a9949b6661c5bbdad5fce5670f988453da8d234d0f33abb6b315b99",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/scripts/launcher.mjs",
+          "size": 2374,
+          "sha256": "29d735db2301199c422a38534d2bc53f3b33317ba422f8d6190cff1175678557",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/scripts/local-peer.mjs",
+          "size": 845,
+          "sha256": "91cf9ae6c7fc5b43031aef984d9e6d0004d3ade670b19a217a285696526b1797",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/scripts/persistent-vms.mjs",
+          "size": 6744,
+          "sha256": "6f5e68ee56cbbba72f93c0649d3b24eb470ba7dfcb1632f3d47987cb230d19db",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/scripts/resources.mjs",
+          "size": 3116,
+          "sha256": "e43e20f650c953379125efbffb4f44e411d9f2c63a77bfa1c0e8f31c430ff629",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/scripts/serve.mjs",
+          "size": 9649,
+          "sha256": "c449ac38ae51932079cf9ff9dafa15b14cec5cf2ec9b980dc5f23bec0d5e1013",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "opt/veyra/scripts/temporary-vms.mjs",
+          "size": 3108,
+          "sha256": "8b484c3a341fc8fd712e198bf07b6c1dc8f93a032481a3103bca14a5f7b9e0ff",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "usr/bin/veyra",
+          "size": 65,
+          "sha256": "bec36df07e8507350ac7955fed5669d0b87987bad3dfd1646d438b6d8de5bf3f",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "usr/share/applications/veyra.desktop",
+          "size": 112,
+          "sha256": "1d778cc19e6516c2e08aa58b5c331aaf20102a8d463f79e15d1f0cdeed27d317",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        }
+      ]
+    },
+    {
+      "artifact": "Veyra-macOS-x86_64.pkg",
+      "size": 68398200,
+      "sha256": "45ff2cae807b7930fe8595e4791aa00e0bf4128ca568c487c82321ce5c752fc3",
+      "payload_inspected": true,
+      "inspection_limit": null,
+      "redistribution_approved": false,
+      "files": [
+        {
+          "path": "Veyra.app/Contents/Info.plist",
+          "size": 348,
+          "sha256": "e1d1abb52d1e9704f499655ef3c14cbd4761f80489d5c3688923188efb39cb14",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/MacOS/Veyra",
+          "size": 74,
+          "sha256": "7e508736538781c24f4c5d9925be83e84ebd667fbf5a883b13ef848a36ebafd8",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/Node-LICENSE",
+          "size": 145485,
+          "sha256": "c738ae413cf561f174e34f6961f8ca458aae2369a73640dda6234c629b98bcc4",
+          "category": "node-runtime",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/dist/assets/index-DOU2Eyoy.css",
+          "size": 21342,
+          "sha256": "71e9a04b517730d9f1bbbcf7387701bcb6207b6a3bd2541a70968c15cd2aba60",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/dist/assets/index-ZZYbnkls.js",
+          "size": 251554,
+          "sha256": "97ed7c43cb558ec177c33cbc290f03f08643dbb2b89f96113d8d6a86895b226e",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/dist/index.html",
+          "size": 420,
+          "sha256": "624b385d33a738a10ba3cd3323c060d29d2362b49cce19bac599f3dc4f74972c",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/node",
+          "size": 115935328,
+          "sha256": "87ba859040228b40d4c9ed4d909a7eab498480c1eb731b4f2eb8f1576221469e",
+          "category": "node-runtime",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/COPYING",
+          "size": 17880,
+          "sha256": "dd3ce02338c3a48abb6ba59b48809f7108a8bd242cb0cc8be90daafa30707c28",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libgio-2.0.0.dylib",
+          "size": 1733920,
+          "sha256": "70c2bbadd27a771b3bab21b8a2ff567cc7ed123d15807d47007c29b70b03a0ed",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libglib-2.0.0.dylib",
+          "size": 1199040,
+          "sha256": "aa23358be141d93943e3eef1187477b3f1736fc3e92bbd00d048da85237577bb",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libgmodule-2.0.0.dylib",
+          "size": 42368,
+          "sha256": "63ba6f3cbcb337b1f3bea633a62d9d1359e7f770f40df68e13670f177f1448b2",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libgmp.10.dylib",
+          "size": 440864,
+          "sha256": "afa0a8b1b0b1cf191600047e0af318b660b15d60ddd5f117a4de0d919f0c8a0f",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libgnutls.30.dylib",
+          "size": 2118016,
+          "sha256": "f6dea3b06598f19ab8add39e895df521ddd4c1e80edb1a8d9da5726673f61e70",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libgobject-2.0.0.dylib",
+          "size": 348224,
+          "sha256": "a26a91bb8f192a74b04d48189e1045913451d27436269928e7f32ff69547ffef",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libhogweed.7.0.dylib",
+          "size": 280880,
+          "sha256": "02c5056a1b839d418e5a58beca49fac2864deab057aca52af8d29786b9490d77",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libidn2.0.dylib",
+          "size": 230560,
+          "sha256": "1b62d51f8ed8a68e05baaffd07fabe3ebe011114b2ced45f7d345ca0a2f07be4",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libintl.8.dylib",
+          "size": 209600,
+          "sha256": "cb4fb0ab4ec7332629748feb555f8bc0a5c11da3e825acc1d9d3569f893edb2c",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libjpeg.8.3.2.dylib",
+          "size": 694928,
+          "sha256": "fdcfd1a401649664d530389a613dbb46c049ea879ebc68bfad49cb9714293536",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/liblzo2.2.dylib",
+          "size": 142896,
+          "sha256": "c463bc4e1a7eda8e1c3225e3c8f2114d5bd61ec31b6865dd8f5c44ee25dcf210",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libnettle.9.0.dylib",
+          "size": 320784,
+          "sha256": "1ab586ecbbb3ccb42cc3572552c180761fafc1d02eef9886ac023963204b07d7",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libp11-kit.0.dylib",
+          "size": 1460656,
+          "sha256": "9c954965019904e5f01ad2913b02b695c811903d97fcb03730db0c3f77cff4c6",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libpcre2-8.0.dylib",
+          "size": 629056,
+          "sha256": "2c668267948cb014a5544f605d8cb1350a85b44edd8fa0a9ddde60e65adb6827",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libpng16.16.dylib",
+          "size": 192400,
+          "sha256": "72d9b4e5a8dbe50d07f24f37a1ee4adf79eccd628de7047c1f5e9fea9d6d09d0",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libtasn1.6.dylib",
+          "size": 87616,
+          "sha256": "5b0a209afd7e9b324e0668e2fde2534959d5e1036dbc6e46fb7497d4abfa16eb",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libunistring.5.dylib",
+          "size": 2061056,
+          "sha256": "191318eeef79f8ce01dcdddfe9b4db343d501975b4cb2614d8e0f2b0d4b7de61",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libusb-1.0.0.dylib",
+          "size": 147440,
+          "sha256": "8329d81ae79da63ac74bc58b67f195e397c48acddc31b8b660e048e56a0cae72",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libzstd.1.5.7.dylib",
+          "size": 754080,
+          "sha256": "50c91cd884a945bc645cc5a74cb19408802ab32576cb7e88782db87c15c4ce14",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/qemu-img",
+          "size": 2834768,
+          "sha256": "c41eee63e915686b2b3df9830248e61765401f0a70caf6cacaaf619f1e927f20",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/qemu-system-x86_64",
+          "size": 30499280,
+          "sha256": "597c332a53b499544073807f28952230da8b1c55b18b8af2e07dcac595b9680a",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/QEMU,cgthree.bin",
+          "size": 850,
+          "sha256": "a99f3a06fdac5cf5d72bd0fd24647d897302c3ff8e918add65168185f8cbdf4d",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/QEMU,tcx.bin",
+          "size": 1402,
+          "sha256": "92da99a770ab24f96c33c78382940cac8b25e88cb110634c1b32aa2d8cb852e7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/ast27x0_bootrom.bin",
+          "size": 28564,
+          "sha256": "f46fbeb7adbc300d65aef4862fc4566208aae9b34be3eceecb5aa5ae4ea3c535",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/bios-256k.bin",
+          "size": 262144,
+          "sha256": "ae6f6aa973aaccc143f57aa960fb035fd9de4daee4ad0cd713322f8c259e7650",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/bios-microvm.bin",
+          "size": 131072,
+          "sha256": "d226177d125aaf1b91e507738f4e9a0ade9474169b211751f78be08008cb394c",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/bios.bin",
+          "size": 131072,
+          "sha256": "3dfd946d0c03ab0e022f84f10c3eb5f1dd507761f73e7d8067511ba35a10f776",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/dtb/bamboo.dtb",
+          "size": 3211,
+          "sha256": "36a49d253e2bd907a54ca5e61965438b65fac0cf152c9b11f83c0c965203f218",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/dtb/canyonlands.dtb",
+          "size": 9779,
+          "sha256": "3e7ed2ed8637d8c8a1e619d8a280bc2da853e7a17eab689597c7b69770e503b0",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/dtb/pegasos1.dtb",
+          "size": 1975,
+          "sha256": "a0ae81d61bef3c36bbb4cb123a9a706699994b8841a8c523dedbf424b0d87128",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/dtb/pegasos2.dtb",
+          "size": 2963,
+          "sha256": "d363dbfc971b61b61958fde5114e847e06513913baee5c55bb80403fb3efb5e7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/dtb/petalogix-ml605.dtb",
+          "size": 9882,
+          "sha256": "37bda496b0b4216cce70626492b43d9aaf0d5fcdefcce45efa09d5c583770c69",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/dtb/petalogix-s3adsp1800.dtb",
+          "size": 8161,
+          "sha256": "ef9f3112b7d9258cfad362dba8338ce9a8bdce59dec4d47c690b28fbefc841d7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-aarch64-code.fd",
+          "size": 67108864,
+          "sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-arm-code.fd",
+          "size": 67108864,
+          "sha256": "c632a04ddd55dfa7136a0a36790c72f5c9b52542ecba979bbeeb5ddef99acd64",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-arm-vars.fd",
+          "size": 67108864,
+          "sha256": "b3b855c5a80310168051164986855692d1bdb06e67619856177965cd87c6774f",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-i386-code.fd",
+          "size": 3653632,
+          "sha256": "c8161f6e8464778e13795297e87f5e83cf97c8987480eea1d80742f6c98c18a9",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-i386-secure-code.fd",
+          "size": 3653632,
+          "sha256": "2c5e36fc70b391532ceff5bc9b410c6e0fb29b486906e91577f5818368b0ce78",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-i386-vars.fd",
+          "size": 540672,
+          "sha256": "5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-licenses.txt",
+          "size": 42903,
+          "sha256": "1ddeaed2e7d2e9ecb960bdfc1b8ee45387aff70d056d985d145949af3951657c",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-loongarch64-code.fd",
+          "size": 16777216,
+          "sha256": "edd5a67fe50f7597faecb2fe67c5733b9a31b0b345a2127c3c358a5737446ef7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-loongarch64-vars.fd",
+          "size": 16777216,
+          "sha256": "adbfcb31d6470ef090220baeb53559e26323b6cfb5e7614f879e89608a3ed748",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-riscv-code.fd",
+          "size": 33554432,
+          "sha256": "c3b779f86671c0cadf9cbdb274917a20210aeceb6f58b42d68406cdddfa48869",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-riscv-vars.fd",
+          "size": 33554432,
+          "sha256": "ea8094e953b1215444bd001ee1cf22818f1f7f8abcb158e62180cbaa6c1f70af",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-x86_64-code.fd",
+          "size": 3653632,
+          "sha256": "33090cc07675baa5190d9f1e84bf5176b33bcbfa9bacac522961150cdb6dbb2a",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-x86_64-secure-code.fd",
+          "size": 3653632,
+          "sha256": "32807682a9e5c0e2d192ecb6077941d4be8bcfa6b9cd6e60830c3a9f48c0555a",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/efi-e1000.rom",
+          "size": 159232,
+          "sha256": "f37222fcdf0481bfbaf7a16d9aaf740aeb41d3d24c187801eb6e9a628cec0fc8",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/efi-e1000e.rom",
+          "size": 159232,
+          "sha256": "102c20348be2d0ebe45a77b076b31848182c2f7b4364775b6bc2ece6e97b4024",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/efi-eepro100.rom",
+          "size": 159232,
+          "sha256": "2b5b55ba8afae7b5ef7116606babf60e6ceaa531c345d54542857cc3fbe3912e",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/efi-ne2k_pci.rom",
+          "size": 157696,
+          "sha256": "9925e0a34547118110479d8fc4e01092a0a73e0a236416e9ff862655b46751f7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/efi-pcnet.rom",
+          "size": 157696,
+          "sha256": "71c494fde94efa9871cf43868d7e3c8f4190e406d47a5102a2a21b36ded8a162",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/efi-rtl8139.rom",
+          "size": 160768,
+          "sha256": "4cdd69a7f5c6ce7aec3a3f20a034dc80e1d22aa37a739c364378952d997a32c7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/efi-virtio.rom",
+          "size": 160768,
+          "sha256": "26be36901db7f8181c306cc62bd74891d8646528965a78e40cceadba5dd7c8e7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/efi-vmxnet3.rom",
+          "size": 156672,
+          "sha256": "33e833123ad9831df94b2d623a17f91e4c779e3cb799baa97058f5972676a32a",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/firmware/50-edk2-i386-secure.json",
+          "size": 784,
+          "sha256": "fa1f1f3572cfa42b60d02f90d3e750ce915b53dd06d9ba9791ccd0d51ca4c812",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/firmware/50-edk2-x86_64-secure.json",
+          "size": 809,
+          "sha256": "f79865e628727731c7209a60c3967518917848e89a4a0d8353bfc9f04cc4e568",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/firmware/60-edk2-aarch64.json",
+          "size": 690,
+          "sha256": "65ee0cd59d23f3943078a2966a2ab98a732bd6bd68925e4fc9ea82892b2f53a5",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/firmware/60-edk2-arm.json",
+          "size": 678,
+          "sha256": "eb0211bd1ee945f1a3e4265571ec27b1c37eba366e6792c2fc23104dc1e0779b",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/firmware/60-edk2-i386.json",
+          "size": 735,
+          "sha256": "048f010dfda1d3f28105318199e7c5ec4a2399db7b19d8ff2332fd7da39ccd99",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/firmware/60-edk2-loongarch64.json",
+          "size": 685,
+          "sha256": "be53172da4882a807b770bddae3d3f765cacff57301821828c82d8848c4a401c",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/firmware/60-edk2-riscv64.json",
+          "size": 665,
+          "sha256": "4ec553956de0e84613a0a6ede685ff58c585229bc9822f2e94f2e0622d4480b5",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/firmware/60-edk2-x86_64.json",
+          "size": 782,
+          "sha256": "559ccd3791c0ff70424a741648dcab038ecdfd9b21abd49e35f4f52905390cc5",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/hppa-firmware.img",
+          "size": 633992,
+          "sha256": "04f20553e93b723cdfc252ca098c50ed4d950920d0e26b4ae50fadee26b1a98d",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/hppa-firmware64.img",
+          "size": 666392,
+          "sha256": "ae9ddea11aad5c059625fd52e123f5d285b62b92ef7b810087bb467b3786e4a1",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/ar",
+          "size": 28605,
+          "sha256": "059ab719df4296edb800d399501e3823e1e6f470cc06a3a4564f4bb2dbd5c1fc",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/bepo",
+          "size": 27809,
+          "sha256": "01ccdb7e2d0b20f517e03d39cc70802ad83dfc1ed2e5d50ff9b4a4f77e37a9f8",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/cz",
+          "size": 29209,
+          "sha256": "3664b3f13e6cfff0e6d05f12000aa6610eff04f570707261ec35ca830ded6c36",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/da",
+          "size": 29230,
+          "sha256": "95ef0c168f0b25e936a7ff944da820a43af8028b515cc6709724f457e105c187",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/de",
+          "size": 29183,
+          "sha256": "cda7dc9656f007ca3e88e5bac50f20c7f61f934bcec2e87c6d61859e632ddb98",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/de-ch",
+          "size": 29214,
+          "sha256": "3260cb64fdcdf48e2b53c5d0573dc2a9410d7d3aae227ed42dda945f9ab74e06",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/en-gb",
+          "size": 29219,
+          "sha256": "e14229b7f9165bf226bf4de968fd5f6a504014a2179de08c2b2184cefe68174e",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/en-us",
+          "size": 27086,
+          "sha256": "52cf4c523e686078699ed58761c7e1443080305237a5f67a3716832570c5c8e5",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/es",
+          "size": 29203,
+          "sha256": "d9b1da8193232882705bd4a312c0923b6d91268f1e1a8eed2afbd7fc37681c06",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/et",
+          "size": 27291,
+          "sha256": "95af1e25132185e3cb271d491086ccf09cb667033afb718f1a11e974e80a838f",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/fi",
+          "size": 28604,
+          "sha256": "4c5cd5359c18635187d7af9570088a7bbd21f96d961aedbc4c9fb1e5df099281",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/fo",
+          "size": 29217,
+          "sha256": "3750b8090caea3cf6c827b97f5ecc2d1172c33d960141c50f96e61c53f682ccf",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/fr",
+          "size": 29204,
+          "sha256": "60d9baa3565b7727b4178704100bffb02cbd5b527a9dcc9f9ca76d76767b166e",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/fr-be",
+          "size": 29211,
+          "sha256": "522b5e758375e3d796fba096a46077766bd44548c8c61a4abe946e3116c1ad97",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/fr-ca",
+          "size": 27564,
+          "sha256": "9ee3fc13beec6e74f40fb6d150d7fe3b0afe4557fdf0769601e662a122a88cc0",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/fr-ch",
+          "size": 29215,
+          "sha256": "7b2ad2929f3b7b4f5d60176bd7e1852f91efbcfe2700e8df9bc9b891609a7170",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/hr",
+          "size": 29255,
+          "sha256": "e8391ed09015ce8459a98e3470daddd3a6d95c4c7e93b750098f5a321fd57482",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/hu",
+          "size": 29207,
+          "sha256": "763a938ed2fdd224b9cb8ad606d02aabc93a0e3fb7a5e5e9caafa0ec8c05d422",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/is",
+          "size": 29254,
+          "sha256": "6eb4e5bd93ca2f7a2059a31fd014444108eb684ecd97902da2492b0a0f6e3cdc",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/it",
+          "size": 29312,
+          "sha256": "12d090cdcb6af0e95a0c0330b8b7f0ac0446ab8cf7140b4f8c6c797c08e9c219",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/ja",
+          "size": 27163,
+          "sha256": "a4561aefcc2fd2f4ba01604001c9c0dc67469514ea0a665063b72e79d5d9c687",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/lt",
+          "size": 29166,
+          "sha256": "0bfc98e913451c0b9082d0317deffa03c6f0c53a1422cb4f4c1ef64dc3939d2f",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/lv",
+          "size": 28618,
+          "sha256": "be4f1e28325ae2ea927bd51e31863a327e64c0a938725fd02c2a7260660bdf77",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/mk",
+          "size": 27685,
+          "sha256": "71068ffe163ce6684b35f423e897e00c97debe0c3df555c43d26b46a79ca68e7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/nl",
+          "size": 29268,
+          "sha256": "70cb1b41f184d61520867e639e6b69cddea4b0e2458c5502c7c40512301876c7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/no",
+          "size": 29563,
+          "sha256": "95b3fe5258264b827ba01acc7a774bd9edbaec52c54e582a0737c33087a92514",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/pl",
+          "size": 29327,
+          "sha256": "5f3da802f81f385c58179272e48c4f8680dfdfe55383c504a6d84b3b7a8aadfb",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/pt",
+          "size": 29195,
+          "sha256": "29161e1b8b61b761c3f3bff237ca73ce4ee3316a99090890b32469824b5eed8a",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/pt-br",
+          "size": 29175,
+          "sha256": "fbb9491c0bfc4253cced9d8a20965aca98d0249c4626fe6e7d31358b24e34e8d",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/ru",
+          "size": 27704,
+          "sha256": "afa015a736cd935fc38a0df62fd6ab2f3c64b44c48b3e6d95969cbbfcdc43e91",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/sl",
+          "size": 4632,
+          "sha256": "bea8fe8ac0ca281038ac0e1788c39f090507ff0646bd4f57cc18f6873b030147",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/sv",
+          "size": 3346,
+          "sha256": "97731fbe91f254d81c005ffc232180a8dd7baeb6d699f0f0fc15e341672f96b3",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/th",
+          "size": 27829,
+          "sha256": "6dd9562a2b10c81f658ad96075fd87832777e87357620e89c7d070e4097fbbb9",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/tr",
+          "size": 29142,
+          "sha256": "f59f8cc154f0dc8b45166b524b9c1e649ba027e39381aac286663ad2227ddce8",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/kvmvapic.bin",
+          "size": 9216,
+          "sha256": "cdf057a71b07e3b52b19cbe210bdefa59250d01a9810b960f7fe1f98eed95a27",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/linuxboot_dma.bin",
+          "size": 1536,
+          "sha256": "9c49e255340c78fc12e54ed043462bca02fb7fca29b7cfab62ff88a5344b6950",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/multiboot_dma.bin",
+          "size": 1024,
+          "sha256": "46def003b1c413cc4a5880d858ca54456ad6978d5fdb6e1b7d086b2905a66df0",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/npcm7xx_bootrom.bin",
+          "size": 736,
+          "sha256": "2b17c3531daba9c133cbaa53595052e799505b2b4b3005ebc7b229f5c5e64322",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/npcm8xx_bootrom.bin",
+          "size": 672,
+          "sha256": "30b1f5151076e789c33c886a3a87a909df89dd4226bdc4829ebbaf063152f9cd",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/openbios-ppc",
+          "size": 673104,
+          "sha256": "032884eab588cd8d45903ed7be718f7a23fecaa4fc45c2dbf18c1220f13218ef",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/openbios-sparc32",
+          "size": 382048,
+          "sha256": "bf6e231eeea72b17f97055a20de1195005cf79cbd6c118b7ca89287b4a77fd1f",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/openbios-sparc64",
+          "size": 1593408,
+          "sha256": "0f9a2ef7db57d9c4ece8e94fdc1a35c7e127288034001f149192c4c9a0cef23f",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/opensbi-riscv32-generic-fw_dynamic.bin",
+          "size": 270384,
+          "sha256": "ee4c0a2115960824e203c7f4ae8e55efb04dc6616727eb464a0954e6159c1ed7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/opensbi-riscv64-generic-fw_dynamic.bin",
+          "size": 275928,
+          "sha256": "894e2aef99590fc07ec6c60ab00282b8bc5d5d5bb2a1d0c6ada0c52df24274c0",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/palcode-clipper",
+          "size": 153728,
+          "sha256": "9f8da7264c7438fe4a24a2215e81893586f5cfafcd6e5fd0059fccc31a4e8839",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/pnv-pnor.bin",
+          "size": 139264,
+          "sha256": "241ac7576721f565abd8b492b8acda036c72d233e03d1f78bddbd7b1599d863f",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/pvh.bin",
+          "size": 1536,
+          "sha256": "918ff03a118615c2f4611a5df2d9496aabe099b5cfaaf69e544ebf973305d59d",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/pxe-e1000.rom",
+          "size": 67072,
+          "sha256": "981a728f95b7a01645645e9b753cfb764c9eb59266fa888ac58d7008fbb48c10",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/pxe-eepro100.rom",
+          "size": 61440,
+          "sha256": "07b89a742e0f6d0e92dafe57b0f28c493436d0e1e07b7b77e728490c1f7b45dd",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/pxe-ne2k_pci.rom",
+          "size": 61440,
+          "sha256": "bb9c0eaad36b9b4ce26c5f348bd05a832c8bf83ef38391db0ce9b51de8523ac7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/pxe-pcnet.rom",
+          "size": 61440,
+          "sha256": "92358396c05b3346c6bfd52bbf2a47978d0a8c6ddea932ee091a24faefbd489e",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/pxe-rtl8139.rom",
+          "size": 61440,
+          "sha256": "d491351e37a50eb5a40e98a9f6b4d85010ee60fb9e64129d65ea10839287f138",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/pxe-virtio.rom",
+          "size": 60416,
+          "sha256": "6994337fe07783a6233072e33771dc4f58260edc3269debe677a5227b264bfdc",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/qboot.rom",
+          "size": 65536,
+          "sha256": "9b9dfc6c25740d6225625570d71cab6805cc9216e68c8932e343266daaeb8c4b",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/qemu-nsis.bmp",
+          "size": 154542,
+          "sha256": "93f79a2b6e0f97bc7b7c75ded89a3c4c7657af37c087cf067470771e0affda9c",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/qemu_vga.ndrv",
+          "size": 18752,
+          "sha256": "d8697354bde8a7ac9e6fe3a5fbca03698de623e95433a59c248e8e09b882c6b8",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/s390-ccw.img",
+          "size": 104216,
+          "sha256": "9c2fcdee7d89d7804f5711c20af352aeb17bb5bdb67618bdbecb03666533dfc4",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/skiboot.lid",
+          "size": 2592960,
+          "sha256": "bad55219becfc1198a3dfc0cb33aa9e27eb97c0f447f499031044f920d708a7e",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/slof.bin",
+          "size": 997576,
+          "sha256": "c68816fe81f8eb1d7bc4413a8a15e09ecaaec7c0bea7cb084c9b8b1810abc501",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/trace-events-all",
+          "size": 577924,
+          "sha256": "988c4e095c7f901f5d159003d0fbe90f10ebb9cf4c7c028b1b2bcfb315c14c7c",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/u-boot-sam460.bin",
+          "size": 524288,
+          "sha256": "2bc672480506885e658ccfb4486cb85214f331b4364c717ed7dff741d7d61623",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/u-boot.e500",
+          "size": 421720,
+          "sha256": "f0250e391566bca7b5e643c43b761ab9629a0b82427792a772e80c8b97836425",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vgabios-ati.bin",
+          "size": 39424,
+          "sha256": "f033484968c31c066c0e9fbc77127e0d41211496c7559f57076c9344885665b0",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vgabios-bochs-display.bin",
+          "size": 28672,
+          "sha256": "da07e26661279edb7935284a99f8ddfa77dbf04ddb939e4a8c7bc7e36e40cdc7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vgabios-cirrus.bin",
+          "size": 39424,
+          "sha256": "10ecbac600620eb589f0c6d98f3f32a073d745c8a7f390b1704155d46a6b59d7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vgabios-qxl.bin",
+          "size": 39424,
+          "sha256": "33f6e0775ff725026e6f7eba21c8a0ad816ecfe238c4923fa26e8eeaa2aa0b04",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vgabios-ramfb.bin",
+          "size": 28672,
+          "sha256": "24f6b98b2c263f3f562b1180df23e949f7dd27f194fa26aeba27f36bbf6265c6",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vgabios-stdvga.bin",
+          "size": 39424,
+          "sha256": "e8fc9e55790dbe3cb31f019a3deb57206ba6c54f5e581adb2ab2677a9d391472",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vgabios-virtio.bin",
+          "size": 39424,
+          "sha256": "02853140c262001ecb7245b151ffe47a0f0c79767a6fb2a9eb60f5f1938c5cee",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vgabios-vmware.bin",
+          "size": 39424,
+          "sha256": "00bfccc4e09b832a98a727c0fa5bceaaad0556e38b7718f5a6579189abbe627b",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vgabios.bin",
+          "size": 38912,
+          "sha256": "a7ea86bb06a58ff969fd0942e73b8eae00cb58e4c90bccbd900f6a3a01f54fbb",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vof-nvram.bin",
+          "size": 16384,
+          "sha256": "cf97201f9403212ab75287bf209bfb7710cb5f253e8fe80723cf43760a9e8a12",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vof.bin",
+          "size": 3456,
+          "sha256": "8c88070f252075111468e7b2a8043209e7798c3fb136326227390ea50f168f13",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/scripts/direct.mjs",
+          "size": 5674,
+          "sha256": "0963d74c20c9ac4c0c95a4c012fea78a27696650398fbfce830ece8ed6b93a54",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/scripts/host.py",
+          "size": 10720,
+          "sha256": "e4a824645a9949b6661c5bbdad5fce5670f988453da8d234d0f33abb6b315b99",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/scripts/launcher.mjs",
+          "size": 2374,
+          "sha256": "29d735db2301199c422a38534d2bc53f3b33317ba422f8d6190cff1175678557",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/scripts/local-peer.mjs",
+          "size": 845,
+          "sha256": "91cf9ae6c7fc5b43031aef984d9e6d0004d3ade670b19a217a285696526b1797",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/scripts/persistent-vms.mjs",
+          "size": 6744,
+          "sha256": "6f5e68ee56cbbba72f93c0649d3b24eb470ba7dfcb1632f3d47987cb230d19db",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/scripts/resources.mjs",
+          "size": 3116,
+          "sha256": "e43e20f650c953379125efbffb4f44e411d9f2c63a77bfa1c0e8f31c430ff629",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/scripts/serve.mjs",
+          "size": 9649,
+          "sha256": "c449ac38ae51932079cf9ff9dafa15b14cec5cf2ec9b980dc5f23bec0d5e1013",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/scripts/temporary-vms.mjs",
+          "size": 3108,
+          "sha256": "8b484c3a341fc8fd712e198bf07b6c1dc8f93a032481a3103bca14a5f7b9e0ff",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/user/README.md",
+          "size": 1139,
+          "sha256": "5c6ca8c7a2035dbf904d31dc9ece9fdb50c5fc99a98c6b8b1d3dcb200742c5bc",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/user/en.md",
+          "size": 12394,
+          "sha256": "14dd2b701b321e5be3bc07bde6f79cc4b25ec92086cc4f70621d77505427f007",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/user/es.md",
+          "size": 12759,
+          "sha256": "473802048d2fdee5df895449fca18aabf279c44ab5af4b3be54116fa8a7d0921",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/user/fr.md",
+          "size": 13534,
+          "sha256": "182f967c519be541418c051bbfee87b977c0a25760e631a3aab5e34f172f70e5",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/user/images/disks.png",
+          "size": 109288,
+          "sha256": "2ecfbaa297ffca963957db19a2848f4b581beb8f24e3ca64c7977c2801f22603",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/user/images/networks.png",
+          "size": 115995,
+          "sha256": "8c2ab9b422ed81fa04cfc3daea1e7556f5acbcf325ba6da5495ff8bd7b2f409b",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/user/images/overview.png",
+          "size": 78001,
+          "sha256": "1744979650035dc6c65d78c5ef5a762a8f699454973d09d37f7f04e11b189194",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/user/images/settings.png",
+          "size": 41980,
+          "sha256": "ee16c23544164a69b03168e2af68b93b5753d1fa9a4d93cd6471d2b5b5e9d6d0",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/user/images/vms.png",
+          "size": 125174,
+          "sha256": "e33380fd7bdcb2db3eca18afa1a06d31e7ec54990c99cb18a9b8da45c113d1f4",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        }
+      ]
+    },
+    {
+      "artifact": "Veyra-macOS-arm64.pkg",
+      "size": 69174839,
+      "sha256": "c73e41c449d934b152fd2b87a1720cdc6eb1acf4213cba481ba78d3463c84cef",
+      "payload_inspected": true,
+      "inspection_limit": null,
+      "redistribution_approved": false,
+      "files": [
+        {
+          "path": "Veyra.app/Contents/Info.plist",
+          "size": 348,
+          "sha256": "e1d1abb52d1e9704f499655ef3c14cbd4761f80489d5c3688923188efb39cb14",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/MacOS/Veyra",
+          "size": 74,
+          "sha256": "7e508736538781c24f4c5d9925be83e84ebd667fbf5a883b13ef848a36ebafd8",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/Node-LICENSE",
+          "size": 145485,
+          "sha256": "c738ae413cf561f174e34f6961f8ca458aae2369a73640dda6234c629b98bcc4",
+          "category": "node-runtime",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/dist/assets/index-DOU2Eyoy.css",
+          "size": 21342,
+          "sha256": "71e9a04b517730d9f1bbbcf7387701bcb6207b6a3bd2541a70968c15cd2aba60",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/dist/assets/index-ZZYbnkls.js",
+          "size": 251554,
+          "sha256": "97ed7c43cb558ec177c33cbc290f03f08643dbb2b89f96113d8d6a86895b226e",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/dist/index.html",
+          "size": 420,
+          "sha256": "624b385d33a738a10ba3cd3323c060d29d2362b49cce19bac599f3dc4f74972c",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/node",
+          "size": 113129696,
+          "sha256": "4f84c06153e97c218e58201e9730761b0b7490aabc7eb176b3c358eca045ea92",
+          "category": "node-runtime",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/COPYING",
+          "size": 17880,
+          "sha256": "dd3ce02338c3a48abb6ba59b48809f7108a8bd242cb0cc8be90daafa30707c28",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libcapstone.5.dylib",
+          "size": 7175904,
+          "sha256": "8b0efdf1a2285845721626fe4955ac577ebf0dc83ae93cdbe133aff91df324c4",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libcrypto.4.dylib",
+          "size": 4971568,
+          "sha256": "2e5067f0c477037fc6765530d1a7e1b1eaa7eb5c0e1c500d7f2a058cdef3ebdd",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libfdt.1.dylib",
+          "size": 74512,
+          "sha256": "0deeaec6f20571ac17a085e6fb439433ce19dd7a1443277cd703853ae95b9097",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libgio-2.0.0.dylib",
+          "size": 2058160,
+          "sha256": "ee2671d6a1a0f7aaeac703c402b416c2471e65c6c95743ba6a6b2a960b0cdb7b",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libglib-2.0.0.dylib",
+          "size": 1384800,
+          "sha256": "4b76cbcc00bcfc231a7e50ce918f41b7bb3a9e9c3506d2181dc7a1ab085464b1",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libgmodule-2.0.0.dylib",
+          "size": 71600,
+          "sha256": "6c12f2fa42513eaddf0820acc133c656c12e12d42023fb71615a4d03dbfbd46a",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libgmp.10.dylib",
+          "size": 454880,
+          "sha256": "16f0fc143cad2acbd2a3767b715d877e5d583451a4826f99978675b783e6c0e8",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libgnutls.30.dylib",
+          "size": 2482480,
+          "sha256": "cfc38ab59cc286b14452c68a008b9402a08f20c80109c6a57de0306bef486398",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libgobject-2.0.0.dylib",
+          "size": 429296,
+          "sha256": "4a452d2a804c0a21fef9bc5d4582f98d1ff3252d95be5da9ce97b444a4dafb84",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libhogweed.7.0.dylib",
+          "size": 297136,
+          "sha256": "4ff95aadfa7cc98b545661726dc5e42066449a1587de67ed683f8e2238b2b0a8",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libidn2.0.dylib",
+          "size": 258528,
+          "sha256": "82176ab8c78a03ed63dcc644c165dccf7bd9a65eb898e46b06d3e29125733fb8",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libintl.8.dylib",
+          "size": 230048,
+          "sha256": "ba5caf4f834d5c4db45197ff55d6ac3592429e0654519a3c985dfb77b0d9dd69",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libjpeg.8.3.2.dylib",
+          "size": 474896,
+          "sha256": "cbb3775312a8e6c948f9739450e566f51897d040abb14ca4afb53fc6af795f72",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/liblzo2.2.dylib",
+          "size": 142896,
+          "sha256": "84533b04f0d191d6b499d0e346a1f8b69506a9af863b54bb9bb8ca6ec0bd8b3e",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libncursesw.6.dylib",
+          "size": 350000,
+          "sha256": "86c2017a36b898a4f32c62d573a263e3677019b6afcf909972ba3e7e654ce810",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libnettle.9.0.dylib",
+          "size": 334400,
+          "sha256": "aa86e72db0fbc545cb000474e2a74a42a74e66ef6018c9c64e350fd22799a435",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libp11-kit.0.dylib",
+          "size": 1649632,
+          "sha256": "1155cc390e730845c460f894ba96f907a85d0f69dee8f8b05b9830eb51d4e9d9",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libpcre2-8.0.dylib",
+          "size": 592032,
+          "sha256": "89d2f1371046430b2cc3bc797a63b03e7238dccd57bfc62571ddb408bb034727",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libpixman-1.0.dylib",
+          "size": 634928,
+          "sha256": "c159d1e7f9a41f0609aa83a65e89bb8637ca54da75ad1aa612c5c1e5ac92e202",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libpng16.16.dylib",
+          "size": 209392,
+          "sha256": "1ef111244630922d6a05ea7857a77f6f34a0945073e9334a0602772767d4ece7",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libslirp.0.dylib",
+          "size": 174544,
+          "sha256": "5aeafb343b91d755570586fb82d063887b9b704cbe28062adb4b168d48a5a263",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libsnappy.1.3.1.dylib",
+          "size": 81088,
+          "sha256": "ab268ebf1a7b8bbb89b7602758cdd386f916ece001ce5d3a499e2d6874fb7dbc",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libssh.4.12.0.dylib",
+          "size": 537648,
+          "sha256": "af3ccae914a85d644d70e9c629be584417422af99f40e17ba33c65fabecd7505",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libtasn1.6.dylib",
+          "size": 108240,
+          "sha256": "b9592904a3fc43a658f880f6bf1f3cc3446ffe0e1197dea9ea86b801ac0183f4",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libunistring.5.dylib",
+          "size": 2068608,
+          "sha256": "e4bf865525779754e66c12104e0274e0a817f531f5eb2a54770edb8283b2a369",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libusb-1.0.0.dylib",
+          "size": 180624,
+          "sha256": "fed1d9f388ca5ee159b062e1143f7d2f90209a66193ee71753c65c12b2592653",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libvdeplug.3.dylib",
+          "size": 72144,
+          "sha256": "640af6c455e3968464c306582ebec8e193c649e90a669afbcce9768fef421b66",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/lib/libzstd.1.6.0.dylib",
+          "size": 833488,
+          "sha256": "e2df065bad6fa31e583caf1650028fa453d794007b02c9baeb8f8d048c88ad68",
+          "category": "native-library",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/qemu-img",
+          "size": 2109936,
+          "sha256": "69ba9ab9006ecb545aceba7fd478fc83ea6436fbdfe21fd41476ff7f6496ca70",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/qemu-system-x86_64",
+          "size": 26034976,
+          "sha256": "744be74007b74b135b53c709cd577ec8a3917b96848e788068a081113a49ad4b",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/QEMU,cgthree.bin",
+          "size": 850,
+          "sha256": "a99f3a06fdac5cf5d72bd0fd24647d897302c3ff8e918add65168185f8cbdf4d",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/QEMU,tcx.bin",
+          "size": 1402,
+          "sha256": "92da99a770ab24f96c33c78382940cac8b25e88cb110634c1b32aa2d8cb852e7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/ast27x0_bootrom.bin",
+          "size": 28564,
+          "sha256": "f46fbeb7adbc300d65aef4862fc4566208aae9b34be3eceecb5aa5ae4ea3c535",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/bios-256k.bin",
+          "size": 262144,
+          "sha256": "ae6f6aa973aaccc143f57aa960fb035fd9de4daee4ad0cd713322f8c259e7650",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/bios-microvm.bin",
+          "size": 131072,
+          "sha256": "d226177d125aaf1b91e507738f4e9a0ade9474169b211751f78be08008cb394c",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/bios.bin",
+          "size": 131072,
+          "sha256": "3dfd946d0c03ab0e022f84f10c3eb5f1dd507761f73e7d8067511ba35a10f776",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/dtb/bamboo.dtb",
+          "size": 3173,
+          "sha256": "90f7b887ef793cdd5982de3300b8bda3175eb508ba2c010a7b5a6a21cb00c512",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/dtb/canyonlands.dtb",
+          "size": 9779,
+          "sha256": "3e7ed2ed8637d8c8a1e619d8a280bc2da853e7a17eab689597c7b69770e503b0",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/dtb/pegasos1.dtb",
+          "size": 1975,
+          "sha256": "a0ae81d61bef3c36bbb4cb123a9a706699994b8841a8c523dedbf424b0d87128",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/dtb/pegasos2.dtb",
+          "size": 2963,
+          "sha256": "d363dbfc971b61b61958fde5114e847e06513913baee5c55bb80403fb3efb5e7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/dtb/petalogix-ml605.dtb",
+          "size": 9882,
+          "sha256": "37bda496b0b4216cce70626492b43d9aaf0d5fcdefcce45efa09d5c583770c69",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/dtb/petalogix-s3adsp1800.dtb",
+          "size": 8161,
+          "sha256": "ef9f3112b7d9258cfad362dba8338ce9a8bdce59dec4d47c690b28fbefc841d7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-aarch64-code.fd",
+          "size": 67108864,
+          "sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-arm-code.fd",
+          "size": 67108864,
+          "sha256": "c632a04ddd55dfa7136a0a36790c72f5c9b52542ecba979bbeeb5ddef99acd64",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-arm-vars.fd",
+          "size": 67108864,
+          "sha256": "b3b855c5a80310168051164986855692d1bdb06e67619856177965cd87c6774f",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-i386-code.fd",
+          "size": 3653632,
+          "sha256": "c8161f6e8464778e13795297e87f5e83cf97c8987480eea1d80742f6c98c18a9",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-i386-secure-code.fd",
+          "size": 3653632,
+          "sha256": "2c5e36fc70b391532ceff5bc9b410c6e0fb29b486906e91577f5818368b0ce78",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-i386-vars.fd",
+          "size": 540672,
+          "sha256": "5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-licenses.txt",
+          "size": 42903,
+          "sha256": "1ddeaed2e7d2e9ecb960bdfc1b8ee45387aff70d056d985d145949af3951657c",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-loongarch64-code.fd",
+          "size": 16777216,
+          "sha256": "edd5a67fe50f7597faecb2fe67c5733b9a31b0b345a2127c3c358a5737446ef7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-loongarch64-vars.fd",
+          "size": 16777216,
+          "sha256": "adbfcb31d6470ef090220baeb53559e26323b6cfb5e7614f879e89608a3ed748",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-riscv-code.fd",
+          "size": 33554432,
+          "sha256": "c3b779f86671c0cadf9cbdb274917a20210aeceb6f58b42d68406cdddfa48869",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-riscv-vars.fd",
+          "size": 33554432,
+          "sha256": "ea8094e953b1215444bd001ee1cf22818f1f7f8abcb158e62180cbaa6c1f70af",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-x86_64-code.fd",
+          "size": 3653632,
+          "sha256": "33090cc07675baa5190d9f1e84bf5176b33bcbfa9bacac522961150cdb6dbb2a",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/edk2-x86_64-secure-code.fd",
+          "size": 3653632,
+          "sha256": "32807682a9e5c0e2d192ecb6077941d4be8bcfa6b9cd6e60830c3a9f48c0555a",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/efi-e1000.rom",
+          "size": 159232,
+          "sha256": "f37222fcdf0481bfbaf7a16d9aaf740aeb41d3d24c187801eb6e9a628cec0fc8",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/efi-e1000e.rom",
+          "size": 159232,
+          "sha256": "102c20348be2d0ebe45a77b076b31848182c2f7b4364775b6bc2ece6e97b4024",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/efi-eepro100.rom",
+          "size": 159232,
+          "sha256": "2b5b55ba8afae7b5ef7116606babf60e6ceaa531c345d54542857cc3fbe3912e",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/efi-ne2k_pci.rom",
+          "size": 157696,
+          "sha256": "9925e0a34547118110479d8fc4e01092a0a73e0a236416e9ff862655b46751f7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/efi-pcnet.rom",
+          "size": 157696,
+          "sha256": "71c494fde94efa9871cf43868d7e3c8f4190e406d47a5102a2a21b36ded8a162",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/efi-rtl8139.rom",
+          "size": 160768,
+          "sha256": "4cdd69a7f5c6ce7aec3a3f20a034dc80e1d22aa37a739c364378952d997a32c7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/efi-virtio.rom",
+          "size": 160768,
+          "sha256": "26be36901db7f8181c306cc62bd74891d8646528965a78e40cceadba5dd7c8e7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/efi-vmxnet3.rom",
+          "size": 156672,
+          "sha256": "33e833123ad9831df94b2d623a17f91e4c779e3cb799baa97058f5972676a32a",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/firmware/50-edk2-i386-secure.json",
+          "size": 772,
+          "sha256": "b41badd566dde462c759791e387630194d52e2cea3a6c39d9540c9d15741d5b3",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/firmware/50-edk2-x86_64-secure.json",
+          "size": 797,
+          "sha256": "c503801f69a4e7b77c89052c82673a1c41d139f6beca7786e0c57801995cac5c",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/firmware/60-edk2-aarch64.json",
+          "size": 678,
+          "sha256": "54a2d75d1ce963fb5f810868faa1a5b5c7608cbb2457c227d84cbb3759f0054a",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/firmware/60-edk2-arm.json",
+          "size": 666,
+          "sha256": "3240b51544760eceb8a8b8648efbb8ff8df096a1e43ac2972a564b32bef9d9c9",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/firmware/60-edk2-i386.json",
+          "size": 723,
+          "sha256": "0fac027a68ae84315a96b101bb3b14d640360d2b5a9668b837d4a37224322fd7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/firmware/60-edk2-loongarch64.json",
+          "size": 673,
+          "sha256": "d989dd83c5e94159ce4d7ab8abbabbd7354c5b99678641ede5ce62a6700de9aa",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/firmware/60-edk2-riscv64.json",
+          "size": 653,
+          "sha256": "e0d375ca4feda92cb7e631f16f57ee9c4fde8880903fcb7af7c2cb8b442794fb",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/firmware/60-edk2-x86_64.json",
+          "size": 770,
+          "sha256": "898a766f56d695dfb8e4fea5c889c488a937f813ef8821a4d4b2f822a46bf943",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/hppa-firmware.img",
+          "size": 633992,
+          "sha256": "04f20553e93b723cdfc252ca098c50ed4d950920d0e26b4ae50fadee26b1a98d",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/hppa-firmware64.img",
+          "size": 666392,
+          "sha256": "ae9ddea11aad5c059625fd52e123f5d285b62b92ef7b810087bb467b3786e4a1",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/ar",
+          "size": 28605,
+          "sha256": "059ab719df4296edb800d399501e3823e1e6f470cc06a3a4564f4bb2dbd5c1fc",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/bepo",
+          "size": 27809,
+          "sha256": "01ccdb7e2d0b20f517e03d39cc70802ad83dfc1ed2e5d50ff9b4a4f77e37a9f8",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/cz",
+          "size": 29209,
+          "sha256": "3664b3f13e6cfff0e6d05f12000aa6610eff04f570707261ec35ca830ded6c36",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/da",
+          "size": 29230,
+          "sha256": "95ef0c168f0b25e936a7ff944da820a43af8028b515cc6709724f457e105c187",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/de",
+          "size": 29183,
+          "sha256": "cda7dc9656f007ca3e88e5bac50f20c7f61f934bcec2e87c6d61859e632ddb98",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/de-ch",
+          "size": 29214,
+          "sha256": "3260cb64fdcdf48e2b53c5d0573dc2a9410d7d3aae227ed42dda945f9ab74e06",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/en-gb",
+          "size": 29219,
+          "sha256": "e14229b7f9165bf226bf4de968fd5f6a504014a2179de08c2b2184cefe68174e",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/en-us",
+          "size": 27086,
+          "sha256": "52cf4c523e686078699ed58761c7e1443080305237a5f67a3716832570c5c8e5",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/es",
+          "size": 29203,
+          "sha256": "d9b1da8193232882705bd4a312c0923b6d91268f1e1a8eed2afbd7fc37681c06",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/et",
+          "size": 27291,
+          "sha256": "95af1e25132185e3cb271d491086ccf09cb667033afb718f1a11e974e80a838f",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/fi",
+          "size": 28604,
+          "sha256": "4c5cd5359c18635187d7af9570088a7bbd21f96d961aedbc4c9fb1e5df099281",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/fo",
+          "size": 29217,
+          "sha256": "3750b8090caea3cf6c827b97f5ecc2d1172c33d960141c50f96e61c53f682ccf",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/fr",
+          "size": 29204,
+          "sha256": "60d9baa3565b7727b4178704100bffb02cbd5b527a9dcc9f9ca76d76767b166e",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/fr-be",
+          "size": 29211,
+          "sha256": "522b5e758375e3d796fba096a46077766bd44548c8c61a4abe946e3116c1ad97",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/fr-ca",
+          "size": 27564,
+          "sha256": "9ee3fc13beec6e74f40fb6d150d7fe3b0afe4557fdf0769601e662a122a88cc0",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/fr-ch",
+          "size": 29215,
+          "sha256": "7b2ad2929f3b7b4f5d60176bd7e1852f91efbcfe2700e8df9bc9b891609a7170",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/hr",
+          "size": 29255,
+          "sha256": "e8391ed09015ce8459a98e3470daddd3a6d95c4c7e93b750098f5a321fd57482",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/hu",
+          "size": 29207,
+          "sha256": "763a938ed2fdd224b9cb8ad606d02aabc93a0e3fb7a5e5e9caafa0ec8c05d422",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/is",
+          "size": 29254,
+          "sha256": "6eb4e5bd93ca2f7a2059a31fd014444108eb684ecd97902da2492b0a0f6e3cdc",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/it",
+          "size": 29312,
+          "sha256": "12d090cdcb6af0e95a0c0330b8b7f0ac0446ab8cf7140b4f8c6c797c08e9c219",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/ja",
+          "size": 27163,
+          "sha256": "a4561aefcc2fd2f4ba01604001c9c0dc67469514ea0a665063b72e79d5d9c687",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/lt",
+          "size": 29166,
+          "sha256": "0bfc98e913451c0b9082d0317deffa03c6f0c53a1422cb4f4c1ef64dc3939d2f",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/lv",
+          "size": 28618,
+          "sha256": "be4f1e28325ae2ea927bd51e31863a327e64c0a938725fd02c2a7260660bdf77",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/mk",
+          "size": 27685,
+          "sha256": "71068ffe163ce6684b35f423e897e00c97debe0c3df555c43d26b46a79ca68e7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/nl",
+          "size": 29268,
+          "sha256": "70cb1b41f184d61520867e639e6b69cddea4b0e2458c5502c7c40512301876c7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/no",
+          "size": 29563,
+          "sha256": "95b3fe5258264b827ba01acc7a774bd9edbaec52c54e582a0737c33087a92514",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/pl",
+          "size": 29327,
+          "sha256": "5f3da802f81f385c58179272e48c4f8680dfdfe55383c504a6d84b3b7a8aadfb",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/pt",
+          "size": 29195,
+          "sha256": "29161e1b8b61b761c3f3bff237ca73ce4ee3316a99090890b32469824b5eed8a",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/pt-br",
+          "size": 29175,
+          "sha256": "fbb9491c0bfc4253cced9d8a20965aca98d0249c4626fe6e7d31358b24e34e8d",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/ru",
+          "size": 27704,
+          "sha256": "afa015a736cd935fc38a0df62fd6ab2f3c64b44c48b3e6d95969cbbfcdc43e91",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/sl",
+          "size": 4632,
+          "sha256": "bea8fe8ac0ca281038ac0e1788c39f090507ff0646bd4f57cc18f6873b030147",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/sv",
+          "size": 3346,
+          "sha256": "97731fbe91f254d81c005ffc232180a8dd7baeb6d699f0f0fc15e341672f96b3",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/th",
+          "size": 27829,
+          "sha256": "6dd9562a2b10c81f658ad96075fd87832777e87357620e89c7d070e4097fbbb9",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/keymaps/tr",
+          "size": 29142,
+          "sha256": "f59f8cc154f0dc8b45166b524b9c1e649ba027e39381aac286663ad2227ddce8",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/kvmvapic.bin",
+          "size": 9216,
+          "sha256": "cdf057a71b07e3b52b19cbe210bdefa59250d01a9810b960f7fe1f98eed95a27",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/linuxboot_dma.bin",
+          "size": 1536,
+          "sha256": "9c49e255340c78fc12e54ed043462bca02fb7fca29b7cfab62ff88a5344b6950",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/multiboot_dma.bin",
+          "size": 1024,
+          "sha256": "46def003b1c413cc4a5880d858ca54456ad6978d5fdb6e1b7d086b2905a66df0",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/npcm7xx_bootrom.bin",
+          "size": 736,
+          "sha256": "2b17c3531daba9c133cbaa53595052e799505b2b4b3005ebc7b229f5c5e64322",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/npcm8xx_bootrom.bin",
+          "size": 672,
+          "sha256": "30b1f5151076e789c33c886a3a87a909df89dd4226bdc4829ebbaf063152f9cd",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/openbios-ppc",
+          "size": 673104,
+          "sha256": "032884eab588cd8d45903ed7be718f7a23fecaa4fc45c2dbf18c1220f13218ef",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/openbios-sparc32",
+          "size": 382048,
+          "sha256": "bf6e231eeea72b17f97055a20de1195005cf79cbd6c118b7ca89287b4a77fd1f",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/openbios-sparc64",
+          "size": 1593408,
+          "sha256": "0f9a2ef7db57d9c4ece8e94fdc1a35c7e127288034001f149192c4c9a0cef23f",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/opensbi-riscv32-generic-fw_dynamic.bin",
+          "size": 270384,
+          "sha256": "ee4c0a2115960824e203c7f4ae8e55efb04dc6616727eb464a0954e6159c1ed7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/opensbi-riscv64-generic-fw_dynamic.bin",
+          "size": 275928,
+          "sha256": "894e2aef99590fc07ec6c60ab00282b8bc5d5d5bb2a1d0c6ada0c52df24274c0",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/palcode-clipper",
+          "size": 153728,
+          "sha256": "9f8da7264c7438fe4a24a2215e81893586f5cfafcd6e5fd0059fccc31a4e8839",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/pnv-pnor.bin",
+          "size": 139264,
+          "sha256": "241ac7576721f565abd8b492b8acda036c72d233e03d1f78bddbd7b1599d863f",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/pvh.bin",
+          "size": 1536,
+          "sha256": "918ff03a118615c2f4611a5df2d9496aabe099b5cfaaf69e544ebf973305d59d",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/pxe-e1000.rom",
+          "size": 67072,
+          "sha256": "981a728f95b7a01645645e9b753cfb764c9eb59266fa888ac58d7008fbb48c10",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/pxe-eepro100.rom",
+          "size": 61440,
+          "sha256": "07b89a742e0f6d0e92dafe57b0f28c493436d0e1e07b7b77e728490c1f7b45dd",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/pxe-ne2k_pci.rom",
+          "size": 61440,
+          "sha256": "bb9c0eaad36b9b4ce26c5f348bd05a832c8bf83ef38391db0ce9b51de8523ac7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/pxe-pcnet.rom",
+          "size": 61440,
+          "sha256": "92358396c05b3346c6bfd52bbf2a47978d0a8c6ddea932ee091a24faefbd489e",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/pxe-rtl8139.rom",
+          "size": 61440,
+          "sha256": "d491351e37a50eb5a40e98a9f6b4d85010ee60fb9e64129d65ea10839287f138",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/pxe-virtio.rom",
+          "size": 60416,
+          "sha256": "6994337fe07783a6233072e33771dc4f58260edc3269debe677a5227b264bfdc",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/qboot.rom",
+          "size": 65536,
+          "sha256": "9b9dfc6c25740d6225625570d71cab6805cc9216e68c8932e343266daaeb8c4b",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/qemu-nsis.bmp",
+          "size": 154542,
+          "sha256": "93f79a2b6e0f97bc7b7c75ded89a3c4c7657af37c087cf067470771e0affda9c",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/qemu_vga.ndrv",
+          "size": 18752,
+          "sha256": "d8697354bde8a7ac9e6fe3a5fbca03698de623e95433a59c248e8e09b882c6b8",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/s390-ccw.img",
+          "size": 104216,
+          "sha256": "9c2fcdee7d89d7804f5711c20af352aeb17bb5bdb67618bdbecb03666533dfc4",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/skiboot.lid",
+          "size": 2592960,
+          "sha256": "bad55219becfc1198a3dfc0cb33aa9e27eb97c0f447f499031044f920d708a7e",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/slof.bin",
+          "size": 997576,
+          "sha256": "c68816fe81f8eb1d7bc4413a8a15e09ecaaec7c0bea7cb084c9b8b1810abc501",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/trace-events-all",
+          "size": 577924,
+          "sha256": "988c4e095c7f901f5d159003d0fbe90f10ebb9cf4c7c028b1b2bcfb315c14c7c",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/u-boot-sam460.bin",
+          "size": 524288,
+          "sha256": "2bc672480506885e658ccfb4486cb85214f331b4364c717ed7dff741d7d61623",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/u-boot.e500",
+          "size": 421720,
+          "sha256": "f0250e391566bca7b5e643c43b761ab9629a0b82427792a772e80c8b97836425",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vgabios-ati.bin",
+          "size": 39424,
+          "sha256": "f033484968c31c066c0e9fbc77127e0d41211496c7559f57076c9344885665b0",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vgabios-bochs-display.bin",
+          "size": 28672,
+          "sha256": "da07e26661279edb7935284a99f8ddfa77dbf04ddb939e4a8c7bc7e36e40cdc7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vgabios-cirrus.bin",
+          "size": 39424,
+          "sha256": "10ecbac600620eb589f0c6d98f3f32a073d745c8a7f390b1704155d46a6b59d7",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vgabios-qxl.bin",
+          "size": 39424,
+          "sha256": "33f6e0775ff725026e6f7eba21c8a0ad816ecfe238c4923fa26e8eeaa2aa0b04",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vgabios-ramfb.bin",
+          "size": 28672,
+          "sha256": "24f6b98b2c263f3f562b1180df23e949f7dd27f194fa26aeba27f36bbf6265c6",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vgabios-stdvga.bin",
+          "size": 39424,
+          "sha256": "e8fc9e55790dbe3cb31f019a3deb57206ba6c54f5e581adb2ab2677a9d391472",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vgabios-virtio.bin",
+          "size": 39424,
+          "sha256": "02853140c262001ecb7245b151ffe47a0f0c79767a6fb2a9eb60f5f1938c5cee",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vgabios-vmware.bin",
+          "size": 39424,
+          "sha256": "00bfccc4e09b832a98a727c0fa5bceaaad0556e38b7718f5a6579189abbe627b",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vgabios.bin",
+          "size": 38912,
+          "sha256": "a7ea86bb06a58ff969fd0942e73b8eae00cb58e4c90bccbd900f6a3a01f54fbb",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vof-nvram.bin",
+          "size": 16384,
+          "sha256": "cf97201f9403212ab75287bf209bfb7710cb5f253e8fe80723cf43760a9e8a12",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/qemu/share/vof.bin",
+          "size": 3456,
+          "sha256": "8c88070f252075111468e7b2a8043209e7798c3fb136326227390ea50f168f13",
+          "category": "qemu-runtime-or-firmware",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/scripts/direct.mjs",
+          "size": 5674,
+          "sha256": "0963d74c20c9ac4c0c95a4c012fea78a27696650398fbfce830ece8ed6b93a54",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/scripts/host.py",
+          "size": 10720,
+          "sha256": "e4a824645a9949b6661c5bbdad5fce5670f988453da8d234d0f33abb6b315b99",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/scripts/launcher.mjs",
+          "size": 2374,
+          "sha256": "29d735db2301199c422a38534d2bc53f3b33317ba422f8d6190cff1175678557",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/scripts/local-peer.mjs",
+          "size": 845,
+          "sha256": "91cf9ae6c7fc5b43031aef984d9e6d0004d3ade670b19a217a285696526b1797",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/scripts/persistent-vms.mjs",
+          "size": 6744,
+          "sha256": "6f5e68ee56cbbba72f93c0649d3b24eb470ba7dfcb1632f3d47987cb230d19db",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/scripts/resources.mjs",
+          "size": 3116,
+          "sha256": "e43e20f650c953379125efbffb4f44e411d9f2c63a77bfa1c0e8f31c430ff629",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/scripts/serve.mjs",
+          "size": 9649,
+          "sha256": "c449ac38ae51932079cf9ff9dafa15b14cec5cf2ec9b980dc5f23bec0d5e1013",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/scripts/temporary-vms.mjs",
+          "size": 3108,
+          "sha256": "8b484c3a341fc8fd712e198bf07b6c1dc8f93a032481a3103bca14a5f7b9e0ff",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/user/README.md",
+          "size": 1139,
+          "sha256": "5c6ca8c7a2035dbf904d31dc9ece9fdb50c5fc99a98c6b8b1d3dcb200742c5bc",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/user/en.md",
+          "size": 12394,
+          "sha256": "14dd2b701b321e5be3bc07bde6f79cc4b25ec92086cc4f70621d77505427f007",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/user/es.md",
+          "size": 12759,
+          "sha256": "473802048d2fdee5df895449fca18aabf279c44ab5af4b3be54116fa8a7d0921",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/user/fr.md",
+          "size": 13534,
+          "sha256": "182f967c519be541418c051bbfee87b977c0a25760e631a3aab5e34f172f70e5",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/user/images/disks.png",
+          "size": 109288,
+          "sha256": "2ecfbaa297ffca963957db19a2848f4b581beb8f24e3ca64c7977c2801f22603",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/user/images/networks.png",
+          "size": 115995,
+          "sha256": "8c2ab9b422ed81fa04cfc3daea1e7556f5acbcf325ba6da5495ff8bd7b2f409b",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/user/images/overview.png",
+          "size": 78001,
+          "sha256": "1744979650035dc6c65d78c5ef5a762a8f699454973d09d37f7f04e11b189194",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/user/images/settings.png",
+          "size": 41980,
+          "sha256": "ee16c23544164a69b03168e2af68b93b5753d1fa9a4d93cd6471d2b5b5e9d6d0",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        },
+        {
+          "path": "Veyra.app/Contents/Resources/user/images/vms.png",
+          "size": 125174,
+          "sha256": "e33380fd7bdcb2db3eca18afa1a06d31e7ec54990c99cb18a9b8da45c113d1f4",
+          "category": "application",
+          "license_disposition": "not independently cleared"
+        }
+      ]
+    },
+    {
+      "artifact": "Veyra-Windows-x64.exe",
+      "size": 266304229,
+      "sha256": "1cf51a692a53f9abde8567d99fd8c7a0eca8bb68bd35e95430724a654799e35e",
+      "payload_inspected": false,
+      "inspection_limit": "innoextract 1.9 cannot parse this Inno Setup loader; no Windows payload license clearance claimed",
+      "redistribution_approved": false,
+      "files": []
+    }
+  ]
+}

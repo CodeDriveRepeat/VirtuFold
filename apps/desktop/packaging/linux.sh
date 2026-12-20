@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+test -s dist/THIRD_PARTY_NOTICES.txt && test -s dist/LICENSE && test -s dist/NOTICE
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
 app="$stage/opt/veyra"

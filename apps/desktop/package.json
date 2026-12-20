@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/notices.mjs",
     "tauri": "tauri",
     "start": "node scripts/serve.mjs",
     "install-launcher": "node scripts/launcher.mjs",
@@ -31,5 +31,6 @@
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "license": "Apache-2.0"
 }

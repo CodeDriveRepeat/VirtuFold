@@ -1,5 +1,8 @@
 $ErrorActionPreference = 'Stop'
 Set-Location "$PSScriptRoot/.."
+foreach ($notice in @('THIRD_PARTY_NOTICES.txt', 'LICENSE', 'NOTICE')) {
+  if (!(Test-Path "dist/$notice") -or (Get-Item "dist/$notice").Length -eq 0) { throw "Build required: missing dist/$notice" }
+}
 New-Item -ItemType Directory -Force stage, stage/qemu, installers | Out-Null
 Copy-Item -Recurse dist,scripts,../../docs/user stage
 Copy-Item (Get-Command node).Source stage/node.exe
