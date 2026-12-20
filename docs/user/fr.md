@@ -2,7 +2,7 @@
 
 [English](en.md) · [Français](fr.md) · [Español](es.md) · [Italiano](it.md) · [Deutsch](de.md)
 
-**Publication, 2026-12-20 :** [VirtuFold 0.3.2-beta.1](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.2-beta.1) est une préversion bêta publiée dans le dépôt privé. Le propriétaire a levé les blocages de publication liés à la qualification ; les vérifications restantes ne sont pas effectuées. Voir la [décision de publication](../owner-release-decision-2026-12-20.md).
+**Publication, 2026-12-20 :** [VirtuFold 0.3.3-beta.1](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.3-beta.1) est une préversion bêta publiée dans le dépôt privé. Le propriétaire a levé les blocages de publication liés à la qualification ; les vérifications restantes ne sont pas effectuées. Voir la [décision de publication](../owner-release-decision-2026-12-20.md).
 
 VirtuFold permet de gérer des machines virtuelles, des réseaux et des disques locaux. Il s'adresse à toute personne souhaitant créer un laboratoire ou apprendre à administrer une infrastructure. Le moteur Linux commande de vraies ressources QEMU/KVM par libvirt système ; les paquets bêta Windows/macOS utilisent directement QEMU inclus. Lisez les confirmations : certaines actions modifient ou suppriment les données des machines invitées.
 
@@ -14,21 +14,21 @@ Linux utilise KVM et libvirt système. Les paquets bêta Windows/macOS utilisent
 
 Téléchargez le paquet Debian/Ubuntu depuis la version bêta et vérifiez sa somme de contrôle avant l’installation :
 
-Le téléchargement est `virtufold_0.3.2-beta.1_amd64.deb` ; sa Version Debian interne est `0.3.2~beta1`.
+Le téléchargement est `virtufold_0.3.3-beta.1_amd64.deb` ; sa Version Debian interne est `0.3.3~beta1`.
 
 ```sh
-sudo apt install ./virtufold_0.3.2-beta.1_amd64.deb
+sudo apt install ./virtufold_0.3.3-beta.1_amd64.deb
 ```
 
 Consultez les instructions et la somme de contrôle de la version. Après installation, ouvrez **VirtuFold** dans le menu des applications.
 
 ### Paquet candidat Windows
 
-Lancez l’installateur candidat **VirtuFold-0.3.2-beta.1-Windows-x64.exe** fourni par le projet. Il installe l’application pour votre compte dans `%LOCALAPPDATA%\Programs\VirtuFold`, sans installation administrateur pour tout le système. Ouvrez **VirtuFold** depuis Démarrer. Node et QEMU sont inclus ; n’installez pas libvirt. L’option **Open VirtuFold when I sign in** est décochée par défaut. Cochez-la seulement si souhaité ; désactivez ensuite cette entrée avec les contrôles de démarrage Windows.
+Lancez l’installateur candidat **VirtuFold-0.3.3-beta.1-Windows-x64.exe** fourni par le projet. Il installe l’application pour votre compte dans `%LOCALAPPDATA%\Programs\VirtuFold`, sans installation administrateur pour tout le système. Ouvrez **VirtuFold** depuis Démarrer. Node et QEMU sont inclus ; n’installez pas libvirt. L’option **Open VirtuFold when I sign in** est décochée par défaut. Cochez-la seulement si souhaité ; désactivez ensuite cette entrée avec les contrôles de démarrage Windows.
 
 ### Paquet candidat macOS
 
-Ouvrez **VirtuFold-0.3.2-beta.1-macOS-x86_64.pkg / VirtuFold-0.3.2-beta.1-macOS-arm64.pkg**, adapté à votre architecture. Il installe **VirtuFold.app** dans `/Applications`. Lancez-la depuis Applications. Node et QEMU sont inclus. Signature, notarisation et vérification native restent en attente ; ne contournez pas un avertissement de sécurité pour une version non fiable. Pour un lancement à la connexion, ajoutez VirtuFold dans les éléments d’ouverture du système ; retirez cet élément pour désactiver l’option.
+Ouvrez **VirtuFold-0.3.3-beta.1-macOS-x86_64.pkg / VirtuFold-0.3.3-beta.1-macOS-arm64.pkg**, adapté à votre architecture. Il installe **VirtuFold.app** dans `/Applications`. Lancez-la depuis Applications. Node et QEMU sont inclus. Signature, notarisation et vérification native restent en attente ; ne contournez pas un avertissement de sécurité pour une version non fiable. Pour un lancement à la connexion, ajoutez VirtuFold dans les éléments d’ouverture du système ; retirez cet élément pour désactiver l’option.
 
 ### Utilisation et limites Windows/macOS
 

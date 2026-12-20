@@ -2,7 +2,7 @@
 
 Reviewed 2026-12-20 against main `6a97a628c14948b7713cea4321db21ef05e2d8143559c18e416297ffab6c2020`, current source and the private release metadata. Owner: project maintainers. Recheck this page and all five manuals after changes to commands, UI labels, data ownership, backend capabilities, package names or release approvals.
 
-Current project name: **VirtuFold**; repository: [CodeDriveRepeat/VirtuFold](https://github.com/CodeDriveRepeat/VirtuFold). **0.3.2-beta.1** uses the new name and identifiers and is a [published beta prerelease](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.2-beta.1) in the private repository. The owner waived qualification-based publication holds; see the [release decision](owner-release-decision-2026-12-20.md). Outstanding checks remain unverified, with the original independent reports retained. See [branding and pre-release changes](branding.md).
+Current project name: **VirtuFold**; repository: [CodeDriveRepeat/VirtuFold](https://github.com/CodeDriveRepeat/VirtuFold). **0.3.3-beta.1** uses the new name and identifiers and is a [published beta prerelease](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.3-beta.1) in the private repository. The owner waived qualification-based publication holds; see the [release decision](owner-release-decision-2026-12-20.md). Outstanding checks remain unverified, with the original independent reports retained. See [branding and pre-release changes](branding.md).
 
 ## Current instructions
 

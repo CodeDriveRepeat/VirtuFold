@@ -9,7 +9,7 @@ The owner confirmed that there are no users and authorized changing internal ide
 | Surface | Name or location |
 |---|---|
 | Application / npm package | VirtuFold / `virtufold-desktop-preview` |
-| Beta prerelease | `0.3.2-beta.1` |
+| Beta prerelease | `0.3.3-beta.1` |
 | Linux package / command / installation | `virtufold` / `/usr/bin/virtufold` / `/opt/virtufold` |
 | Linux state | `$XDG_STATE_HOME/virtufold`, or `~/.local/state/virtufold` |
 | Direct QEMU VM storage | `~/VMs/VirtuFold` |
@@ -36,3 +36,5 @@ Project-owned code remains Apache-2.0. Third-party copyrights, licenses, depende
 On 2026-12-20 a preliminary exact-name screen found no Virtufold software product in indexed searches, no results in the official USPTO Wordmark search and zero trademarks in the EUIPO basic search. GoDaddy reported the exact `.com`, `.io` and `.app` available. This is not comprehensive clearance: similar-sounding names, worldwide and unregistered rights remain to be assessed. No domain was purchased or reserved.
 
 Current manual screenshots were refreshed from the released VirtuFold Linux package with real read-only inventory; see the [manual index](user/README.md). Historical audit screenshots remain unchanged in their original records.
+
+Version 0.3.3-beta.1 rebuilds all platform installers with the refreshed five-language manuals and current screenshots. Capture provenance continues to identify the original 0.3.2-beta.1 package that rendered the unchanged interface. The owner requested this new release under the existing qualification waiver.

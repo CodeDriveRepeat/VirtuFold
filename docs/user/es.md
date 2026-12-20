@@ -2,7 +2,7 @@
 
 [English](en.md) · [Français](fr.md) · [Español](es.md) · [Italiano](it.md) · [Deutsch](de.md)
 
-**Publicación, 2026-12-20:** [VirtuFold 0.3.2-beta.1](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.2-beta.1) es una versión preliminar beta publicada en el repositorio privado. El propietario autorizó la publicación sin completar la calificación; las verificaciones pendientes siguen sin realizarse. Consulte la [decisión de publicación](../owner-release-decision-2026-12-20.md).
+**Publicación, 2026-12-20:** [VirtuFold 0.3.3-beta.1](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.3-beta.1) es una versión preliminar beta publicada en el repositorio privado. El propietario autorizó la publicación sin completar la calificación; las verificaciones pendientes siguen sin realizarse. Consulte la [decisión de publicación](../owner-release-decision-2026-12-20.md).
 
 VirtuFold permite gestionar máquinas virtuales, redes y discos locales. Está dirigido a cualquier persona que quiera crear un laboratorio o aprender administración de infraestructura. El motor Linux controla recursos reales QEMU/KVM mediante libvirt del sistema; los paquetes beta Windows/macOS usan directamente QEMU incluido. Lea las confirmaciones: algunas acciones modifican o eliminan datos reales de los invitados.
 
@@ -14,21 +14,21 @@ Linux utiliza KVM y libvirt del sistema. Los paquetes beta Windows/macOS usan QE
 
 Descargue el paquete Debian/Ubuntu de la versión beta y verifique su suma de comprobación antes de instalarlo:
 
-La descarga es `virtufold_0.3.2-beta.1_amd64.deb`; su Version interna de Debian es `0.3.2~beta1`.
+La descarga es `virtufold_0.3.3-beta.1_amd64.deb`; su Version interna de Debian es `0.3.3~beta1`.
 
 ```sh
-sudo apt install ./virtufold_0.3.2-beta.1_amd64.deb
+sudo apt install ./virtufold_0.3.3-beta.1_amd64.deb
 ```
 
 Consulte las instrucciones y la suma de comprobación de la versión. Tras instalarlo, abra **VirtuFold** desde el menú de aplicaciones.
 
 ### Paquete candidato Windows
 
-Ejecute el instalador candidato **VirtuFold-0.3.2-beta.1-Windows-x64.exe** proporcionado por el proyecto. Instala para su usuario en `%LOCALAPPDATA%\Programs\VirtuFold`, sin una instalación de administrador para todo el sistema. Abra **VirtuFold** desde Inicio. Incluye Node y QEMU; no instale libvirt. La opción **Open VirtuFold when I sign in** está desmarcada inicialmente. Márquela solo si desea inicio automático; desactive después esa entrada mediante los controles de inicio de Windows.
+Ejecute el instalador candidato **VirtuFold-0.3.3-beta.1-Windows-x64.exe** proporcionado por el proyecto. Instala para su usuario en `%LOCALAPPDATA%\Programs\VirtuFold`, sin una instalación de administrador para todo el sistema. Abra **VirtuFold** desde Inicio. Incluye Node y QEMU; no instale libvirt. La opción **Open VirtuFold when I sign in** está desmarcada inicialmente. Márquela solo si desea inicio automático; desactive después esa entrada mediante los controles de inicio de Windows.
 
 ### Paquete candidato macOS
 
-Abra **VirtuFold-0.3.2-beta.1-macOS-x86_64.pkg / VirtuFold-0.3.2-beta.1-macOS-arm64.pkg** correspondiente a su arquitectura. Instala **VirtuFold.app** en `/Applications`; ábrala desde Aplicaciones. Incluye Node y QEMU. Firma, notarización y verificación nativa siguen pendientes; no evite advertencias de seguridad para ejecutar una versión no fiable. Para iniciar al entrar en su sesión, agregue VirtuFold a los elementos de inicio del sistema; elimine esa entrada para desactivarlo.
+Abra **VirtuFold-0.3.3-beta.1-macOS-x86_64.pkg / VirtuFold-0.3.3-beta.1-macOS-arm64.pkg** correspondiente a su arquitectura. Instala **VirtuFold.app** en `/Applications`; ábrala desde Aplicaciones. Incluye Node y QEMU. Firma, notarización y verificación nativa siguen pendientes; no evite advertencias de seguridad para ejecutar una versión no fiable. Para iniciar al entrar en su sesión, agregue VirtuFold a los elementos de inicio del sistema; elimine esa entrada para desactivarlo.
 
 ### Uso y límites Windows/macOS
 
