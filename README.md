@@ -2,7 +2,7 @@
 
 VirtuFold is a local virtualization manager with a React browser interface and an ordinary-user Node service. Linux uses system libvirt/QEMU/KVM; Windows/macOS candidate packages bundle direct QEMU. Containers are outside the scope. The old HTML simulator and disconnected Tauri/Slint launch targets are retired.
 
-**Status, 2026-12-20:** [VirtuFold 0.3.3-beta.1](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.3-beta.1) is a published beta prerelease in this private repository. The owner waived qualification-based publication holds. This does not change the independent technical assessment or complete outstanding platform/signing checks. See the [owner release decision](docs/owner-release-decision-2026-12-20.md). Earlier private Veyra drafts retain their original artifacts and audit evidence.
+**Status, 2026-12-20:** [VirtuFold 0.3.3-beta.1](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.3-beta.1) is a published beta prerelease in this private repository. Native platform and signing checks remain incomplete; see the [current documentation and evidence](docs/README.md).
 
 - [User manuals: English, French, Spanish, Italian and German](docs/user/README.md)
 - [Current documentation and evidence](docs/README.md)

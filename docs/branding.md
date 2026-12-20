@@ -27,7 +27,7 @@ Old development Veyra resources are not adopted by VirtuFold. Do not delete reso
 
 ## Documentation, evidence and releases
 
-Current instructions and all five manuals use VirtuFold and describe new candidate filenames. Versioned specifications, historical audits and artifact manifests retain the names actually observed; they are not evidence that a VirtuFold installer was qualified. The existing private Veyra `0.3.1-beta.1` draft and its artifacts remain unchanged. The rename itself did not publish a release. VirtuFold 0.3.2-beta.1 was subsequently published as a beta prerelease in the private repository under the [owner’s qualification waiver](owner-release-decision-2026-12-20.md). Outstanding technical and distribution work remains recorded separately.
+Current instructions and all five manuals use VirtuFold and describe new candidate filenames. Versioned specifications, historical audits and artifact manifests retain the names actually observed; they are not evidence that a VirtuFold installer was qualified. Previous Veyra draft releases have been removed. VirtuFold 0.3.2-beta.1 and 0.3.3-beta.1 are published beta prereleases in the private repository. Outstanding technical and distribution work remains recorded separately.
 
 Project-owned code remains Apache-2.0. Third-party copyrights, licenses, dependency names and attribution remain intact.
 
@@ -37,4 +37,4 @@ On 2026-12-20 a preliminary exact-name screen found no Virtufold software produc
 
 Current manual screenshots were refreshed from the released VirtuFold Linux package with real read-only inventory; see the [manual index](user/README.md). Historical audit screenshots remain unchanged in their original records.
 
-Version 0.3.3-beta.1 rebuilds all platform installers with the refreshed five-language manuals and current screenshots. Capture provenance continues to identify the original 0.3.2-beta.1 package that rendered the unchanged interface. The owner requested this new release under the existing qualification waiver.
+Version 0.3.3-beta.1 rebuilds all platform installers with the refreshed five-language manuals and current screenshots. Capture provenance continues to identify the original 0.3.2-beta.1 package that rendered the unchanged interface.
