@@ -9,6 +9,7 @@ Current project name: **VirtuFold**; repository: [CodeDriveRepeat/VirtuFold](htt
 - [Five-language user manuals](user/README.md): English UI labels are retained in every translation. This is documentation translation, not UI localization.
 - [Developer setup and tests](../apps/desktop/README.md)
 - [Architecture and implementation boundaries](architecture/overview.md)
+- [Local virtual machine pages design specification](design/local-vm-pages.md): draft UI and workflow proposal dated 2026-12-21. Owner decisions recorded, including ISO browse, download, and reuse. QEMU feasibility constraints recorded the same day. Not approved for release and not implemented.
 - [Roadmap](../ROADMAP.md)
 
 The previous Veyra draft releases have been removed. Their dated research reports retain the original source and artifact identities as historical evidence. Use the current VirtuFold release filenames and checksum manifest for downloads. Version 0.3.4-beta.1 includes all five current manuals and refreshed screenshots.
