@@ -6,13 +6,13 @@ import {mkdir,readFile,rmdir} from 'node:fs/promises';
 import {connect} from 'node:net';
 import path from 'node:path';
 
-export async function launchSupervisor(dir,id,binary,args){
+export async function launchSupervisor(dir,id,binary,args,worker='./supervisor.mjs',environment){
  const lock=path.join(dir,'running.lock');
  await mkdir(lock,{mode:0o700});
  let supervisor;
  try{
-  supervisor=fork(new URL('./supervisor.mjs',import.meta.url),[],{
-   detached:true,windowsHide:true,execArgv:[],stdio:['ignore','ignore','ignore','ipc']
+  supervisor=fork(new URL(worker,import.meta.url),[],{
+   detached:true,windowsHide:true,execArgv:[],stdio:['ignore','ignore','ignore','ipc'],...(environment?{env:environment}:{})
   });
   await once(supervisor,'spawn');
  }catch(error){

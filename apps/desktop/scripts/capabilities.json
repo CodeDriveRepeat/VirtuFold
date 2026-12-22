@@ -7,6 +7,7 @@
     "networkSelection": "id",
     "acceleratorSelection": false,
     "serialPort": true,
+    "mediaMount": "owned-installer",
     "reboot": "guest-request",
     "guestProfiles": [
       "linux-bios"
@@ -20,7 +21,11 @@
         "reboot",
         "console",
         "eject",
-        "remove"
+        "mount",
+        "configure",
+        "remove",
+        "remote-console",
+        "configure-console"
       ],
       "host": [
         "inventory",
@@ -48,19 +53,23 @@
         "DELETE"
       ]
     },
-    "schemaVersion": 1
+    "schemaVersion": 1,
+    "consoleMode": "native"
   },
   "direct": {
     "backend": "direct-qemu",
     "label": "QEMU x86-64",
-    "description": "QEMU x86-64 \u00b7 explicit acceleration selection. VMs use your VMs/VirtuFold folder. Each running VM opens its own window.",
+    "description": "QEMU x86-64 \u00b7 explicit acceleration selection. VMs use your VMs/VirtuFold folder. Console access works without guest networking.",
     "storageLabel": "VM profile storage",
     "networkSelection": "mode",
     "acceleratorSelection": true,
     "serialPort": false,
+    "mediaMount": "local-iso",
     "reboot": "hard-reset",
     "guestProfiles": [
-      "linux-bios"
+      "linux-bios",
+      "windows10-uefi",
+      "windows11"
     ],
     "operations": {
       "vm": [
@@ -70,14 +79,35 @@
         "shutdown",
         "reboot",
         "eject",
-        "remove"
+        "remove",
+        "console",
+        "configure",
+        "rdp",
+        "mount",
+        "remote-console"
       ],
       "host": [
-        "inventory"
+        "inventory",
+        "network",
+        "remove-network",
+        "vnet",
+        "remove-vnet",
+        "subnet",
+        "remove-subnet",
+        "disk",
+        "attach",
+        "detach",
+        "remove-disk",
+        "nic",
+        "update-nic",
+        "remove-nic",
+        "attach-nic",
+        "detach-nic"
       ],
       "temporaryVM": [],
       "resource": []
     },
-    "schemaVersion": 1
+    "schemaVersion": 1,
+    "consoleMode": "native"
   }
 }

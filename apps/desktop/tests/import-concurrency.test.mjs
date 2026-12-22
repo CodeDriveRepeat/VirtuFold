@@ -6,7 +6,7 @@ import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
 import path from 'node:path';
 import {tmpdir} from 'node:os';
 
-test('HTTP shutdown completes while an ISO upload is held; resource mutation waits', {timeout:15000},async t=>{
+test('Linux HTTP shutdown completes while an ISO upload is held; resource mutation waits', {timeout:15000,skip:process.platform!=='linux'?'Exercises Linux libvirt import and host command scheduling':false},async t=>{
  const root=await mkdtemp(path.join(tmpdir(),'virtufold-http-import-'));
  const child=spawn(process.execPath,['--import','./tests/fixtures/service-host.mjs','scripts/serve.mjs','--no-open'],{
   env:{...process.env,VIRTUFOLD_PORT:'1446',VIRTUFOLD_TEST_HOST:root,XDG_STATE_HOME:root},stdio:['ignore','pipe','pipe']

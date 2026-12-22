@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {fork} from 'node:child_process';
+import {once} from 'node:events';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
+import path from 'node:path';
+if(process.platform!=='win32')throw Error('Run the native HTTP smoke check on Windows');
+const root=path.resolve('test-evidence','http-'+randomUUID());await mkdir(root,{recursive:true});
+const iso=path.join(root,'fixture.iso'),media=Buffer.alloc(65536);media.write('CD001',32769);await writeFile(iso,media);
+const port=30000+Math.floor(Math.random()*20000),base='http://127.0.0.1:'+port;
+const child=fork(new URL('../scripts/serve.mjs',import.meta.url),[],{env:{...process.env,VIRTUFOLD_PORT:String(port),VIRTUFOLD_TEST_HOME:root},execArgv:['--import',new URL('./fixtures/native-browser.mjs',import.meta.url).href],stdio:['ignore','ignore','pipe','ipc'],windowsHide:true});
+const closed=once(child,'exit');let stderr='';child.stderr.on('data',d=>stderr+=d);
+const timer=setTimeout(()=>child.kill(),60000);
+try{
+ const [{launchUrl}]=await Promise.race([once(child,'message'),closed.then(()=>{throw Error(stderr||'Service exited');})]);
+ const key=new URL(launchUrl).hash.slice(1);assert.match(key,/^[a-f0-9]{64}$/);
+ assert.equal((await fetch(base+'/api/session')).status,403);
+ const headers={'X-VirtuFold-Key':key,Origin:base,'Content-Type':'application/json'};
+ const {token}=await fetch(base+'/api/session',{headers}).then(r=>r.json());
+ headers['X-VirtuFold-Token']=token;
+ const library=await fetch(base+'/api/os-library',{headers}).then(r=>r.json());
+ assert.equal(library.directory,path.join(root,'Downloads','VirtuFold','ISOs'));assert.deepEqual(library.downloads,[]);
+ const denied=await fetch(base+'/api/os-library/download',{method:'POST',headers:{...headers,'X-VirtuFold-Token':'invalid'},body:JSON.stringify({id:'ubuntu'})});assert.equal(denied.status,403);
+ const post=async(action,data={})=>{
+  const response=await fetch(base+'/api/'+action,{method:'POST',headers,body:JSON.stringify(data)}),result=await response.json();
+  assert.equal(response.status,200,JSON.stringify(result));return result;
+ };
+ const inventory=()=>fetch(base+'/api/host/inventory',{headers}).then(r=>r.json());
+ await post('host/vnet',{name:'LocalLab',cidr:'10.50.0.0/16'});
+ const [vnet]=(await inventory()).vnets;
+ await post('host/subnet',{name:'Guests',vnetId:vnet.id,cidr:'10.50.1.0/24',mode:'internal'});
+ const host=await inventory(),[subnet]=host.subnets;assert.equal(host.isoExample,path.join(root,'Downloads','installer.iso'));
+ const vm=await post('persistent-vms',{name:'HttpSmoke',iso,guestProfile:'linux-bios',cpu:1,ram:512,size:1,network:subnet.networkId,accelerator:'tcg'});
+ const nic=await post('host/nic',{name:'HttpNic',model:'e1000e',network:subnet.networkId});await post('host/attach-nic',{id:vm.id,nicId:nic.id});
+ await post('host/detach-nic',{id:vm.id,nicId:nic.id});await post('host/attach-nic',{id:vm.id,nicId:nic.id});
+ const disk=await post('host/disk',{size:1});await post('host/attach',{id:vm.id,name:disk.name});
+ const attached=await inventory();assert.ok(attached.disks.some(d=>d.file.endsWith(disk.id+'.qcow2')));
+ await post('persistent-vms/'+vm.id+'/eject');await post('persistent-vms/'+vm.id+'/mount',{iso});
+ await post('persistent-vms/'+vm.id+'/remove');assert.ok((await inventory()).volumes.some(v=>v.name===disk.name));
+ assert.ok((await inventory()).networkInterfaces.some(row=>row.id===nic.id&&row.attachments.length===0));await post('host/remove-nic',{nicId:nic.id});
+ await post('host/remove-disk',{name:disk.name});await post('host/remove-subnet',{id:subnet.id});await post('host/remove-vnet',{id:vnet.id});
+ const result={root,nativeAuthorization:true,resourceHttpLifecycle:true,hostDownloadsExample:true};await writeFile(path.join(root,'result.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));
+}finally{clearTimeout(timer);if(child.exitCode===null)child.kill();await closed;}

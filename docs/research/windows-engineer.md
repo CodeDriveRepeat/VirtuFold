@@ -1,12 +1,7 @@
-# WS02 / #2: Preliminary research findings
-Date: 2026-12-17
-Status: desk research only; independent review pending.
+# Windows guests
 
-WHPX documented on x64 and ARM64; Windows Hypervisor Platform feature required. Windows Home remains unverified. Native matrix: Home/Pro Intel/AMD, Secure Boot and VBS enabled, WSL2 coexistence, standard user. Capture OS build, CPU, feature state, QEMU version, accelerator initialization, guest boot and shutdown logs. Never disable security mitigations; no silent TCG fallback. ARM64 deferred.
+The supported Windows x64 runtime offers UEFI, Secure Boot, persistent TPM 2.0 and its Windows 11 profile. Keep the required security settings enabled. Use Connect during installation, then shut down, eject the ISO and start the installed disk.
 
-## Sources
-https://www.qemu.org/docs/master/system/whpx.html
-https://www.qemu.org/docs/master/about/build-platforms.html
+![Windows guests](../user/images/workflows/create-firmware.png)
 
-## Evidence limitations
-Upstream master documentation consulted; stable version not pinned. No native Windows execution, benchmarks, independent review or release qualification performed. Keep implementation and release gated.
+[Illustrated user guides](../user/README.md) · [Current features](../features.md) · [Future features](../../ROADMAP.md)

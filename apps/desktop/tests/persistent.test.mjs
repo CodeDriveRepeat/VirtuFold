@@ -98,3 +98,27 @@ test('network connectivity is explicit and stable IDs must be active before allo
  await persistentVMs('create',null,{...data,networkId:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'},vir,{registry});
  assert.ok(calls.some(([cmd])=>cmd==='net-name'));
 });
+
+test('Linux settings expose observed resources and route stopped-only configuration/remount requests',async t=>{
+ const registry=await mkdtemp(path.join(tmpdir(),'virtufold-settings-'));t.after(()=>rm(registry,{recursive:true,force:true}));
+ const {persistentVMs}=await import('../scripts/persistent-vms.mjs');
+ const id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',row={id,name:'owned',disk:'/pool/system.qcow2',iso:'/pool/installer.iso',phase:'ready'};
+ await writeFile(path.join(registry,id+'.json'),JSON.stringify(row));
+ let state='shut off';const calls=[];
+ const vir=async command=>command==='domname'?row.name:command==='domstate'?state:command==='dominfo'?'CPU(s):         4\nMax memory:     4194304 KiB':'';
+ const options={registry,vmSettings:async data=>{calls.push(data);return {accepted:true};}};
+ const [observed]=await persistentVMs('list',null,null,vir,options);assert.equal(observed.cpu,4);assert.equal(observed.ram,4096);assert.equal(observed.media,false);
+ await persistentVMs('configure',id,{cpu:2,ram:2048},vir,options);
+ await persistentVMs('mount',id,{},vir,options);
+ assert.deepEqual(calls,[{cpu:2,ram:2048,id,action:'configure'},{id,action:'mount'}]);
+ for(state of ['running','paused','unknown'])for(const action of ['configure','mount'])await assert.rejects(persistentVMs(action,id,{cpu:2,ram:2048},vir,options),error=>error.outcome==='conflict');
+ assert.equal(calls.length,2);
+ state='shut off';options.vmSettings=async()=>{throw Object.assign(Error('Host rejected settings'),{stderr:JSON.stringify({outcome:'conflict',error:'VM identity changed'})});};
+ await assert.rejects(persistentVMs('configure',id,{cpu:2,ram:2048},vir,options),/Host rejected/);
+});
+
+test('Linux browser-console readiness requires its private VNC graphics, not another listener',async()=>{
+ const {browserConsoleConfigured}=await import('../scripts/persistent-vms.mjs');
+ assert.equal(browserConsoleConfigured("<graphics type='vnc'><listen type='none'/></graphics>"),true);
+ for(const xml of ["<graphics type='spice'><listen type='none'/></graphics>","<graphics type='vnc' port='5900'><listen type='address'/></graphics>","<graphics type='vnc'><listen type='address'/></graphics><graphics type='spice'><listen type='none'/></graphics>"])assert.equal(browserConsoleConfigured(xml),false);
+});

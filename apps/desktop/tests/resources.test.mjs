@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createResources } from '../scripts/resources.mjs';
+import path from 'node:path';
 function setup() {
  const calls = [], files = new Map();
  const resources = createResources({
@@ -20,7 +21,7 @@ test('network lifecycle emits isolated XML and removes only owned resource',asyn
  const {resources,calls,files}=setup();let row;
  const host=async(command,...args)=>{calls.push([command,...args]); if(command==='net-dumpxml')return `<name>${row.name}</name>`;return '';};
  row=await resources('POST','network',null,host);
- const xml=files.get('/fake/owned/network.xml');assert.match(xml,/<bridge/);assert.doesNotMatch(xml,/<(?:forward|ip|dhcp)\b/);
+ const xml=files.get(path.join('/fake/owned','network.xml'));assert.match(xml,/<bridge/);assert.doesNotMatch(xml,/<(?:forward|ip|dhcp)\b/);
  assert.deepEqual(await resources('GET','network'),[row]);
  await resources('DELETE','network',row.id,host);assert.deepEqual(await resources('GET','network'),[]);
  assert.ok(calls.some(c=>c[0]==='net-destroy'&&c[1]===row.id));

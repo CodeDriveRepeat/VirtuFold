@@ -1,19 +1,7 @@
-# Legacy preview retired
+# Install an operating system
 
-The in-memory HTML simulator has been removed. `index.html` is a retirement notice
-with a link to the real service; it cannot create machines or change VM state.
+Choose an ISO under Images or during VM creation. Open Virtual Machines, select Create, review the settings and choose Create and start installation. Install only to the new virtual disk. After installation, shut down, eject the ISO and start from disk.
 
-Use [the real manager](../apps/desktop/README.md):
+![Install an operating system](../docs/user/images/workflows/create-review.png)
 
-```sh
-cd apps/desktop
-npm ci
-npm run build
-npm start
-```
-
-The management UI loads inventory and performs operations through the live local
-service. A missing or failed backend produces an error, never a sample machine.
-The disconnected Tauri shell and Slint blank-machine experiment are retired too.
-Mocked regression tests and fictional-data documentation screenshots remain test
-and documentation fixtures only.
+[Illustrated user guides](../docs/user/README.md) · [Current features](../docs/features.md) · [Future features](../ROADMAP.md)

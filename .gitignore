@@ -6,6 +6,7 @@ __pycache__/
 *.py[cod]
 **/src-tauri/gen/
 **/test-evidence/
+.native-build/
 
 # Local agent roles and coding assistant instructions
 .agents/
@@ -24,3 +25,7 @@ __pycache__/
 CLAUDE.md
 .cursor/
 .cursorrules
+
+/PROJECT_OVERRIDES.md
+
+/docs/design/azure-vm-blade-menu-reference.png

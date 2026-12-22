@@ -1,2 +1,7 @@
-# UX design direction
-The proposed UX combines Command, Studio and Horizon concepts. Command is host dashboard; Studio is switchable card/table inventory; Horizon is VM workspace with tabbed detachable console and resizable inspector. Shared navigation: Overview, Virtual Machines, Storage, Networks, Backups, Settings. Windows 11 conventions, blue/violet accents, light/dark themes, accessible contrast, keyboard navigation, high DPI, persistent layout preferences. Basic/Advanced wizard modes; no raw QEMU arguments. Context actions reflect backend capabilities and VM state. Offline snapshots only while stopped; sharing off by default; explicit NAT opt-in; no silent TCG fallback. SQLCipher mandatory; recovery key flow never displays secrets by default. Mockup sequence: setup/compatibility, create wizard, hardware, snapshots, networks/storage, import, backup/recovery, security/preferences. Synthetic data only. Visual concepts are not working software or qualification evidence. No frontend implementation authorized.
+# VM pages
+
+Open Virtual Machines and choose a VM to see its page. Connect opens its screen. Configuration contains supported hardware settings; Installation media contains ISO controls. Shut down before changing devices.
+
+![VM pages](../user/images/workflows/vm-overview.png)
+
+[Illustrated user guides](../user/README.md) · [Current features](../features.md) · [Future features](../../ROADMAP.md)
