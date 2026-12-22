@@ -66,6 +66,8 @@ Abra la VM y **Connect**. Haga clic en la pantalla para enviar teclado y ratón.
 
 Si la pantalla conectada está negra, pulse **Wake display**. Si sigue negra después de reiniciar o cambiar la pantalla, pulse **Reconnect console**.
 
+Si el ratón es impreciso en una VM libvirt Linux existente, apáguela, seleccione **Connect → Update console input (requires shutdown)** y vuelva a iniciarla.
+
 ![Ver y controlar una VM](images/workflows/connect.png)
 
 ## 11. Ver desde otro equipo

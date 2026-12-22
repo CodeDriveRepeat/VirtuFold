@@ -11,6 +11,21 @@ async function createField(page:Page,label:string){
 async function reviewButton(page:Page,name:string){await page.getByRole('navigation',{name:'Create VM steps'}).getByRole('button',{name:'Review + create',exact:true}).click();return page.getByRole('button',{name,exact:true});}
 async function openVm(page:Page){await page.getByRole('button',{name:'test-machine',exact:true}).click();}
 
+for(const [state,managed] of [['shut off',true],['running',true],['shut off',false]] as const)test(`Linux console input update respects ownership and shutdown: ${state}/${managed}`,async({page})=>{
+ let pointer=false;const updates:string[]=[];
+ await page.route('**/api/**',route=>{const req=route.request(),url=req.url();
+  if(url.endsWith('/session'))return route.fulfill({json:{token:'test'}});
+  if(url.endsWith('/host/inventory'))return route.fulfill({json:{...host,direct:false,capabilities:contracts.libvirt,machines:managed?[]:[{...machine,state,managed:false,cpu:2,ram:2048,networks:[]}]}});
+  if(req.method()==='POST'){if(url.endsWith('/configure-console')){updates.push('configure-console');pointer=true;}return route.fulfill({json:{accepted:true}});}
+  return route.fulfill({json:managed?[{...machine,state,managed,remoteConsoleAvailable:true,consolePointerConfigured:pointer}]:[]});
+ });
+ await page.goto('/');await page.getByRole('button',{name:'Virtual Machines',exact:true}).click();await openVm(page);
+ const row=page.getByTestId('persistent-vm');await row.getByRole('navigation',{name:'test-machine sections'}).getByRole('button',{name:'Connect',exact:true}).click();
+ const update=page.getByRole('button',{name:'Update console input (requires shutdown)',exact:true});
+ if(state!=='shut off'||!managed){await expect(update).toHaveCount(0);expect(updates).toEqual([]);return;}
+ await update.click();await expect(update).toHaveCount(0);expect(updates).toEqual(['configure-console']);
+});
+
 test('Linux CPU/memory and retained installer controls follow stopped state and observed settings',async({page})=>{
  let cpu=2,ram=2048,media=false;const bodies:{action:string;body:Record<string,unknown>}[]=[];
  const inventory={...host,direct:false,capabilities:contracts.libvirt,networkModes:[]};

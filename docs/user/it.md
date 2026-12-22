@@ -66,6 +66,8 @@ Aprire la VM e **Connect**. Fare clic sullo schermo per inviare tastiera e mouse
 
 Se lo schermo connesso è nero, selezionare **Wake display**. Se rimane nero dopo un riavvio o un cambio dello schermo, selezionare **Reconnect console**.
 
+Se il mouse è impreciso in una VM libvirt Linux esistente, spegnerla, scegliere **Connect → Update console input (requires shutdown)** e riavviarla.
+
 ![Visualizzare e controllare una VM](images/workflows/connect.png)
 
 ## 11. Visualizzare da un altro computer

@@ -61,6 +61,12 @@ def apply(conn, state, data, api):
         if set(data) != {'id', 'action'}:
             raise ValueError('Unexpected browser console settings.')
         devices = root.find('devices')
+        if devices is None:
+            raise ValueError('VM device configuration is missing.')
+        if not any(device.get('type') == 'tablet' for device in devices.findall('input')):
+            if any(controller.get('model') == 'none' for controller in devices.findall("controller[@type='usb']")):
+                raise ValueError('USB is disabled for this VM. Enable a USB controller with a compatible host tool before configuring console input.')
+            ET.SubElement(devices, 'input', type='tablet', bus='usb')
         existing = devices.find("graphics[@type='vnc']")
         if existing is not None:
             if existing.find('listen') is None or existing.find('listen').get('type') != 'none':

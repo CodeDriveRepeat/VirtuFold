@@ -154,9 +154,25 @@ class SettingsTests(unittest.TestCase):
         root = self.defined()
         self.assertTrue(any(g.get("port") == "5900" for g in root.findall("devices/graphics[@type='spice']")))
         self.assertEqual(root.find("devices/graphics[@type='vnc']/listen").get('type'), 'none')
+        self.assertEqual(root.find("devices/input[@type='tablet']").get('bus'), 'usb')
         self.vm.XMLDesc.return_value = XML.replace('</devices>', '<graphics type="vnc" port="5901"/></devices>')
         self.conn.defineXMLFlags.reset_mock()
         with self.assertRaisesRegex(ValueError, 'Existing VNC listener'):
+            self.apply('configure-console')
+        self.conn.defineXMLFlags.assert_not_called()
+
+    def test_console_input_keeps_existing_tablet_and_rejects_disabled_usb_or_running_guest(self):
+        self.vm.XMLDesc.return_value = XML.replace('</devices>', '<input type="tablet" bus="virtio"/></devices>')
+        self.apply('configure-console')
+        self.assertEqual(len(self.defined().findall("devices/input[@type='tablet']")), 1)
+        self.assertEqual(self.defined().find("devices/input[@type='tablet']").get('bus'), 'virtio')
+        self.conn.defineXMLFlags.reset_mock()
+        self.vm.XMLDesc.return_value = XML.replace('</devices>', '<controller type="usb" model="none"/></devices>')
+        with self.assertRaisesRegex(ValueError, 'USB is disabled'):
+            self.apply('configure-console')
+        self.conn.defineXMLFlags.assert_not_called()
+        self.vm.isActive.return_value = True
+        with self.assertRaisesRegex(ValueError, 'Shut down'):
             self.apply('configure-console')
         self.conn.defineXMLFlags.assert_not_called()
 
