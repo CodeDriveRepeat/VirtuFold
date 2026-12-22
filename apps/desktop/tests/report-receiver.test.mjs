@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {reportReceiver} from '../../../native/tests/report-receiver.mjs';
+test('private guest reports reject unauthenticated and wrong-VM submissions and survive receiver restart',async t=>{
+ const directory=await mkdtemp(path.join(tmpdir(),'virtufold-reports-'));t.after(()=>rm(directory,{recursive:true,force:true}));
+ let receiver=await reportReceiver(directory,'owned-guest');t.after(()=>receiver.close());
+ const url=receiver.hostUri;
+ assert.equal((await fetch(url.replace(/\/[^/]+$/,'/wrong'),{method:'POST',body:'bootstrap-started'})).status,403);
+ assert.equal((await fetch(url,{method:'POST',body:JSON.stringify({id:'other',osCaption:'Windows 11'})})).status,400);
+ assert.equal(receiver.latest(),undefined);
+ assert.equal((await fetch(url,{method:'POST',body:'bootstrap-started'})).status,204);
+ assert.equal((await fetch(url,{method:'POST',body:'reporter-registered'})).status,204);
+ assert.equal(receiver.latest(),undefined);
+ const report={id:'owned-guest',osCaption:'Windows 11',bootTime:'first'};
+ assert.equal((await fetch(url,{method:'POST',body:JSON.stringify(report)})).status,204);assert.deepEqual(receiver.latest(),report);
+ receiver.reset();assert.equal(receiver.latest(),undefined);await receiver.close();
+ receiver=await reportReceiver(directory,'owned-guest');assert.ok(receiver.hostUri===url,'The private callback endpoint must persist across continuation');
+ assert.equal((await fetch(url,{method:'POST',body:JSON.stringify(report)})).status,204);assert.deepEqual(receiver.latest(),report);
+});

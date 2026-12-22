@@ -1,13 +1,20 @@
+import {describeLibvirtConsole,connectLibvirtConsole} from './libvirt-console.mjs';
+import {sshServerPrerequisite} from './console.mjs';
+import {RemoteConsoles} from './remote-console.mjs';
+import {IsoChooser} from './iso-chooser.mjs';
+import {hostDefaults} from './host-defaults.mjs';
 import {operationQueue,vmKeys} from './operations.mjs';
 import {contracts,requireOperation,failure,failureStatus} from './capabilities.mjs';
 import {direct} from './direct.mjs';
-const native = process.platform === 'win32' || process.platform === 'darwin';
+import {OsLibrary} from './os-library.mjs';
+import {selectedBackend} from './backend.mjs';
+const native = selectedBackend()==='direct';
 import { localPeer } from './local-peer.mjs';
 import { persistentVMs } from "./persistent-vms.mjs";
 import { temporaryVMs } from "./temporary-vms.mjs";
 import { resources } from "./resources.mjs";
 import http from "node:http";
-import { execFile } from "node:child_process";
+import { execFile,spawn } from "node:child_process";
 import { promisify } from "node:util";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -32,11 +39,15 @@ async function virsh(...args) {
 }
 const capabilities=native?contracts.direct:contracts.libvirt;
 const mutate = operationQueue();
+const osLibrary=new OsLibrary();
+const isoChooser=new IsoChooser();
+const consoles=new RemoteConsoles({origin,ownerKey:token,sshPrerequisite:sshServerPrerequisite(),describe:id=>native?direct('remote-console',id):describeLibvirtConsole(id),connectEndpoint:connectLibvirtConsole});
 const server = http.createServer(async (req, res) => {
   res.setHeader('X-Frame-Options','DENY');
-  res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'");
+  res.setHeader('Content-Security-Policy',`default-src 'self'; connect-src 'self' ws://127.0.0.1:${port}; img-src 'self' data: blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'`);
   res.setHeader('Cross-Origin-Resource-Policy','same-origin');
   const json = (status, data, outcome) => {
+    if(status===200 && req.url==="/api/host/inventory")data={...data,...hostDefaults()};
     if(status>=400)data={outcome:status===403?'denied':status===405||status===404?'unsupported':'failed',...data};
     else if(req.method!=='GET')data={...(data && typeof data==='object'?data:{result:data}),outcome:outcome||'succeeded'};
     res.writeHead(status, {
@@ -53,11 +64,32 @@ const server = http.createServer(async (req, res) => {
     return json(403, { error: "Local requests only" });
   try {
     if (req.url?.startsWith('/api/')) {
-      if (native ? req.headers["x-virtufold-key"] !== token : !(await localPeer(req.socket))) return json(403,{error:'The browser and VirtuFold must use the same Linux account.'});
+      if ((process.platform==='linux'&&!(await localPeer(req.socket))&&!consoles.viewerAccess(req.url,req.headers['x-virtufold-key']))||(native&&process.platform!=='linux'&&req.headers['x-virtufold-key']!==token&&!consoles.viewerAccess(req.url,req.headers['x-virtufold-key']))) return json(403,{error:native?'Open VirtuFold with a valid launch or viewing link.':'The browser and VirtuFold must use the same Linux account.'});
       if (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin')
         return json(403,{error:'Open VirtuFold directly.'});
       if (req.method !== 'GET' && req.headers.origin !== origin)
         return json(403,{error:'Invalid request origin'});
+    }
+    if(req.url?.startsWith('/api/console/')){const result=await consoles.request(req);if(result)return json(200,result);return json(404,{error:'Unknown console operation'});}
+    if(req.url?.startsWith('/api/iso-chooser')){
+      if(req.method==='GET'&&req.url==='/api/iso-chooser'){
+        const state=await isoChooser.snapshot(),library=await osLibrary.snapshot();
+        return json(200,{...state,files:[...state.files,...library.downloads.filter(d=>d.status==='ready'&&d.file).map(d=>({file:d.file,name:d.name+' '+d.version+' (verified download)'}))]});
+      }
+      if(req.method!=='POST'||!['/api/iso-chooser/browse','/api/iso-chooser/remember'].includes(req.url))return json(405,{error:'Unavailable ISO chooser operation'});
+      if(req.headers['x-virtufold-token']!==token)return json(403,{error:'Invalid request token'});
+      let body='';req.setEncoding('utf8');for await(const chunk of req){body+=chunk;if(body.length>8192)return json(413,{error:'Request too large'});}
+      const data=JSON.parse(body||'{}');
+      return json(200,req.url.endsWith('/browse')?await isoChooser.browse():await isoChooser.remember(data.file));
+    }
+    if(req.url?.startsWith('/api/os-library')){
+      if(req.method==='GET'&&req.url==='/api/os-library')return json(200,await osLibrary.snapshot());
+      if(req.method==='GET'&&req.url==='/api/os-library/catalog')return json(200,{releases:await osLibrary.catalog()});
+      const cancel=req.url.match(/^\/api\/os-library\/([a-f0-9-]{36})\/cancel$/);
+      if(req.method!=='POST'||(!cancel&&req.url!=='/api/os-library/download'))return json(405,{error:'Unavailable ISO library operation'});
+      if(req.headers['x-virtufold-token']!==token)return json(403,{error:'Invalid request token'});
+      let body='';req.setEncoding('utf8');for await(const chunk of req){body+=chunk;if(body.length>8192)return json(413,{error:'Request too large'});}
+      return json(200,cancel?osLibrary.cancel(cancel[1]):await osLibrary.start(JSON.parse(body||'{}').id),'pending');
     }
     if(native){
       if(req.method==='GET'){
@@ -65,14 +97,16 @@ const server = http.createServer(async (req, res) => {
         if(req.url==='/api/host/inventory')return json(200,await direct('inventory'));
         if(req.url==='/api/persistent-vms')return json(200,await direct('list'));
       }
-      const route=req.url.match(/^\/api\/(?:persistent-vms|vms)\/([a-f0-9-]{36})\/(start|shutdown|reboot|eject|remove)$/);
-      if(req.method==='POST' && (route||req.url==='/api/persistent-vms') && req.headers['x-virtufold-token']===token){
+      const networkRoute=req.url.match(/^\/api\/host\/(network|remove-network|vnet|remove-vnet|subnet|remove-subnet|disk|attach|detach|remove-disk|nic|update-nic|remove-nic|attach-nic|detach-nic)$/);
+      const route=req.url.match(/^\/api\/(?:persistent-vms|vms)\/([a-f0-9-]{36})\/(start|shutdown|reboot|console|configure|rdp|mount|eject|remove)$/);
+      if(req.method==='POST' && (route||networkRoute||req.url==='/api/persistent-vms') && req.headers['x-virtufold-token']===token){
         let body='';
         req.setEncoding('utf8');
         for await(const chunk of req){body+=chunk;if(body.length>8192)return json(413,{error:'Request too large'})}
-        const action=route?.[2]||'create';
-        requireOperation(capabilities,'vm',action);
-        return json(200,await mutate(()=>direct(action,route?.[1],JSON.parse(body||'{}')), ...vmKeys(action,route?.[1])), ['start','shutdown','reboot'].includes(action)?'pending':'succeeded');
+        const action=networkRoute?.[1]||route?.[2]||'create';
+        requireOperation(capabilities,networkRoute?'host':'vm',action);
+        const data=JSON.parse(body||'{}');
+        return json(200,await mutate(()=>direct(action,route?.[1],data), ...vmKeys(action,route?.[1]||(['attach','detach','attach-nic','detach-nic'].includes(action)?data.id:undefined))), ['start','shutdown','reboot'].includes(action)?'pending':'succeeded');
       }
       if(req.url.startsWith('/api/'))return json(405,{error:'Unavailable on this backend'});
     }
@@ -116,7 +150,7 @@ const server = http.createServer(async (req, res) => {
         ['attach','detach'].includes(host[1]) && 'vm:'+data.id)));
     }
     const persistent = req.url?.match(
-      /^\/api\/persistent-vms(?:\/([a-f0-9-]{36})\/(start|shutdown|reboot|console|eject|remove))?$/,
+      /^\/api\/persistent-vms(?:\/([a-f0-9-]{36})\/(start|shutdown|reboot|console|configure|configure-console|rdp|mount|eject|remove))?$/,
     );
     if (persistent) {
       requireOperation(capabilities,"vm",req.method==="GET"?"list":persistent[2]||"create");
@@ -209,22 +243,28 @@ const server = http.createServer(async (req, res) => {
       return json(200, rows);
     }
     const match = req.url?.match(
-      /^\/api\/vms\/([a-f0-9-]{36})\/(start|shutdown)$/,
+      /^\/api\/vms\/([a-f0-9-]{36})\/(start|shutdown|console)$/,
     );
     if (match && req.method === "POST") {
       if (req.headers["x-virtufold-token"] !== token)
         return json(403, { error: "Invalid session" });
       requireOperation(capabilities,"vm",match[2]);
-      await mutate(() => virsh(match[2], match[1]), ...vmKeys(match[2],match[1]));
+      await mutate(async()=>{
+        if(match[2]!=='console')return virsh(match[2],match[1]);
+        const state=await virsh('domstate',match[1]);if(state!=='running')throw Error('Start the VM before opening its console.');
+        const viewer=spawn('/usr/bin/virt-viewer',['--connect','qemu:///system',match[1]],{stdio:'ignore',detached:true});
+        await new Promise((resolve,reject)=>{viewer.once('spawn',resolve);viewer.once('error',reject);});viewer.unref();
+      }, ...vmKeys(match[2],match[1]));
       return json(200, { accepted: true }, "pending");
     }
     if (req.url?.startsWith("/api/"))
       return json(404, { error: "Unknown operation" });
     if (req.method !== "GET") return json(405, { error: "Method not allowed" });
     const pathname = decodeURIComponent(new URL(req.url, origin).pathname);
+    const viewerPage=/^\/console\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(pathname);
     const file = path.resolve(
       root,
-      "." + (pathname === "/" ? "/index.html" : pathname),
+      "." + (pathname === "/"||viewerPage ? "/index.html" : pathname),
     );
     if (!file.startsWith(root + path.sep))
       return json(403, { error: "Invalid path" });
@@ -246,6 +286,7 @@ const server = http.createServer(async (req, res) => {
     json(failureStatus[result.outcome]||500,result);
   }
 });
+consoles.attach(server);
 function openBrowser() {
   const url = native ? origin + "/#" + token : origin;
   const [bin, args] =

@@ -1,0 +1,117 @@
+name: Native Linux and macOS installer checks
+on:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - name: Extract exact requested source
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > "$RUNNER_TEMP/source.tar.gz"
+          tar xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 26.15.1
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: bash packaging/linux.sh
+      - name: Install exact package and check ordinary-user workflows
+        run: |
+          set -euo pipefail
+          package=$(find installers -name '*.deb' -type f | head -1)
+          sudo apt-get update
+          sudo apt-get install -y "./$package"
+          testhome=/tmp/virtufold-linux-qualification-20261221/home
+          mkdir -p "$testhome" test-evidence/linux-installed
+          set +e
+          HOME="$testhome" node ../../native/tests/linux-installed.mjs
+          status=$?
+          set -e
+          cp "$testhome/evidence/result.json" test-evidence/linux-installed/
+          find "$testhome/evidence" -name '*.png' -exec cp {} test-evidence/linux-installed/ \;
+          if [ "$status" -eq 0 ]; then sudo apt-get remove -y virtufold; fi
+          exit "$status"
+      - name: Record checksums
+        if: always()
+        run: node scripts/build-evidence.mjs installers
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: VirtuFold-native-ubuntu-24.04-${{ github.sha }}
+          path: |
+            apps/desktop/installers/**
+            apps/desktop/test-evidence/linux-installed/*.json
+            apps/desktop/test-evidence/linux-installed/*.png
+          if-no-files-found: warn
+          retention-days: 30
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - name: Extract exact requested source
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > "$RUNNER_TEMP/source.tar.gz"
+          tar xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 26.15.1
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install chromium --only-shell
+      - name: Build native package and exercise its bundled QEMU
+        run: bash packaging/macos.sh
+      - name: Install exact package and run ordinary-user acceptance
+        run: |
+          set -euo pipefail
+          test ! -e /Applications/VirtuFold.app
+          package=$(find installers -name '*.pkg' -type f | head -1)
+          test -n "$package"
+          sudo installer -pkg "$package" -target /
+          testhome=$(mktemp -d /tmp/virtufold-macos-accept-XXXXXX)
+          mkdir -p test-evidence/macos-installed
+          set +e
+          HOME="$testhome" node ../../native/tests/linux-installed.mjs
+          status=$?
+          set -e
+          cp "$testhome/evidence/result.json" test-evidence/macos-installed/
+          find "$testhome/evidence" -name '*.png' -exec cp {} test-evidence/macos-installed/ \;
+          if [ "$status" -eq 0 ]; then
+            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' /Applications/VirtuFold.app/Contents/Info.plist)" = org.codedriverepeat.virtufold
+            sudo rm -rf /Applications/VirtuFold.app
+            sudo pkgutil --forget org.codedriverepeat.virtufold
+          fi
+          exit "$status"
+      - name: Record package checksums and scoped build observations
+        if: always()
+        run: node scripts/build-evidence.mjs installers
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: VirtuFold-native-${{ matrix.os }}-${{ github.sha }}
+          path: |
+            apps/desktop/installers/**
+            apps/desktop/test-evidence/macos-installed/*.json
+            apps/desktop/test-evidence/macos-installed/*.png
+          if-no-files-found: warn
+          retention-days: 30

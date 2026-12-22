@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import http from 'node:http';
 
 // Dedicated port and fresh process: tests never call a real host mutation.
-test('HTTP boundary rejects unauthorized mutations and serves the built UI', { timeout: 15000 }, async () => {
+test('Linux HTTP boundary rejects unauthorized mutations and serves the built UI', { timeout: 15000,skip:process.platform!=='linux'?'Requires Linux libvirt routes and same-user socket authorization':false }, async () => {
  const child = spawn(process.execPath, ['scripts/serve.mjs', '--no-open'], { env: { ...process.env, VIRTUFOLD_PORT: '1439' }, stdio: ['ignore', 'pipe', 'pipe'] });
  try {
   await Promise.race([once(child.stdout, 'data'), once(child, 'exit').then(() => { throw new Error('Server exited before startup'); })]);

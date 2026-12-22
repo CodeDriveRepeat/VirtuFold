@@ -24,16 +24,18 @@ async function initialize(binary,id,firmware){
   child.once('close',()=>{clearTimeout(timer);if(ready&&!failed)resolve();else reject(failed||Error(stderr.trim()||'QEMU could not initialize'))});
  });
 }
+const whpxHelp='Enable CPU virtualization (Intel VT-x / AMD-V) in UEFI, then enable Windows Hypervisor Platform in Turn Windows features on or off and restart Windows. WHPX also requires a compatible x64 host and QEMU build.';
+const unavailable=(id,reason)=>({id,available:false,reason:(reason||'QEMU initialization failed')+(id==='whpx'?' '+whpxHelp:'')});
 export async function probeAccelerators(binary,firmware=[],options={}){
  const run=options.run||promisify(execFile), check=options.initialize||initialize;
  const ids=candidates(options.platform,options.arch);
  let supported;
  try{supported=(await run(binary,['-accel','help'],{timeout:10000,maxBuffer:16384,windowsHide:true})).stdout.split(/\s+/)}
- catch(error){return ids.map(id=>({id,available:false,reason:error.message}))}
+ catch(error){return ids.map(id=>unavailable(id,error.message))}
  return Promise.all(ids.map(async id=>{
-  if(!supported.includes(id))return {id,available:false,reason:'This QEMU build does not include this accelerator'};
-  try{await check(binary,id,firmware);return {id,available:true,reason:id==='tcg'?'Software emulation; slower than hardware acceleration':''}}
-  catch(error){return {id,available:false,reason:error.message}}
+  if(!supported.includes(id))return unavailable(id,'This QEMU build does not include this accelerator.');
+  try{await check(binary,id,firmware);return {id,available:true,reason:id==='tcg'?'Software emulation; slower than hardware acceleration':id==='whpx'?'Windows Hypervisor Platform initialized successfully. Hardware acceleration is available.':'Hardware acceleration initialized successfully.'}}
+  catch(error){return unavailable(id,error.message)}
  }));
 }
 export async function requireAccelerator(binary,id,firmware=[]){

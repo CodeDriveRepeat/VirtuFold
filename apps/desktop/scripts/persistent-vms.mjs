@@ -46,6 +46,10 @@ export function validate(config) {
   }
 }
 
+export function browserConsoleConfigured(xml){
+ return [...xml.matchAll(/<graphics\b[^>]*\btype=['"]vnc['"][^>]*>([\s\S]*?)<\/graphics>/g)].some(([,body])=>/<listen\b[^>]*\btype=['"]none['"]/.test(body));
+}
+
 async function save(file, row) {
   const temp = file + '.tmp';
   await writeFile(temp, JSON.stringify(row), { mode: 0o600 });
@@ -122,7 +126,7 @@ async function create(config, vir, registry) {
         <disk type='file' device='disk'><driver name='qemu' type='qcow2'/><source file='${encode(disk)}'/><target dev='vda' bus='virtio'/></disk>
         <disk type='file' device='cdrom'><driver name='qemu' type='raw'/><source file='${encode(media)}'/><target dev='sda' bus='sata'/><readonly/></disk>
         <interface type='network'><source network='${encode(network)}'/><model type='virtio'/></interface>
-        <graphics type='spice' autoport='yes' listen='127.0.0.1'/><video><model type='vga'/></video>
+        <graphics type='vnc'><listen type='none'/></graphics><video><model type='vga'/></video>
         ${serial}
       </devices></domain>`;
 
@@ -148,6 +152,8 @@ export async function persistentVMs(action, id, data, vir, options = {}) {
   const registry = options.registry || defaultRegistry;
   const storageCheck = options.storageCheck || (async (paths, owner) => promisify(execFile)(
     '/usr/bin/python3', [fileURLToPath(new URL('./host.py', import.meta.url)), 'storage-check', JSON.stringify({paths,owner})], {timeout:30000}));
+  const vmSettings = options.vmSettings || (async data => JSON.parse((await promisify(execFile)(
+    '/usr/bin/python3', [fileURLToPath(new URL('./host.py', import.meta.url)), 'vm-settings', JSON.stringify(data)], {timeout:30000})).stdout));
   await mkdir(registry, { recursive: true, mode: 0o700 });
   if (action === "create") return create(data, vir, registry);
   async function inspect(key) {
@@ -159,9 +165,14 @@ export async function persistentVMs(action, id, data, vir, options = {}) {
     if (row.id !== key || (await vir("domname", key)) !== row.name)
       throw operationError("conflict","VM identity changed");
     const devices = await vir("domblklist", key, "--inactive");
+    const info = await vir('dominfo', key);
+    const cpu = info.match(/^CPU\(s\):\s+(\d+)/m);
+    const ram = info.match(/^Max memory:\s+(\d+) KiB/m);
     return {
       ...row,
+      ...(cpu && ram ? {cpu:Number(cpu[1]),ram:Number(ram[1])/1024} : {}),
       state: await vir("domstate", key),
+      remoteConsoleAvailable: browserConsoleConfigured(await vir('dumpxml',key)),
       media: devices.includes(row.iso),
     };
   }
@@ -213,6 +224,10 @@ export async function persistentVMs(action, id, data, vir, options = {}) {
     return {accepted:true};
   }
   const row = await inspect(id);
+  if (['configure','mount','configure-console'].includes(action)) {
+    if (row.state !== 'shut off') throw operationError('conflict', 'Shut down the VM first.');
+    return vmSettings({...data,id,action});
+  }
   if (action === "console") {
     const viewer = spawn(
       "/usr/bin/virt-viewer",

@@ -8,7 +8,7 @@ export function monitor(child, timeout=30000) {
   failure ??= error;
   pending?.finish(failure);
  }
- function wait(command){
+ function wait(command,args){
   if(failure)return Promise.reject(failure);
   if(pending)return Promise.reject(operationError('conflict','QEMU monitor is busy'));
   return new Promise((resolve,reject)=>{
@@ -21,7 +21,7 @@ export function monitor(child, timeout=30000) {
     else resolve(value);
    }
    pending={id,finish};
-   if(command)child.stdin.write(JSON.stringify({execute:command,id})+'\n');
+   if(command)child.stdin.write(JSON.stringify({execute:command,id,...(args?{arguments:args}:{})})+'\n');
   });
  }
  child.stderr.on('data',data=>{reason=(reason+data).slice(-1024)});
@@ -43,6 +43,8 @@ export function monitor(child, timeout=30000) {
   }
  });
  return {
+  async execute(command,args){return wait(command,args);},
+  async quit(){return wait('quit');},
   get error(){return failure?.message},
   async status(){
    const status=await wait('query-status');

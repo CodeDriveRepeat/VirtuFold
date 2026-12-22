@@ -21,7 +21,9 @@ test('candidate evidence binds exact bytes and rejects missing identity or symli
     assert.equal(observed.releaseApproved,false);
     assert.match(await readFile(join(output,'SHA256SUMS'),'utf8'),/test.deb/);
     assert.match(JSON.parse(await readFile(join(output,'npm.spdx.json'),'utf8')).comment,/not a complete/);
-    await symlink(join(output,'test.deb'),join(output,'extra.deb'));
+    // Directory junctions exercise the same rejection without requiring the
+    // Windows privilege for file symlinks. Never traverse the fixture link.
+    await symlink(process.platform==='win32'?root:join(output,'test.deb'),join(output,'extra.deb'),process.platform==='win32'?'junction':'file');
     await assert.rejects(buildEvidence(root,output,'a'.repeat(64)),/Symlink/);
   } finally {await rm(root,{recursive:true,force:true});}
 });

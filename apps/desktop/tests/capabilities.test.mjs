@@ -9,8 +9,8 @@ test('both backend contracts expose implemented operations and reject unsupporte
    assert.doesNotThrow(()=>requireOperation(capabilities,'vm',action));
   assert.throws(()=>requireOperation(capabilities,'vm','snapshot'),error=>error.outcome==='unsupported');
  }
- assert.throws(()=>requireOperation(contracts.direct,'host','disk'),error=>error.outcome==='unsupported');
- assert.throws(()=>requireOperation(contracts.direct,'vm','console'),error=>error.outcome==='unsupported');
+ assert.doesNotThrow(()=>requireOperation(contracts.direct,'host','disk'));
+ assert.doesNotThrow(()=>requireOperation(contracts.direct,'vm','console'));
  assert.throws(()=>validate({guestProfile:'windows11'}),error=>error.outcome==='unsupported');
 });
 test('backend errors retain typed outcomes and legacy error text',()=>{

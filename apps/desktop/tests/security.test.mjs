@@ -15,7 +15,7 @@ test('peer ownership requires established client-side loopback socket and exact 
 test('peer validation rejects nonloopback and incomplete sockets',async()=>{
  for(const socket of [{remoteAddress:'192.0.2.1',remotePort:50000,localPort:1444},{remoteAddress:'127.0.0.1'},{remoteAddress:'::1',remotePort:50000,localPort:1444}])assert.equal(await localPeer(socket),false);
 });
-test('HTTP defensive headers and request authorization reject invalid inputs', {timeout:15000}, async()=>{
+test('Linux HTTP defensive headers and same-user authorization reject invalid inputs', {timeout:15000,skip:process.platform!=='linux'?'Requires Linux /proc socket ownership; native launch-key boundary is tested separately':false}, async()=>{
  const base='http://127.0.0.1:1444';
  const child=spawn(process.execPath,['scripts/serve.mjs','--no-open'],{env:{...process.env,VIRTUFOLD_PORT:'1444'},stdio:['ignore','pipe','pipe']});
  try {

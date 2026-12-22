@@ -1,2 +1,7 @@
-# UX continuation
-Tracking: #5. Unified Command dashboard, Studio library, Horizon workspace. Remaining screens: network, storage, import, backup/recovery, security/encryption, preferences. Design tokens proposed: semantic surface/text/status/accent, blue/violet, light/dark, 4px spacing grid, keyboard focus and high DPI. State-aware controls: offline snapshots only, isolated default, NAT explicit, no silent fallback, no raw QEMU arguments, recovery secrets hidden. Prototype with synthetic data; test create/boot, console, safe stop, failed launch recovery and sharing revocation. Visual artifacts and usability tests pending. No production frontend.
+# VM pages
+
+Open Virtual Machines and choose a VM to see its page. Connect opens its screen. Configuration contains supported hardware settings; Installation media contains ISO controls. Shut down before changing devices.
+
+![VM pages](../user/images/workflows/vm-overview.png)
+
+[Illustrated user guides](../user/README.md) · [Current features](../features.md) · [Future features](../../ROADMAP.md)
