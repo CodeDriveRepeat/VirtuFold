@@ -22,8 +22,8 @@ const result={host:mac?'macOS '+process.arch:'Ubuntu 24.04 WSL2 x64',backend:'di
 let token,browser,id,vnet,nic,disk;
 async function api(route,body){const response=await fetch(base+route,{...(body?{method:'POST',body:JSON.stringify(body)}:{}),headers:{Origin:base,'Content-Type':'application/json','X-VirtuFold-Key':token??'','X-VirtuFold-Token':token??''}});const data=await response.json();assert.ok(response.ok,data.error);return data;}
 async function stopOwned(key){
- if(mac){const {execFile}=await import('node:child_process');const {promisify}=await import('node:util');const exec=promisify(execFile);const all=(await exec('/bin/ps',['-axo','pid=,ppid=,command='])).stdout.split('\n').map(line=>line.match(/^\s*(\d+)\s+(\d+)\s+(.+)$/)).filter(Boolean);const matches=all.filter(row=>row[3].startsWith(app+'/Resources/qemu/qemu-system-x86_64 ')&&new RegExp('(?:^|\\s)-uuid\\s+'+key+'(?:\\s|$)').test(row[3]));assert.ok(matches.length<=1);for(const row of matches){const parent=all.find(p=>p[1]===row[2]);assert.ok(parent?.[3].includes(app+'/Resources/scripts/supervisor.mjs'));const now=(await exec('/bin/ps',['-p',row[1],'-o','command='])).stdout.trim();assert.equal(now,row[3]);process.kill(Number(row[1]),'SIGTERM');}for(let i=0;i<100;i++){try{await access(path.join(home,'VMs/VirtuFold',key,'running.lock'));await delay(100);}catch{return;}}throw Error('Owned supervisor did not release lock');}
- const executable=await realpath('/usr/bin/qemu-system-x86_64');
+ if(mac){const {execFile}=await import('node:child_process');const {promisify}=await import('node:util');const exec=promisify(execFile);const all=(await exec('/bin/ps',['-ww','-axo','pid=,ppid=,command='])).stdout.split('\n').map(line=>line.match(/^\s*(\d+)\s+(\d+)\s+(.+)$/)).filter(Boolean);const matches=all.filter(row=>row[3].startsWith(app+'/Resources/qemu/qemu-system-x86_64 ')&&new RegExp('(?:^|\\s)-uuid\\s+'+key+'(?:\\s|$)').test(row[3]));assert.ok(matches.length<=1);for(const row of matches){const parent=all.find(p=>p[1]===row[2]);assert.ok(parent?.[3].includes(app+'/Resources/scripts/supervisor.mjs'));const now=(await exec('/bin/ps',['-p',row[1],'-o','command='])).stdout.trim();assert.equal(now,row[3]);process.kill(Number(row[1]),'SIGTERM');}for(let i=0;i<100;i++){try{await access(path.join(home,'VMs/VirtuFold',key,'running.lock'));await delay(100);}catch{return;}}throw Error('Owned supervisor did not release lock');}
+ const executable=await realpath('/opt/virtufold/qemu/qemu-system-x86_64').catch(()=>realpath('/usr/bin/qemu-system-x86_64'));
  const matches=[];
  for(const pid of await readdir('/proc')){if(!/^\d+$/.test(pid))continue;try{const args=(await readFile('/proc/'+pid+'/cmdline')).toString().split('\0');if(args[args.indexOf('-uuid')+1]===key&&args.includes('-uuid'))matches.push({pid,args});}catch{}}
  assert.ok(matches.length<=1,'Ambiguous exact VM process');
@@ -33,7 +33,7 @@ async function stopOwned(key){
 }
 try{
  const sourceRoot=new URL('../../apps/desktop/',import.meta.url);let installedFiles=0;
- const compare=async(source,target)=>{for(const entry of await readdir(source,{withFileTypes:true})){if(entry.name==='__pycache__'||/\.py[co]$/.test(entry.name))continue;const from=new URL(entry.name+(entry.isDirectory()?'/':''),source);const to=path.join(target,entry.name);if(entry.isDirectory())await compare(from,to);else if(entry.isFile()){assert.deepEqual(await readFile(to),await readFile(from),'Installed file mismatch: '+entry.name);installedFiles++;}else throw Error('Unexpected source link');}};
+ const compare=async(source,target)=>{for(const entry of await readdir(source,{withFileTypes:true})){if(entry.name==='__pycache__'||/\.py[co]$/.test(entry.name))continue;const from=new URL(entry.name+(entry.isDirectory()?'/':''),source);const to=path.join(target,entry.name);if(entry.isDirectory())await compare(from,to);else if(entry.isFile()){assert.ok((await readFile(to)).equals(await readFile(from)),'Installed file mismatch: '+entry.name);installedFiles++;}else throw Error('Unexpected source link');}};
  for(const folder of ['scripts','dist','node_modules/ws'])await compare(new URL(folder+'/',sourceRoot),path.join(mac?app+'/Resources':'/opt/virtufold',folder));
  await compare(new URL('../../docs/user/',import.meta.url),path.join(mac?app+'/Resources':'/opt/virtufold',mac?'user':'help'));result.installedFilesVerified=installedFiles;
  if(!ready)await Promise.race([once(service.stdout,'data'),exited.then(()=>{throw Error(diagnostic);})]);if(mac){for(let i=0;i<100;i++){try{token=new URL(JSON.parse(await readFile(path.join(home,'launch.private.json'),'utf8')).url).hash.slice(1);break;}catch{await delay(100);}}}else({token}=await api('/api/session'));assert.match(token,/^[a-f0-9]{64}$/);
@@ -43,6 +43,7 @@ try{
  ({id:nic}=await api('/api/host/nic',{name:'InstallerNic',model:'e1000e',network:'Offline'}));
  ({name:disk}=await api('/api/host/disk',{size:1}));assert.ok(disk);
  ({id}=await api('/api/persistent-vms',{name:'InstalledLinuxHost',guestProfile:'windows10-uefi',iso,cpu:2,ram:2048,size:32,network:'Offline',accelerator:'tcg'}));
+ result.ownedVmId=id;
  let vm=(await api('/api/persistent-vms')).find(v=>v.id===id);
  await api('/api/persistent-vms/'+id+'/configure',{cpu:2,ram:2048,rdpPort:null,hardware:{...vm.hardware,tpm:'tpm-crb'}});
  const state=await readFile(path.join(home,'VMs/VirtuFold',id,'tpm-state/tpm2-00.permall'));assert.ok(state.length);

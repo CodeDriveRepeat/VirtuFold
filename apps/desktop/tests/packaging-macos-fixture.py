@@ -28,13 +28,14 @@ with tempfile.TemporaryDirectory(prefix='virtufold-macos-fixture-') as temporary
         'cp': '#!/bin/sh\nif [ "${FAIL_COPY:-0}" = 1 ]; then exit 7; fi\nexec /bin/cp "$@"\n',
         'codesign': '#!/bin/sh\nexit 0\n',
         'install_name_tool': '#!/bin/sh\nexit 0\n',
+        'otool': '#!/bin/sh\nexit 0\n',
         'dylibbundler': '#!/bin/sh\nwhile [ "$1" != -d ]; do shift; done\nshift\nprintf fixture > "$1/fixture.dylib"\n',
         'curl': '#!/bin/sh\nwhile [ "$1" != -o ]; do shift; done\nshift\nprintf fixture > "$1"\n',
         'pkgbuild': '#!/bin/sh\nshift\nroot=$1\nfor arg do output=$arg; done\nfind "$root" -type f | sed "s|$root/||" > "$output"\n',
     }
     for name, script in commands.items():
         p = app / 'fake-bin' / name; p.write_text(script); p.chmod(0o755)
-    env = {**os.environ, 'PATH': str(app / 'fake-bin') + ':' + os.environ['PATH'], 'TMPDIR': str(app / 'tmp'), 'FIXTURE_PREFIX': str(prefix)}
+    env = {**os.environ, 'PATH': str(app / 'fake-bin') + ':' + os.environ['PATH'], 'TMPDIR': str(app / 'tmp'), 'FIXTURE_PREFIX': str(prefix), 'VIRTUFOLD_MACOS_QEMU_PREFIX': str(prefix)}
     for failure in ['1', '0', '0']:
         result = subprocess.run(['bash', 'packaging/macos.sh'], cwd=app, env={**env, 'FAIL_COPY': failure}, capture_output=True, text=True)
         if (result.returncode != 0) != (failure == '1'): raise RuntimeError(result.stderr)
