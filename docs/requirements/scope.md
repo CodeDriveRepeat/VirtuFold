@@ -1,5 +1,7 @@
-# VirtuFold preliminary scope
+# Computer requirements
 
-> Historical/versioned record: original decisions, dates and verification statuses below are preserved. Read [current documentation status](../README.md) for implemented behavior and later evidence; this record is not current release approval.
+Choose an installer for your host architecture from the release assets. Windows uses available WHPX acceleration; Intel Macs use available HVF. Apple Silicon currently runs x86-64 guests through slower software emulation. Linux keeps existing libvirt VMs and offers a separate VirtuFold (QEMU) launcher.
 
-Free open-source desktop and headless virtualization. Windows 11 Home and Pro first; KVM later. VM creation, lifecycle, console, offline snapshots, migration, storage, networking, guest integration, UEFI and TPM are targets subject to feasibility. No containers, mandatory accounts, telemetry or paid feature gates. License selection pending. Qualification disabled.
+![Computer requirements](../user/images/workflows/lab-overview.png)
+
+[Illustrated user guides](../user/README.md) · [Current features](../features.md) · [Future features](../../ROADMAP.md)

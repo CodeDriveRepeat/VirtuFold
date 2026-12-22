@@ -1,60 +1,11 @@
 {
-  "capturedAt": "2026-12-20T20:35:51.353Z",
-  "application": "VirtuFold",
-  "release": "0.3.2-beta.1",
-  "installerSha256": "c68b34285f490c87d09ff2a6d5438116a277a609d453c5de39b08a13394d72fb",
-  "installerSource": "ec73092d5873a7cd478d6ab515165bb9c6cfe001376e8e627af5341d0d8ebdc3",
-  "backend": "libvirt",
-  "fixtureResponses": false,
-  "apiMutationsAllowed": false,
-  "ordinaryUser": 1000,
-  "inventoryBefore": {
-    "machines": 18,
-    "networks": 5
-  },
-  "inventoryAfter": {
-    "machines": 18,
-    "networks": 5
-  },
-  "viewport": {
-    "width": 1440,
-    "height": 900
-  },
   "images": [
-    {
-      "file": "overview.png",
-      "sha256": "037fa9ccec32da29ae3234145d0524621ec09ae65fbf2d12e2c123f534bdd593",
-      "bytes": 132912,
-      "width": 1440,
-      "height": 900
-    },
-    {
-      "file": "vms.png",
-      "sha256": "4a2be909282c738c309ddaa818aa2600f111ab7a353ebe45105204c8418b28ba",
-      "bytes": 115369,
-      "width": 1440,
-      "height": 900
-    },
-    {
-      "file": "networks.png",
-      "sha256": "c880b8a83c15e711dbbf0cd472c6d0eea6a7706c6c487a007a19a199f3fa9356",
-      "bytes": 104156,
-      "width": 1440,
-      "height": 900
-    },
-    {
-      "file": "disks.png",
-      "sha256": "c876a6b278c867aecf6a6d1b5097037c4002c11685457bd56d7c65e5ddaf985b",
-      "bytes": 94165,
-      "width": 1440,
-      "height": 900
-    },
-    {
-      "file": "settings.png",
-      "sha256": "fd35c990b9914ce59f0c59437cce7544aab71007a81bc373a27371dc2e8b31eb",
-      "bytes": 41644,
-      "width": 1440,
-      "height": 900
-    }
+    "disks.png",
+    "networks.png",
+    "overview.png",
+    "settings.png",
+    "vms.png",
+    "windows-vm-blade.png",
+    "windows11-desktop.png"
   ]
 }

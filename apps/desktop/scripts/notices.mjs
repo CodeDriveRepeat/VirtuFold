@@ -1,4 +1,4 @@
-import { readFile, readdir, mkdir, writeFile, copyFile } from 'node:fs/promises';
+import { readFile, readdir, mkdir, writeFile, copyFile, cp } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -18,6 +18,11 @@ export async function generateNotices(root) {
       // The npm package contains only SPDX metadata; retain its matching upstream terms too.
       licenses = await Promise.all(['MIT', 'APACHE'].map(name => readFile(join(root, '../../licenses/third-party', `tauri-plugin-store-2.5.1-LICENSE-${name}`), 'utf8')));
       licenses.unshift(await readFile(join(dir, 'LICENSE.spdx'), 'utf8'));
+    }
+    if (pkg.name === '@novnc/novnc' && pkg.version === '1.7.0') {
+      const licenseNames=(await readdir(join(dir,'docs'))).filter(name=>name.startsWith('LICENSE.'));
+      licenses=await Promise.all(licenseNames.map(name=>readFile(join(dir,'docs',name),'utf8')));
+      await cp(dir,join(root,'dist/third-party-sources/noVNC'),{recursive:true});
     }
     if (!licenses.length || licenses.some(text => !text.trim())) throw new Error(`Missing license text: ${path}`);
     packages.push({ name: pkg.name, version: pkg.version, license: pkg.license, resolved: pinned.resolved, integrity: pinned.integrity });

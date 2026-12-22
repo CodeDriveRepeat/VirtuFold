@@ -1,3 +1,5 @@
+import {startSwtpm,socketPlaceholder} from './swtpm.mjs';
+import {openConsole,initializeRemoteConsole} from './console.mjs';
 import {spawn} from 'node:child_process';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {once} from 'node:events';
@@ -7,18 +9,22 @@ import path from 'node:path';
 import {monitor} from './qmp.mjs';
 import {operationError} from './capabilities.mjs';
 import {line,sign,verify} from './session.mjs';
+import {holdWindowsPower} from './windows-power.mjs';
 
 process.once('message',async ({dir,id,binary,args,generation})=>{
  const lock=path.join(dir,'running.lock');
  const file=path.join(lock,'session.json');
  const session={id,generation,secret:randomBytes(32).toString('hex')};
+ let child,remoteConsole,power,tpm;
  let state='starting',failure,qmp,closed,statusRequest,busy=false;
  async function run(action){
   if(failure || qmp?.error)throw Error(failure||qmp.error);
   if(action==='status'){
    if(state==='starting'||busy)return {state:busy==='shutdown' ? 'shutting down' : busy ? 'resetting' : state};
-   return statusRequest ??= qmp.status().then(state=>({state})).finally(()=>{statusRequest=undefined});
+   return statusRequest ??= qmp.status().then(state=>({state,remoteConsoleAvailable:Boolean(remoteConsole)})).finally(()=>{statusRequest=undefined});
   }
+  if(action==='remote-console'){if(busy||state!=='running')throw operationError('conflict','The VM is not ready for viewing.');if(!remoteConsole)throw operationError('unsupported','Restart this VM with the current VNC-enabled runtime to enable browser viewing.');return {...remoteConsole,id,generation};}
+  if(action==='console')return openConsole(child.pid);
   if(!['shutdown','reboot'].includes(action))throw operationError('unsupported','Unavailable VM action');
   if(busy || state!=='running')throw operationError('conflict','Unavailable VM action');
   busy=action;
@@ -45,6 +51,8 @@ process.once('message',async ({dir,id,binary,args,generation})=>{
  });
  server.maxConnections=16;
  async function release(){
+  await tpm?.close();
+  await power?.close();
   server.close();
   await unlink(file);
   await rmdir(lock);
@@ -54,14 +62,20 @@ process.once('message',async ({dir,id,binary,args,generation})=>{
   await once(server,'listening');
   session.port=server.address().port;
   await writeFile(file,JSON.stringify(session),{flag:'wx',mode:0o600});
-  const child=spawn(binary,[...args,'-uuid',id],{cwd:dir,windowsHide:true});
+  power=await holdWindowsPower();
+  if(args.includes('emulator,id=vtpm,chardev=vtpm')){tpm=await startSwtpm(dir,id,path.dirname(binary),binary);args=args.map(arg=>arg.replace(socketPlaceholder,tpm.socket.replaceAll(',',',,')));}
+  child=spawn(binary,[...args,'-uuid',id],{cwd:dir,windowsHide:true});
   closed=new Promise(resolve=>child.once('close',resolve)).then(release).catch(e=>{failure=e.message});
   qmp=monitor(child);
   state=await qmp.ready(id,args.includes('-S'));
+  if(args.includes('-vnc'))remoteConsole=await initializeRemoteConsole(qmp);
   if(qmp.error || child.exitCode!==null || child.signalCode!==null)throw Error(qmp.error||'QEMU exited during startup');
  }catch(error){
   failure=error.message;
+  if(child&&closed&&child.exitCode===null&&child.signalCode===null){child.kill();await closed;}
   if(!closed){
+   await tpm?.close();
+  await power?.close();
    server.close();
    if(session.port)await unlink(file).catch(()=>{});
    await rmdir(lock).catch(()=>{});

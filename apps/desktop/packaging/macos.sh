@@ -1,6 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+[[ $(uname -s) == Darwin ]] || { echo "Build macOS packages on a Mac." >&2; exit 1; }
+[[ $(node -p process.versions.node) == 26.15.1 ]] || { echo "Use the pinned Node 26.15.1 runtime." >&2; exit 1; }
 test -s dist/THIRD_PARTY_NOTICES.txt && test -s dist/LICENSE && test -s dist/NOTICE
 version=$(node -p 'JSON.parse(require("fs").readFileSync("package.json")).version')
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]] || { echo "Invalid package version" >&2; exit 1; }
@@ -9,14 +11,17 @@ stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
 mkdir -p installers
 output=$(mktemp -d "$PWD/installers/$version.XXXXXX")
-if [[ $(uname -m) == x86_64 ]]; then
-  # Intel runners lack current QEMU bottles. Reuse the installed GLib toolchain.
-  brew install dylibbundler
+if [[ -n "${VIRTUFOLD_MACOS_QEMU_PREFIX:-}" ]]; then
+  prefix="$VIRTUFOLD_MACOS_QEMU_PREFIX"
+  brew install dylibbundler swtpm
+else
+  # Build the pinned release on both architectures; bottle metadata can lag.
+  brew install dylibbundler swtpm pkgconf glib
   prefix="$stage/runtime"
   python3 -m venv "$prefix"
   source "$prefix/bin/activate"
-  python -m pip install meson ninja setuptools wheel
-  export PKG_CONFIG_PATH="$prefix/lib/pkgconfig:/usr/local/lib/pkgconfig"
+  python -m pip install meson==1.12.0 ninja qemu.qmp==0.0.6 pycotap==1.3.1 setuptools wheel
+  export PKG_CONFIG_PATH="$prefix/lib/pkgconfig:$(brew --prefix)/lib/pkgconfig"
   pkg-config --modversion glib-2.0
   (
     mkdir "$stage/build"
@@ -34,36 +39,85 @@ if [[ $(uname -m) == x86_64 ]]; then
       meson setup "$lib-build" "$lib" --prefix="$prefix" --libdir=lib --buildtype=release --default-library=static
       meson install -C "$lib-build"
     done
-    unpack https://download.qemu.org/qemu-11.1.4.tar.xz qemu 2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458
+    # QEMU 11.2.0 release signature verified against the upstream-published
+    # CEACC9E15534EBABB82D3FA03353C9CEF108B584 fingerprint on 2026-12-21.
+    unpack https://download.qemu.org/qemu-11.2.0.tar.xz qemu baae6eac4a6dbeffaff194e23f0fe7f72514480071bb2d0f0e9b70c3b4aaded5
     cd qemu
-    ./configure --prefix="$prefix" --target-list=x86_64-softmmu --disable-download --disable-docs --disable-guest-agent --enable-slirp --enable-cocoa --enable-tcg
+    ./configure --prefix="$prefix" --target-list=x86_64-softmmu --disable-download --disable-docs --disable-guest-agent --enable-slirp --enable-cocoa --enable-tcg --enable-tpm
     make -j"$(sysctl -n hw.ncpu)" install
     cp COPYING "$prefix/"
+    mkdir -p "$prefix/sources" "$prefix/licenses/libslirp" "$prefix/licenses/pixman"
+    cp ../qemu.tar "$prefix/sources/qemu-11.2.0.tar.xz"
+    cp ../slirp.tar "$prefix/sources/libslirp-4.9.8.tar.gz"
+    cp ../pixman.tar "$prefix/sources/pixman-0.46.4.tar.gz"
+    for license in ../slirp/COPYRIGHT ../slirp/COPYING ../slirp/LICENSE; do if [[ -f "$license" ]]; then cp "$license" "$prefix/licenses/libslirp/"; fi; done
+    for license in ../pixman/COPYING ../pixman/LICENSE; do if [[ -f "$license" ]]; then cp "$license" "$prefix/licenses/pixman/"; fi; done
   )
-else
-  brew install qemu dylibbundler
-  prefix=$(brew --prefix qemu)
 fi
+[[ $("$prefix/bin/qemu-system-x86_64" --version | head -1) == *"version 11.2.0"* ]] || { echo "Select the pinned QEMU 11.2.0 runtime; a different Homebrew version requires an explicit update and validation." >&2; exit 1; }
+tpm_prefix=$(brew --prefix swtpm)
 app="$stage/payload/VirtuFold.app/Contents"
 dir="$app/Resources"
 mkdir -p "$app/MacOS" "$dir/qemu/lib" installers
 cp -R dist scripts ../../docs/user "$dir/"
+mkdir -p "$dir/node_modules"
+cp -R node_modules/ws "$dir/node_modules/ws"
 cp "$(command -v node)" "$dir/node"
 cp -R "$prefix/share/qemu" "$dir/qemu/share"
 cp "$prefix/bin/qemu-system-x86_64" "$prefix/bin/qemu-img" "$dir/qemu/"
-chmod u+w "$dir/qemu/"qemu-*
-dylibbundler -od -b -x "$dir/qemu/qemu-system-x86_64" -x "$dir/qemu/qemu-img" -d "$dir/qemu/lib/" -p '@executable_path/lib/'
-for binary in "$dir/qemu/lib/"* "$dir/qemu/"qemu-*; do codesign -fs - "$binary"; done
+cp "$tpm_prefix/bin/swtpm" "$tpm_prefix/bin/swtpm_setup" "$dir/qemu/"
+cp "$tpm_prefix/share/licenses/swtpm/LICENSE" "$dir/qemu/swtpm-LICENSE" 2>/dev/null || cp "$tpm_prefix/COPYING" "$dir/qemu/swtpm-LICENSE"
+chmod u+w "$dir/qemu/"qemu-* "$dir/qemu/swtpm" "$dir/qemu/swtpm_setup"
+dylibbundler -od -b -x "$dir/qemu/qemu-system-x86_64" -x "$dir/qemu/qemu-img" -x "$dir/qemu/swtpm" -x "$dir/qemu/swtpm_setup" -x "$dir/node" -d "$dir/qemu/lib/" -p '@rpath/'
+# Remove build-machine search paths before adding package-local paths.
+for binary in "$dir/qemu/lib/"* "$dir/qemu/"qemu-* "$dir/qemu/swtpm" "$dir/qemu/swtpm_setup" "$dir/node"; do
+  while IFS= read -r runtime_path; do
+    install_name_tool -delete_rpath "$runtime_path" "$binary"
+  done < <(otool -l "$binary" | awk '/cmd LC_RPATH/ {inside=1;next} inside && $1 == "path" {print $2;inside=0}')
+done
+for binary in "$dir/qemu/lib/"*; do install_name_tool -add_rpath '@loader_path' "$binary"; done
+# Executables and libraries share @rpath dependencies without requiring Homebrew.
+for binary in "$dir/qemu/"qemu-* "$dir/qemu/swtpm" "$dir/qemu/swtpm_setup"; do
+  install_name_tool -add_rpath '@executable_path/lib' "$binary"
+done
+install_name_tool -add_rpath '@executable_path/qemu/lib' "$dir/node"
+cat > "$stage/hypervisor.plist" <<'ENTITLEMENTS'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>com.apple.security.hypervisor</key><true/></dict></plist>
+ENTITLEMENTS
+for binary in "$dir/qemu/lib/"* "$dir/qemu/qemu-img" "$dir/qemu/swtpm" "$dir/qemu/swtpm_setup" "$dir/node"; do codesign -fs - "$binary"; done
+codesign -fs - --entitlements "$stage/hypervisor.plist" "$dir/qemu/qemu-system-x86_64"
 "$dir/qemu/qemu-system-x86_64" --version
 "$dir/qemu/qemu-img" --version
+"$dir/qemu/swtpm" --version
+"$dir/qemu/swtpm_setup" --version
 "$dir/node" tests/packaged-qemu.mjs "$dir/qemu"
 curl -fsSL "https://raw.githubusercontent.com/nodejs/node/v$(node -p process.versions.node)/LICENSE" -o "$dir/Node-LICENSE"
+# Retain Homebrew component identities and available installed license texts.
+mkdir -p "$dir/qemu/licenses"
+components=(glib swtpm)
+while IFS= read -r formula; do components+=("$formula"); done < <(brew deps --formula glib swtpm)
+brew info --json=v2 "${components[@]}" > "$dir/qemu/homebrew-components.json"
+for formula in "${components[@]}"; do
+  component=$(brew --prefix "$formula")
+  if [[ -d "$component" ]]; then
+    while IFS= read -r -d '' license; do
+      relative=${license#"$component"/}
+      mkdir -p "$dir/qemu/licenses/$formula/$(dirname "$relative")"
+      cp "$license" "$dir/qemu/licenses/$formula/$relative"
+    done < <(find -H "$component" -maxdepth 3 -type f \( -iname 'LICENSE*' -o -iname 'COPYING*' -o -iname 'NOTICE*' \) -print0)
+  fi
+done
 # A moving master license cannot establish the terms of the installed runtime.
 cp "$prefix/COPYING" "$dir/qemu/"
+if [[ -d "$prefix/sources" ]]; then cp -R "$prefix/sources" "$dir/qemu/"; fi
+if [[ -d "$prefix/licenses" ]]; then cp -R "$prefix/licenses/." "$dir/qemu/licenses/"; fi
+"$dir/node" scripts/posix-runtime.mjs "$dir/qemu"
 cat > "$app/MacOS/VirtuFold" <<'LAUNCH'
 #!/bin/sh
 cd "$(dirname "$0")/../Resources"
-exec ./node scripts/serve.mjs
+exec ./node scripts/serve.mjs "$@"
 LAUNCH
 chmod +x "$app/MacOS/VirtuFold"
 cat > "$app/Info.plist" <<PLIST

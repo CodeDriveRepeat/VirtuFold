@@ -1,2 +1,7 @@
-# Windows isolation and SQLCipher experiments
-Owner #3. NOT RUN. Compare restricted tokens, per-VM ACLs, Job Object resource limits and explicit network enforcement; no assumption Job Objects isolate files/network. Disposable fixtures: deny sibling VM and host paths, reparse escape, host/LAN/internet access, unauthorized IPC/console and endpoint impersonation. Verify WHPX under intended token. SQLCipher spike: pin rusqlite/cipher/crypto build; generate random key, protect under dedicated service DPAPI identity; test wrong identity/key, stock SQLite rejection, WAL/temp leakage, page tamper, interrupted rotation and cross-host recovery with separately protected recovery envelope. No real secrets or production data. SEC-01 remains blocked. No untrusted guest launch until enforcement proven.
+# Safe use
+
+Use trusted installers and keep your systems updated. Keep viewing links private and revoke them when finished. Do not expose VirtuFold directly to the Internet. Back up important guests and never delete TPM state or firmware variables as a repair shortcut.
+
+![Safe use](../../user/images/workflows/remote-viewing.png)
+
+[Illustrated user guides](../../user/README.md) · [Current features](../../features.md) · [Future features](../../../ROADMAP.md)

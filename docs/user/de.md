@@ -2,132 +2,120 @@
 
 [English](en.md) · [Français](fr.md) · [Español](es.md) · [Italiano](it.md) · [Deutsch](de.md)
 
-**Veröffentlichung, 2026-12-20:** [VirtuFold 0.3.4-beta.1](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.4-beta.1) ist als Beta-Vorabversion im privaten Repository veröffentlicht. Ausstehende Prüfungen bleiben ungeprüft.
+Die Schaltflächennamen entsprechen der englischen Oberfläche. Manche Optionen hängen vom Computer und der installierten Laufzeit ab.
 
-Geprüft am 2026-12-20. VirtuFold verwaltet **echte** virtuelle Maschinen, Netzwerke und Datenträger. Linux verwendet systemweites libvirt mit QEMU/KVM; Windows-/macOS-Kandidaten enthalten direktes QEMU. Bestätigte Aktionen können echte Gastdaten verändern oder löschen.
+Unter Linux für die hier gezeigten Hardware- und Netzwerkansichten **VirtuFold (QEMU)** wählen. Der normale **VirtuFold**-Starter behält vorhandene libvirt-VMs.
 
-Die Abbildungen stammen aus dem veröffentlichten Linux-Paket VirtuFold 0.3.2-beta.1 mit echtem Host-Inventar und ausschließlich Lesezugriffen. Bestehende Ressourcennamen bleiben erhalten; Ihr Inventar wird abweichen. Die Bedienelemente bleiben englisch.
+## 1. VirtuFold öffnen
 
-## Installation und Start
+VirtuFold im Windows-Startmenü, Linux-Anwendungsmenü oder macOS-Ordner Programme öffnen. **Lab Overview** zeigt Ressourcen. **Refresh host** aktualisiert die Ansicht.
 
-Die Beta ist im privaten Repository veröffentlicht. Sicherheitswarnungen des Betriebssystems nicht umgehen. Native Prüfung, Signierung und Notarisierung bleiben unvollständig. Downloads mit `SHA256SUMS` derselben Version vergleichen; eine Prüfsumme bestätigt keine Signiereridentität.
+![VirtuFold öffnen](images/workflows/lab-overview.png)
 
-Der Download heißt `virtufold_0.3.4-beta.1_amd64.deb`; die interne Debian-Version lautet `0.3.4~beta1`.
+## 2. ISO auswählen oder herunterladen
 
-```sh
-sudo apt install ./virtufold_0.3.4-beta.1_amd64.deb
-```
+**Images → Find latest releases** öffnen, Betriebssystem und **Download** wählen. Auf **Use ISO** warten. Bei der VM-Erstellung sind auch **Browse** und **Use existing ISO** verfügbar. Der Windows-Beispielpfad nutzt Downloads.
 
-Nach der Installation **VirtuFold** im Anwendungsmenü starten. Die Veröffentlichung der Beta belegt keine Qualifizierung auf Ihrem System.
+![ISO auswählen oder herunterladen](images/workflows/images.png)
 
-### Windows
+## 3. VM erstellen
 
-`VirtuFold-0.3.4-beta.1-Windows-x64.exe` installiert benutzerspezifisch unter `%LOCALAPPDATA%\Programs\VirtuFold`, ohne systemweite Administratorinstallation. **VirtuFold** über Start öffnen. Node und QEMU sind enthalten; libvirt nicht installieren. **Open VirtuFold when I sign in** ist standardmäßig abgewählt. Nur auf Wunsch aktivieren; später über die Windows-Autostartverwaltung deaktivieren.
+**Virtual Machines → Create** öffnen. Unter **Basics** Name, Gastprofil, CPU und Arbeitsspeicher angeben. Einen verfügbaren Beschleuniger ausdrücklich wählen; **TCG** ist langsamer.
 
-### macOS
+![VM erstellen](images/workflows/create-basics.png)
 
-Für Intel `VirtuFold-0.3.4-beta.1-macOS-x86_64.pkg`, für Apple Silicon `VirtuFold-0.3.4-beta.1-macOS-arm64.pkg` wählen. Das Paket installiert **VirtuFold.app** mit Node und QEMU unter `/Applications`; über Programme starten. Einen gewünschten Login-Start über die Anmeldeobjekte des Betriebssystems hinzufügen und dort wieder entfernen. Signatur, Notarisierung und native Installation bleiben ungeprüft.
+## 4. Firmware auswählen
 
-### Windows-/macOS-Ablauf und Grenzen
+Für Windows 11 Secure Boot und TPM 2.0 aktiviert lassen. Bei gesperrtem Profil die Voraussetzungen im Hinweis prüfen. Mit 4 CPUs, 8192 MiB RAM und 64 GiB Datenträger beginnen.
 
-**Virtual Machines → Install from ISO** öffnen. Namen, absoluten ISO-Pfad, CPU, Arbeitsspeicher und Systemdatenträgergröße eingeben. **Offline** oder **Internet (NAT)** unter **Virtual network** und einen verfügbaren **Accelerator** ausdrücklich auswählen. Die Anwendung prüft, ob sich WHPX auf Windows x64 beziehungsweise HVF auf kompatiblen Intel-Macs initialisieren lässt; **TCG** ist Softwareemulation und besonders bei x86-Gästen auf ARM-Macs langsam. Es gibt keinen automatischen Ersatz: ein nicht verfügbarer Beschleuniger verhindert Erstellung oder Start.
+![Firmware auswählen](images/workflows/create-firmware.png)
 
-Die erstellte VM starten. Ein natives QEMU-Fenster öffnet sich automatisch; es gibt dort keinen separaten **Open console**-Schritt. Gast installieren, herunterfahren, ISO auswerfen und vom Datenträger starten. Angeboten wird nur das Linux-BIOS-Gastprofil; Windows 11, UEFI/Secure Boot und TPM sind nicht qualifiziert.
+## 5. Datenträger auswählen
 
-Dateien liegen unter `~/VMs/VirtuFold`, auf Windows unter `%USERPROFILE%\VMs\VirtuFold`. Das Entfernen einer ausgeschalteten VM löscht Profil, Systemdatenträger und private ISO-Kopie; die ursprüngliche ISO bleibt erhalten. **Offline** stellt keinen Netzwerkadapter bereit. **Internet (NAT)** ermöglicht ausgehende Verbindungen über QEMUs Benutzernetzwerk, aber kein gemeinsames Netz zwischen VMs und keine Auswahl einer Host-Netzwerkkarte. Eigene Netze, separate Datenträger und temporäre Arbeitsbereiche benötigen Linux.
+**System disk (GiB)** und einen zum Gast passenden Controller festlegen. Den vorgeschlagenen Controller beibehalten, sofern kein anderer Gasttreiber verfügbar ist.
 
-**Reset VM** führt nach Bestätigung einen sofortigen Reset aus; ungesicherte Daten können verloren gehen. **Shut down** fordert ein geordnetes Herunterfahren an und benötigt Gastunterstützung. Ein separater Supervisor hält direkte QEMU-Gäste beim Neustart des Managers am Leben; der Manager verbindet sich neu und liest den Zustand. Eigentumsstatus **Unknown** blockiert widersprüchliche Aktionen. Fehler/Protokolle sichern und untersuchen, keine unbekannten Sperrdateien entfernen. Native Wiederherstellung bleibt zu qualifizieren. ISO-Importe blockieren keine Energieaktionen anderer VMs.
+![Datenträger auswählen](images/workflows/create-disks.png)
 
-### Linux aus dem Quellstand starten
+## 6. VM-Netzwerk auswählen
 
-Erforderlich sind Node **22.24.0**, `qemu-system-x86`, `qemu-utils`, `libvirt-daemon-system`, `libvirt-clients`, `python3-libvirt`, `iproute2`, `virt-viewer`, `xdg-utils` und `dnsmasq-base`. KVM muss verfügbar sein. Das normale Benutzerkonto benötigt Zugriff auf `qemu:///system`, einen aktiven Verzeichnis-Pool `default` und für einen verbundenen Gast ein aktives Netz. Administratoren sollen nötige Berechtigungen konfigurieren. Keine Host-Sicherheitskontrollen deaktivieren und den Browserdienst niemals als root ausführen.
+**Offline**, **Internet (NAT)** oder ein gemeinsames Subnetz wählen. Bei Bedarf weitere NICs hinzufügen. VMs im selben Netz müssen dasselbe Subnetz auswählen.
 
-In `apps/desktop` bei installiertem nvm `nvm use` ausführen, danach:
+![VM-Netzwerk auswählen](images/workflows/create-networking.png)
 
-```sh
-npm ci
-npm run build
-npm start
-```
+## 7. Hardware auswählen
 
-[VirtuFold lokal](http://127.0.0.1:1422) öffnen. Auch `npm run dev` baut und startet diesen echten Dienst. Dienst während der Arbeit laufen lassen; das Schließen des Browsers fährt Gäste nicht herunter. Den lokalen Dienst nicht ins Internet freigeben.
+Anzeige und verfügbare Hardware wählen. TPM für Windows 11 aktiviert lassen. Unterstützte Einstellungen lassen sich später bei ausgeschalteter VM ändern.
 
-### Startsymbol und optionaler Login-Start
+![Hardware auswählen](images/workflows/create-hardware.png)
 
-`npm run install-launcher` erzeugt unter Linux einen Menüeintrag, bei Windows-/macOS-Quellinstallationen Desktop-Befehlsdateien. Diese Entwicklungsstarter benötigen Node und den unveränderten Checkout-Pfad; sie sind von Paket-Startern zu unterscheiden.
+## 8. Installationsmedium auswählen
 
-Mit `npm run install-launcher -- --autostart` aktivieren, mit `npm run install-launcher -- --disable-autostart` deaktivieren. Beim Linux-Paket `/opt/virtufold/node /opt/virtufold/scripts/launcher.mjs --autostart` beziehungsweise `--disable-autostart` verwenden. Das startet bei der Benutzeranmeldung, nicht vor dem Login. Nur eine Dienstinstanz kann Port 1422 belegen.
+Unter **Installation** die ISO oder ein heruntergeladenes Abbild wählen. Unter **Review + create** prüfen und **Create and start installation** wählen. **Create without starting** erstellt die VM ohne Start.
 
-## Ressourcen finden
+![Installationsmedium auswählen](images/workflows/create-installation.png)
 
-![Übersicht eines echten Linux-Labors](images/overview.png)
+## 9. Prüfen und installieren
 
-**Lab Overview** zeigt Host-Ressourcen; **Refresh host** liest ihren aktuellen Zustand. In **Virtual Machines** nach Namen/Netz suchen und nach Zustand filtern. Eine angezeigte libvirt-VM gehört nicht automatisch einschließlich aller Dateien VirtuFold. Für Installation und Entfernen die persistenten VirtuFold-Steuerelemente verwenden.
+Name, Datenträger, Netzwerk und ISO prüfen, dann **Create and start installation**. Die Installation in der Konsole abschließen. Nur den neuen virtuellen Datenträger verwenden.
 
-## Netzwerk und Subnetz unter Linux erstellen
+![Prüfen und installieren](images/workflows/create-review.png)
 
-![Netzwerkformular](images/networks.png)
+## 10. VM anzeigen und steuern
 
-1. Unter **Virtual Networks** **VNet name** und privaten **VNet address space (CIDR)**, etwa `192.168.180.0/24`, eingeben und **Create VNet** wählen. Überschneidungen mit LAN, VPN und anderen virtuellen Netzen vermeiden.
-2. Unter **Subnets** **Parent VNet**, eindeutigen **Subnet name** und enthaltenes **Subnet (CIDR)** wählen.
-3. **Internal · guests and host only** erlaubt Gast-/Host-Kommunikation ohne ausgehende Weiterleitung; es schützt den Host nicht vor Gästen. **Internet · NAT** erlaubt ausgehende Verbindungen, veröffentlicht Gastdienste jedoch nicht automatisch.
-4. Bei NAT folgt **Host routing table** den Host-Routen. **Outbound NIC** beschränkt Weiterleitung auf diese Schnittstelle; deren Trennung kann Verbindungen unterbrechen.
-5. **Create subnet** wählen, zugeordnetes Netz und Zustand prüfen und dieses Netz beim Erstellen der VM auswählen.
+VM öffnen und **Connect** wählen. Auf den Bildschirm klicken, um Tastatur und Maus zu senden. **Open console** oder **Open desktop** öffnet den separaten Betrachter. Firmware, Installation und Anmeldung benötigen kein Gastnetzwerk.
 
-Jedes Subnetz erhält ein separates libvirt-Netz mit Host-Gateway und DHCP. Routen zwischen Subnetzen werden nicht automatisch eingerichtet. Angeschlossene VMs verhindern das Entfernen. Zuerst Kind-Subnetze, dann das leere VNet entfernen. **Resume removal** setzt eine unterbrochene Entfernung fort; **Recovery required** verlangt eine Identitätsprüfung vor dem Löschen.
+![VM anzeigen und steuern](images/workflows/connect.png)
 
-## Persistente VM aus ISO unter Linux installieren
+## 11. Von einem anderen Computer anzeigen
 
-![VM-Installationsformular](images/vms.png)
+VirtuFold auf dem Host geöffnet lassen. SSH aktivieren: **Enable remote viewing** im Windows-Installer, **Remote Login** unter macOS oder einen SSH-Server unter Linux einrichten. Auf dem anderen Computer den Befehl aus **Connect from another computer** mit Hostkonto und Adresse ausführen und geöffnet lassen. **Generate viewing link** wählen und den privaten Link im anderen Browser öffnen. Er gilt 15 Minuten. **Revoke viewing links** trennt freigegebene Betrachter. Links nicht öffentlich teilen.
 
-1. Kompatible Linux-x86-64-ISO vom Herausgeber beziehen und Download prüfen. Der Ablauf verwendet BIOS und VirtIO-Netzwerk; UEFI, TPM und Windows 11 werden hier nicht qualifiziert.
-2. **Virtual Machines → Install from ISO** öffnen, eindeutigen **VM name** und absoluten **Installer ISO**-Pfad eingeben.
-3. **Virtual network** ausdrücklich auswählen; es gibt kein Standardnetz. CPU, Arbeitsspeicher in MiB und Datenträgergröße in GiB festlegen, mit Reserven für den Host. **Serial port (optional)** normalerweise leer lassen; dies ist eine erweiterte Einstellung für einen lokalen Protokollsammler.
-4. **Create persistent VM** erstellt Systemdatenträger und private Installationskopie im Standard-Pool. Die ursprüngliche ISO bleibt unverändert.
-5. **Start VM**, dann **Open console** wählen. Installation im separaten Betrachter abschließen und den neuen virtuellen Datenträger, kein Host-Gerät, auswählen.
-6. Gast herunterfahren. Bei **shut off** **Eject ISO**, danach **Start VM** wählen, um vom installierten Datenträger zu starten.
-7. **Reboot VM** oder **Shut down** benötigen Gastunterstützung. Abschluss mit **Refresh VMs** oder **Refresh host** prüfen und ausreichend warten.
+![Von einem anderen Computer anzeigen](images/workflows/remote-viewing.png)
 
-Persistente Definitionen und Datenträger bleiben nach Browserschließung erhalten. Das Entfernen einer ausgeschalteten VirtuFold-VM löscht ihren Systemdatenträger und die private ISO-Kopie, nicht die ursprüngliche ISO oder separate Datenträger. Wichtige Daten vorher sichern. Verwaltete Datenträger nicht als Basisdateien anderer Images verwenden oder gleichzeitig mit anderen Werkzeugen bearbeiten.
+## 12. Installiertes System starten
 
-## Separate Datenträger unter Linux
+Gast herunterfahren. **Installation media → Eject ISO**, dann **Start VM** wählen. **Continue setup** setzt eine Installation fort. Zum Einlegen **Mount ISO** oder **Mount installer copy** verwenden, je nach Angebot.
 
-![Persistente Datenträgerverwaltung](images/disks.png)
+![Installiertes System starten](images/workflows/installation-media.png)
 
-1. Unter **Disks** **Capacity (GiB)** eingeben und **Create data disk** wählen. QCOW2 ist dünn bereitgestellt: virtuelle Kapazität und tatsächlicher Platzbedarf unterscheiden sich; Host-Speicher kann später trotzdem voll werden.
-2. Ziel-VM herunterfahren, unter **Target VM** auswählen und **Attach disk** verwenden.
-3. Gast starten und neuen Datenträger in dessen Datenträgerverwaltung suchen. Partitionieren, Formatieren und Einhängen geschehen nicht automatisch. Vor dem Formatieren den richtigen Datenträger prüfen.
-4. Vor **Detach disk** herunterfahren. Trennen erhält Daten; Löschen nicht.
-5. **Delete disk** nur für einen unbenötigten, nicht verbundenen eigenen Datenträger verwenden und dauerhaftes Löschen bestätigen. Datenträger überleben VM-Entfernung und benötigen separate Bereinigung.
+## 13. CPU, Arbeitsspeicher oder Geräte ändern
 
-**Default storage pool** und **Guest attachments** zeigen Volumes und Zuordnungen. **Images** zeigt ISO-Volumes und CD-Verbindungen, keinen Downloadkatalog. Snapshots, Größenänderung, Klonen sowie Backup/Wiederherstellung sind keine aktuellen UI-Abläufe.
+VM herunterfahren, dann **Configuration → Edit hardware** oder **Edit CPU and memory** öffnen. Ändern, speichern und neu starten. Datenträger, Firmwarevariablen und TPM-Zustand gemeinsam sichern; TPM niemals als Startreparatur löschen.
 
-## Temporärer Linux-Testbereich
+![CPU, Arbeitsspeicher oder Geräte ändern](images/workflows/hardware.png)
 
-Erweiterte Testkontrollen erzeugen echte Ressourcen. Temporäre Netze sind L2-Bridges ohne DHCP/Gateway, temporäre Datenträger QCOW2 mit 64 MiB. Temporäre Linux-VMs starten bereitgestellten Kernel/initrd mit kleinem festem Profil und ausgewähltem eigenen Netz/Datenträger. Dies ist keine ISO-Installation.
+## 14. Virtuelles Netzwerk erstellen
 
-Eigentum wird für die Dienstsitzung geführt. Vor Dienstneustart zuerst temporäre VMs, dann Datenträger und Netze entfernen. VM-Entfernung stoppt sie zwangsweise und entfernt die Definition; das ist kein geordnetes Herunterfahren. Keine wichtigen Daten darin speichern. Normalerweise den persistenten Installationsablauf verwenden.
+**Virtual Networks → Create** öffnen. Name und privaten Bereich wie `10.40.0.0/16` eingeben, dann **Create VNet**. Bereiche von LAN und VPN vermeiden.
 
-## Darstellung und Barrierefreiheit
+![Virtuelles Netzwerk erstellen](images/workflows/create-vnet.png)
 
-![Darstellungseinstellungen](images/settings.png)
+## 15. Subnetz erstellen
 
-**Dark**, **Light** oder **High contrast** über den oberen Themenknopf oder **Settings** wählen. Die Auswahl wird lokal im Browser gespeichert. Tab navigiert zwischen Steuerelementen; Browserzoom vergrößert Text. Themenwahl und Escape geben den Fokus an den Knopf zurück. Begrenzte Tastatur-/Orca-Prüfungen sind kein vollständiger Konformitätsnachweis und bestätigen keine hörbare Ausgabe oder Braille.
+**Subnets → Create** öffnen. Übergeordnetes VNet, Name und enthaltenen Bereich wie `10.40.1.0/24` wählen. **Internet · shared NAT / DHCP** ermöglicht ausgehenden Zugriff; **Isolated** erstellt ein privates Netz. Isolierte direkte QEMU-Netze benötigen statische Gastadressen. **Create subnet** wählen.
 
-## Fehlerbehebung
+![Subnetz erstellen](images/workflows/create-subnet.png)
 
-| Symptom | Prüfung |
-|---|---|
-| Seite nicht erreichbar | Dienst starten, Port 1422 verwenden und Terminalfehler lesen. |
-| Port belegt | Vorhandenen Dienst öffnen oder eigenen vorherigen Prozess beenden; keine fremden Prozesse stoppen. |
-| Inventar-/Berechtigungsfehler | libvirt, KVM, Standard-Pool und Zugriffsrechte prüfen; Sicherheit nicht umgehen. |
-| VM startet nicht | Arbeitsspeicher, freien Speicher, Image-Kompatibilität und Fehlermeldung prüfen. |
-| ISO abgelehnt | Absoluten lesbaren Pfad zu einer echten regulären ISO-Datei verwenden. |
-| Installer startet erneut | Herunterfahren, ISO auswerfen, neu starten. |
-| Konsole fehlt | `virt-viewer` installieren und Desktop-Sitzung prüfen. |
-| Kein Gast-Internet | DHCP-Adresse, Route/DNS, NAT und ausgehende Schnittstelle prüfen; Internal leitet nicht nach außen weiter. |
-| Gastdatenträger fehlt | Verbindung zur richtigen ausgeschalteten VM prüfen, nach Gaststart Datenträger suchen. |
-| Entfernen/Trennen verweigert | Herunterfahren und zuerst Referenzen auflösen; Fehler sichern. |
-| Veralteter Zustand | Aktualisieren und auf geordnete Gastaktionen warten. |
+## 16. Netzwerkschnittstelle hinzufügen
 
-Fehlerberichte sollen VirtuFold-Version, Host-Betriebssystem, Aktion und Fehlermeldung enthalten. Private Namen, Pfade und Gastinformationen aus geteilten Protokollen/Abbildungen entfernen. Reale Linux-Tests decken Installation, Datenträgerstart/I/O, Netzwerk, Manager-/Gastneustart und Herunterfahren ab, nicht Produktionsreife oder jeden Gast. Ressourcen nie nur nach Namenspräfix bereinigen und unbekannte Eigentumssperren nicht löschen; für Wiederherstellung genaue Identitäten bewahren.
+Falls verfügbar **Network interfaces** öffnen, Name, Modell und Netzwerk angeben, dann **Create network interface**. Einer ausgeschalteten VM zuweisen. Vor Änderung oder Löschung trennen. VM-eigene NICs unter **Configuration** bearbeiten.
+
+![Netzwerkschnittstelle hinzufügen](images/workflows/network-interfaces.png)
+
+## 17. Datenträger hinzufügen
+
+**Disks → Create** öffnen, Kapazität und **Create data disk** wählen. Datenträger öffnen, ausgeschaltete **Target VM** und **Attach disk** wählen. Gast starten und den neuen Datenträger dort initialisieren. Trennen erhält Daten; **Delete disk** löscht einen getrennten Datenträger endgültig.
+
+![Datenträger hinzufügen](images/workflows/create-data-disk.png)
+
+## 18. VM starten, stoppen oder entfernen
+
+VM öffnen. **Start VM**, **Shut down** oder **Reboot VM** verwenden. **Reset VM** wirkt sofort und kann ungespeicherte Arbeit verlieren. Zum Entfernen herunterfahren und **Remove VM** wählen. VM-eigene Datenträger, Firmware und TPM werden gelöscht; unabhängige Datenträger und die ursprüngliche ISO bleiben.
+
+![VM starten, stoppen oder entfernen](images/workflows/vm-overview.png)
+
+## 19. Darstellung ändern
+
+Unter **Settings** **Dark**, **Light** oder **High contrast** wählen oder die Designschaltfläche oben verwenden.
+
+![Darstellung ändern](images/workflows/appearance.png)

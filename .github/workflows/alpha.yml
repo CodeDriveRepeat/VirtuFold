@@ -1,17 +1,27 @@
 name: Beta candidate installers
 on:
   workflow_dispatch:
+    inputs:
+      scope:
+        description: Candidate check scope
+        type: choice
+        options: [all, posix]
+        default: all
   pull_request:
     paths: ['apps/desktop/**', '.github/workflows/alpha.yml']
   push:
     branches: [alpha/installer-docs, 'beta/**']
 concurrency:
-  group: virtufold-candidate-${{ github.head_ref || github.ref_name }}
+  group: virtufold-candidate-${{ github.head_ref || github.ref_name }}-${{ github.event_name }}-${{ inputs.scope || 'verify' }}
   cancel-in-progress: true
 permissions:
   contents: read
 jobs:
+  native-posix:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'posix'
+    uses: ./.github/workflows/posix-installers.yml
   verify:
+    if: github.event_name != 'workflow_dispatch' || inputs.scope != 'posix'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
@@ -30,7 +40,7 @@ jobs:
           mv source.tar.gz "$RUNNER_TEMP/source.tar.gz"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 22.24.0
+          node-version: 26.15.1
       - run: sudo apt-get update && sudo apt-get install -y python3-libvirt
       - run: npm ci
       - run: npm run build
@@ -38,9 +48,11 @@ jobs:
       - run: npm test
       - run: /usr/bin/python3 tests/host_checks.py
       - run: /usr/bin/python3 tests/network_groups_test.py
+      - run: /usr/bin/python3 tests/vm_settings_test.py
       - run: /usr/bin/python3 tests/packaging-macos-fixture.py
       - run: pwsh -NoProfile -File tests/packaging-windows-fixture.ps1
   package:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'all'
     needs: verify
     strategy:
       fail-fast: false
@@ -70,7 +82,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq '.commit.committer.date' > source-commit-date.txt
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 22.24.0
+          node-version: 26.15.1
       - name: Set reproducible source timestamp
         run: node -e "const fs=require('fs');const epoch=Date.parse(fs.readFileSync('../../source-commit-date.txt','utf8').trim())/1000;if(!Number.isSafeInteger(epoch))throw Error('Invalid commit timestamp');fs.appendFileSync(process.env.GITHUB_ENV,'SOURCE_DATE_EPOCH='+epoch+'\n')"
       - run: npm ci

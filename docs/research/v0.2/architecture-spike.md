@@ -1,2 +1,7 @@
-# Architecture preparation
-Tracking: #9. Proposed workspace: vm-core (types/state), vm-service (authorization/journal), vm-supervisor (process ownership), qemu-qmp (typed transport), backend-whpx, storage (SQLCipher), networking, security, vm-cli, apps/desktop. Dependency direction UI/CLI -> service API -> domain -> adapters. Supervisor lifetime independent of UI; no raw QMP or shell. Decide Windows endpoint transport, process identity, durable journal, restricted-token compatibility and recovery envelope before production. Review v0.2 against these interfaces. No production scaffold or implementation until G0b/G1 approval.
+# Computer requirements
+
+Choose an installer for your host architecture from the release assets. Windows uses available WHPX acceleration; Intel Macs use available HVF. Apple Silicon currently runs x86-64 guests through slower software emulation. Linux keeps existing libvirt VMs and offers a separate VirtuFold (QEMU) launcher.
+
+![Computer requirements](../../user/images/workflows/lab-overview.png)
+
+[Illustrated user guides](../../user/README.md) · [Current features](../../features.md) · [Future features](../../../ROADMAP.md)

@@ -1,8 +1,8 @@
-# Third-party terms retained by this repository
+# Third-party licenses
 
-The two `tauri-plugin-store-2.5.1-LICENSE-*` files are unmodified full license texts from `tauri-apps/plugins-workspace` at commit `8c588be430d803019702f401e80b7cd5f1949aea` (tag `store-v2.5.1`). The npm package contains only `LICENSE.spdx`; the notice generator includes that original metadata and these full terms.
+VirtuFold project code uses Apache-2.0. Included third-party components retain their own licenses and notices, supplied with the installer.
 
-- [MIT source](https://github.com/tauri-apps/plugins-workspace/blob/8c588be430d803019702f401e80b7cd5f1949aea/LICENSE_MIT), Git blob `4d75472566358fac0eed03625b37d1837a33dfe2`.
-- [Apache source](https://github.com/tauri-apps/plugins-workspace/blob/8c588be430d803019702f401e80b7cd5f1949aea/LICENSE_APACHE-2.0), Git blob `4947287f7b5ccb5d1e8b7b2d3aa5d89f322c160d`.
+Full license texts for the store component are retained here:
 
-The build conservatively retains notices for every locked production npm dependency, including the retired Tauri APIs. It does not represent a native QEMU, firmware, Node or OS dependency SBOM.
+- [MIT](tauri-plugin-store-2.5.1-LICENSE-MIT)
+- [Apache-2.0](tauri-plugin-store-2.5.1-LICENSE-APACHE)

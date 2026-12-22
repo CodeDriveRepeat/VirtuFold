@@ -16,7 +16,23 @@ trap 'rm -rf -- "$stage"' EXIT
 app="$stage/opt/virtufold"
 mkdir -p "$app" "$stage/DEBIAN" "$stage/usr/share/applications" "$stage/usr/bin" installers
 cp -R dist scripts "$app/"
+runtime_dependencies=''
+if [[ -n "${VIRTUFOLD_PACKAGE_RUNTIME:-}" ]]; then
+  test -x "$VIRTUFOLD_PACKAGE_RUNTIME/qemu-system-x86_64"
+  test -f "$VIRTUFOLD_PACKAGE_RUNTIME/virtufold-runtime.json"
+  node -e 'const fs=require("fs");const m=JSON.parse(fs.readFileSync(process.argv[1]+"/virtufold-runtime.json"));if(m.platform!=="linux"||m.arch!=="x64"||m.qemuVersion!=="11.2.0"||m.windows11InstallationVerified!==false)throw Error("Select the matching Linux runtime");' "$VIRTUFOLD_PACKAGE_RUNTIME"
+  cp -R "$VIRTUFOLD_PACKAGE_RUNTIME" "$app/qemu"
+  mkdir -p "$stage/debian"
+  printf 'Source: virtufold\n\nPackage: virtufold\nArchitecture: any\nDescription: VirtuFold\n' > "$stage/debian/control"
+  runtime_dependencies=$(cd "$stage" && dpkg-shlibdeps -O -e "$app/qemu/qemu-system-x86_64" -e "$app/qemu/qemu-img" | sed -n 's/^shlibs:Depends=//p')
+  rm "$stage/debian/control"
+  rmdir "$stage/debian"
+fi
+mkdir -p "$app/node_modules"
+cp -R node_modules/ws "$app/node_modules/ws"
 rm -rf "$app/scripts/__pycache__"
+# Keep existing libvirt inventory as the default. The separate direct-QEMU
+# launcher uses its own persistent profiles; there is no implicit migration.
 cp "$(command -v node)" "$app/node"
 cp "$(dirname "$(command -v node)")/../LICENSE" "$app/Node-LICENSE"
 cp -R ../../docs/user "$app/help"
@@ -25,7 +41,8 @@ Package: virtufold
 Version: $deb_version
 Architecture: amd64
 Maintainer: CodeDriveRepeat <noreply@github.com>
-Depends: libc6 (>= 2.35), libstdc++6, python3, python3-libvirt, iproute2, qemu-system-x86, qemu-utils, libvirt-daemon-system, libvirt-clients, libvirt-daemon-driver-qemu, libvirt-daemon-config-network, virt-viewer, xdg-utils, dnsmasq-base
+Depends: ${runtime_dependencies:+$runtime_dependencies, }libc6 (>= 2.35), libstdc++6, python3, python3-libvirt, iproute2, qemu-system-x86, qemu-utils, libvirt-daemon-system, libvirt-clients, libvirt-daemon-driver-qemu, libvirt-daemon-config-network, virt-viewer, xdg-utils, dnsmasq-base, zenity, ovmf, swtpm, swtpm-tools
+Suggests: openssh-server, freerdp3-x11 | freerdp2-x11
 Description: VirtuFold local virtualization manager
  Browser interface for Linux KVM, virtual networks and virtual disks.
 CONTROL
@@ -42,6 +59,16 @@ Icon=computer
 Exec=/usr/bin/virtufold
 Terminal=false
 Categories=System;
+ENTRY
+cat > "$stage/usr/share/applications/virtufold-qemu.desktop" <<'ENTRY'
+[Desktop Entry]
+Type=Application
+Name=VirtuFold (QEMU)
+Icon=computer
+Exec=/usr/bin/virtufold --backend=direct
+Terminal=false
+Categories=System;
+Comment=Hardware, NIC, VNet and browser console workflows using direct QEMU
 ENTRY
 find "$stage" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 dpkg-deb --root-owner-group -Zgzip -z6 --build "$stage" "$output/virtufold_${deb_version}_amd64.deb"
