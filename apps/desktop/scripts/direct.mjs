@@ -5,7 +5,7 @@ import {windowsBridgeStatus,cachedWindowsBridgeStatus} from './windows-bridge.mj
 import {readNics,withNicRegistry,changeNics,nicAttachments,validateNicReferences} from './nics.mjs';
 import {readStorage,resolveStorage,changeStorage,diskFile} from './storage.mjs';
 import {readNetworks,readVNets,changeNetwork,resolveNetworks,ensureNetwork,natSettings} from './networks.mjs';
-import {openRdp,consoleDisplay,openExistingConsole,remoteConsoleCapability} from './console.mjs';
+import {openRdp,consoleDisplay,consoleInput,openExistingConsole,remoteConsoleCapability} from './console.mjs';
 import {firmwareDependencies,provisionFirmware,firmwareArgs,validateRdpPort,guestRequirements,protectedFirmwareDependencies,provisionProtectedFirmware,validateWindows11} from './firmware.mjs';
 import {hardwareFor,validateHardware,hardwareArgs,checkHardware,macFor} from './hardware.mjs';
 // Desktop builds without libvirt use one QEMU child per persistent profile.
@@ -81,7 +81,7 @@ async function launch(row,dir){
  const protectedFirmware=row.firmwareConfig?.mode==='protected-uefi';
  if(protectedFirmware&&!/^[a-f0-9]{64}$/.test(row.firmwareConfig.codeSha256??''))throw operationError('unsupported','This VM uses older prototype protected firmware without a recorded code identity. Preserve its disks, variables and TPM for an explicit firmware migration; it will not be replaced automatically.');
  const browserConsole=await remoteConsoleCapability(qemu);
- const args=[...firmware,...(browserConsole.available?['-vnc','127.0.0.1:0,to=99,password=on']:[]),...await consoleDisplay(qemu),'-name',row.name,'-accel',accelerator,...(protectedFirmware?['-cpu',accelerator==='tcg'?'max':'host']:[]),'-m',String(row.ram),'-smp',String(row.cpu),...await firmwareArgs(dir,row.guestProfile,{protectedFirmware,codeSha256:row.firmwareConfig?.codeSha256,qualifiedCodeSha256}),...await tpmArgs(dir,row.id,row.hardware,runtime,qemu),...hardwareArgs(row.hardware,row.media,row.rdpPort,networks,row.hardwareConfigured?row.id:'',storage),'-qmp','stdio'];
+ const args=[...firmware,...(browserConsole.available?['-vnc','127.0.0.1:0,to=99,password=on',...await consoleInput(qemu)]:[]),...await consoleDisplay(qemu),'-name',row.name,'-accel',accelerator,...(protectedFirmware?['-cpu',accelerator==='tcg'?'max':'host']:[]),'-m',String(row.ram),'-smp',String(row.cpu),...await firmwareArgs(dir,row.guestProfile,{protectedFirmware,codeSha256:row.firmwareConfig?.codeSha256,qualifiedCodeSha256}),...await tpmArgs(dir,row.id,row.hardware,runtime,qemu),...hardwareArgs(row.hardware,row.media,row.rdpPort,networks,row.hardwareConfigured?row.id:'',storage),'-qmp','stdio'];
  await launchSupervisor(dir,row.id,qemu,args,undefined,await runtimeEnvironment(qemu));
 }
 export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=cachedWindowsBridgeStatus){
@@ -175,6 +175,7 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
   const {name,cpu,ram,size,network}=data;
   const accelerator=await requireAccelerator(qemu,data.accelerator,firmware);
   await consoleDisplay(qemu);
+  if((await remoteConsoleCapability(qemu)).available)await consoleInput(qemu);
   id=randomUUID();
   const dir=path.join(home,'.creating-'+id);
   await mkdir(dir,{mode:0o700});
