@@ -2,6 +2,16 @@
 
 [Download installers](https://github.com/CodeDriveRepeat/VirtuFold/releases)
 
+## 0.3.5-beta.2
+
+- **Wake display** restores a guest monitor that has gone blank. Use **Reconnect console** if the view stays black after a restart or display change.
+- Browser and native consoles use an absolute-position pointer for accurate mouse clicks.
+- Simplified documentation and updated illustrated instructions in five languages.
+
+This update provides a Windows x64 installer. Linux and Apple Silicon installers remain available in [0.3.5-beta.1](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.5-beta.1). Existing VM disks, firmware variables and TPM state are retained. Shut down VMs and close VirtuFold before installing the update. The Windows installer is unsigned.
+
+Windows 11 supports Secure Boot and TPM 2.0 storage readiness with the supported Windows runtime. TPM attestation is not supported.
+
 ## 0.3.5-beta.1
 
 - Azure-style VM pages and a step-by-step creation wizard.
