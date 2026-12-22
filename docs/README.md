@@ -12,4 +12,12 @@
 
 Each guide covers creating a VM, installing its OS, connecting locally or remotely, changing hardware, and managing networks and storage.
 
-[Current features and platform support](features.md) · [Future features](../ROADMAP.md) · [Safe use](../SECURITY.md)
+## More information
+
+| Page | What you will find |
+| --- | --- |
+| [Current features](features.md) | Available VM, storage, network and viewing features, with platform support. |
+| [Release notes](../RELEASES.md) | What is included in each release and where to download it. |
+| [Safe use](../SECURITY.md) | Protecting viewing links, guest data and backups. |
+| [Future features](../ROADMAP.md) | Features planned for later versions. |
+| [Software licenses](../licenses/third-party/README.md) | License information for VirtuFold and included components. |
