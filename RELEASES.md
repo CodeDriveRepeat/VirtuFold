@@ -13,7 +13,7 @@
 - Windows 11 with its supported Windows x64 Secure Boot and TPM configuration.
 - English, French, Spanish, Italian and German guides with screenshots for every workflow.
 
-Download only an installer listed in the release assets. Packages may be unsigned. Windows 11 creation on Linux/macOS, native ARM guests, automatic bridge setup, snapshots and VM migration are not included. Host SSH setup on Linux/macOS is separate.
+This release includes Windows x64, Linux x64 and Apple Silicon installers. An Intel Mac installer is not included. Download only an installer listed in the release assets. Packages may be unsigned. Windows 11 creation on Linux/macOS, native ARM guests, automatic bridge setup, snapshots and VM migration are not included. Host SSH setup on Linux/macOS is separate.
 
 ## 0.3.4-beta.1
 

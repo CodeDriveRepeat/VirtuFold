@@ -12,7 +12,7 @@ Choose the installer for your computer from the release’s **Assets** list:
 | --- | --- |
 | Windows x64 | `Windows-x64.exe` |
 | Debian/Ubuntu Linux x64 | `amd64.deb` |
-| Intel Mac | `macOS-x86_64.pkg` |
+| Intel Mac | Not included in this release |
 | Apple Silicon Mac | `macOS-arm64.pkg` |
 
 Download only platforms listed in that release. Apple Silicon currently runs x86-64 guests using slower software emulation. Windows 11 requires the supported Windows x64 runtime. Packages may be unsigned; use only downloads you trust.
