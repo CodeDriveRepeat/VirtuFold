@@ -122,3 +122,10 @@ test('Linux browser-console readiness requires its private VNC graphics, not ano
  assert.equal(browserConsoleConfigured("<graphics type='vnc'><listen type='none'/></graphics>"),true);
  for(const xml of ["<graphics type='spice'><listen type='none'/></graphics>","<graphics type='vnc' port='5900'><listen type='address'/></graphics>","<graphics type='vnc'><listen type='address'/></graphics><graphics type='spice'><listen type='none'/></graphics>"])assert.equal(browserConsoleConfigured(xml),false);
 });
+
+test('Linux console pointer detection accepts absolute tablets without depending on attribute order',async()=>{
+ const {consolePointerConfigured}=await import('../scripts/persistent-vms.mjs');
+ assert.equal(consolePointerConfigured("<input bus='usb' type='tablet'/>"),true);
+ assert.equal(consolePointerConfigured('<input type="tablet" bus="virtio"/>'),true);
+ assert.equal(consolePointerConfigured("<input type='mouse' bus='ps2'/>"),false);
+});
