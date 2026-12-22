@@ -66,6 +66,8 @@ Ouvrez la VM puis **Connect**. Cliquez sur l’écran pour envoyer clavier et so
 
 Si l’écran connecté reste noir, choisissez **Wake display**. S’il reste noir après un redémarrage ou un changement d’affichage, choisissez **Reconnect console**.
 
+Si la souris est imprécise dans une VM libvirt Linux existante, arrêtez la VM, choisissez **Connect → Update console input (requires shutdown)**, puis redémarrez-la.
+
 ![Afficher et contrôler une VM](images/workflows/connect.png)
 
 ## 11. Afficher depuis un autre ordinateur

@@ -66,6 +66,8 @@ VM öffnen und **Connect** wählen. Auf den Bildschirm klicken, um Tastatur und 
 
 Bei schwarzem Bildschirm **Wake display** wählen. Bleibt der Bildschirm nach einem Neustart oder einer Anzeigeänderung schwarz, **Reconnect console** wählen.
 
+Bei ungenauer Mausposition in einer bestehenden Linux-libvirt-VM die VM herunterfahren, **Connect → Update console input (requires shutdown)** wählen und die VM wieder starten.
+
 ![VM anzeigen und steuern](images/workflows/connect.png)
 
 ## 11. Von einem anderen Computer anzeigen
