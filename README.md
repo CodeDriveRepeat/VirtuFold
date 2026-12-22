@@ -8,6 +8,8 @@ Run and manage virtual machines from an Azure-style interface on your own comput
 
 Choose the installer for your computer from the release’s **Assets** list:
 
+The latest Windows update is **0.3.5-beta.2**. Linux and Apple Silicon installers are in [0.3.5-beta.1](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.5-beta.1).
+
 | Your computer | Installer |
 | --- | --- |
 | Windows x64 | `Windows-x64.exe` |

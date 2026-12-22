@@ -64,6 +64,8 @@ Compruebe nombre, disco, red e ISO, y pulse **Create and start installation**. C
 
 Abra la VM y **Connect**. Haga clic en la pantalla para enviar teclado y ratón. **Open console** u **Open desktop** abre el visor separado. Firmware, instalación e inicio de sesión no necesitan red del invitado.
 
+Si la pantalla conectada está negra, pulse **Wake display**. Si sigue negra después de reiniciar o cambiar la pantalla, pulse **Reconnect console**.
+
 ![Ver y controlar una VM](images/workflows/connect.png)
 
 ## 11. Ver desde otro equipo

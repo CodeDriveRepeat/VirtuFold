@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {hardwareFor,validateHardware,hardwareArgs,checkHardware,macFor} from '../scripts/hardware.mjs';
 import {firmwareDependencies,provisionFirmware,firmwareArgs,validateRdpPort,guestRequirements,protectedFirmwareDependencies,provisionProtectedFirmware} from '../scripts/firmware.mjs';
-import {openConsole,consoleDisplay} from '../scripts/console.mjs';
+import {openConsole,consoleDisplay,consoleInput} from '../scripts/console.mjs';
 import {mkdtemp,mkdir,writeFile,readFile,rm,unlink} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
@@ -70,6 +70,12 @@ test('legacy NIC identity and explicit MAC addresses survive unrelated hardware 
 test('a compiled TPM backend alone never qualifies the Windows 11 profile',async()=>{
  const present=await guestRequirements('fixture',async()=>({stdout:'emulator',stderr:''}));assert.equal(present.windows11.available,false);assert.equal(present.windows11.tpmEmulator,true);
  const missing=await guestRequirements('fixture',async()=>{throw Error('invalid option');});assert.equal(missing.windows11.tpmEmulator,false);assert.equal(missing.windows11.available,false);assert.match(missing.windows11.reason,/TPM emulator backend/);
+});
+
+test('browser pointer requires both an absolute tablet and its USB controller',async()=>{
+ const devices=await consoleInput('fixture',async()=>({stdout:'name "qemu-xhci"\nname "usb-tablet"'}));
+ assert.ok(devices.includes('usb-tablet,bus=console_usb.0,id=console_pointer'));
+ for(const available of ['qemu-xhci','usb-tablet'])await assert.rejects(consoleInput('fixture',async()=>({stdout:'name "'+available+'"'})),/Browser console pointer input requires QEMU device/);
 });
 
 test('protected firmware requires matching digests and device support, preserves guest variables and never repairs them',async t=>{
