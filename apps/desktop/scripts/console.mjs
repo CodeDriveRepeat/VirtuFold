@@ -72,6 +72,14 @@ export async function consoleDisplay(binary,run=promisify(execFile),platform=pro
  return ['-display',backend+',window-close=off'];
 }
 
+// Absolute guest coordinates keep native and browser pointers aligned without
+// changing the guest's mouse acceleration or requiring a guest agent.
+export async function consoleInput(binary,run=promisify(execFile)){
+ const {stdout}=await run(binary,['-device','help'],{windowsHide:true,timeout:10000,maxBuffer:262144});
+ for(const device of ['qemu-xhci','usb-tablet'])if(!stdout.includes('"'+device+'"'))throw Error('Browser console pointer input requires QEMU device '+device+'. Install the complete bundled QEMU runtime.');
+ return ['-device','qemu-xhci,id=console_usb','-device','usb-tablet,bus=console_usb.0,id=console_pointer'];
+}
+
 // Older surviving supervisors do not implement the console control message.
 // Match the VM UUID rather than activating a window by its editable title.
 export async function openExistingConsole(id,run=promisify(execFile)){

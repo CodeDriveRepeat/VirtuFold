@@ -64,6 +64,8 @@ Controllare nome, disco, rete e ISO, quindi **Create and start installation**. C
 
 Aprire la VM e **Connect**. Fare clic sullo schermo per inviare tastiera e mouse. **Open console** o **Open desktop** apre il visualizzatore separato. Firmware, installazione e accesso non richiedono rete guest.
 
+Se lo schermo connesso è nero, selezionare **Wake display**. Se rimane nero dopo un riavvio o un cambio dello schermo, selezionare **Reconnect console**.
+
 ![Visualizzare e controllare una VM](images/workflows/connect.png)
 
 ## 11. Visualizzare da un altro computer
