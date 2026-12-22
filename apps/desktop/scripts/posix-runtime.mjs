@@ -1,5 +1,5 @@
 // Integrity metadata for POSIX runtimes; never imports Windows guest acceptance.
-import {readdir,lstat,readFile,writeFile,copyFile,mkdir} from 'node:fs/promises';
+import {readdir,lstat,readFile,writeFile,copyFile,mkdir,chmod} from 'node:fs/promises';
 import {createReadStream} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
@@ -12,7 +12,7 @@ export async function recordPosixRuntime(root,{platform=process.platform,arch=pr
   const source=JSON.parse(await readFile(path.join(firmware,'virtufold-runtime.json'),'utf8'));
   if(source.version!==1||source.secureBoot?.model!=='uefi-vars-x64'||source.secureBoot.code!=='share/virtufold-secure-code.fd'||source.secureBoot.template!=='share/virtufold-secure-vars.json'||!source.secureBoot.firmwareFixes?.includes('virt-mm-snp-probe-guard'))throw Error('Matching protected firmware source manifest required.');
   const names=['share/edk2-x86_64-code.fd','share/edk2-i386-vars.fd','share/virtufold-secure-code.fd','share/virtufold-secure-vars.json',...Object.keys(source.files??{}).filter(name=>name.startsWith('licenses/EDK-II/')||name==='sources/virtufold-edk2.patch')];
-  for(const name of names){if(name.includes('\\')||name.split('/').some(part=>!part||part==='.'||part==='..')||!(await lstat(path.join(firmware,name))).isFile()||(await lstat(path.join(firmware,name))).isSymbolicLink())throw Error('Unsafe firmware source entry');if(!source.files?.[name]||await hash(path.join(firmware,name))!==source.files[name].sha256)throw Error('Protected firmware source digest mismatch.');await mkdir(path.dirname(path.join(root,name)),{recursive:true});await copyFile(path.join(firmware,name),path.join(root,name));}
+  for(const name of names){if(name.includes('\\')||name.split('/').some(part=>!part||part==='.'||part==='..')||!(await lstat(path.join(firmware,name))).isFile()||(await lstat(path.join(firmware,name))).isSymbolicLink())throw Error('Unsafe firmware source entry');if(!source.files?.[name]||await hash(path.join(firmware,name))!==source.files[name].sha256)throw Error('Protected firmware source digest mismatch.');await mkdir(path.dirname(path.join(root,name)),{recursive:true});await copyFile(path.join(firmware,name),path.join(root,name));await chmod(path.join(root,name),0o644);}
   secureBoot=source.secureBoot;
  }
  const files={};
