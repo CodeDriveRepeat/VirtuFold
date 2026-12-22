@@ -11,10 +11,11 @@ test('Linux packages use beta metadata and reproduce bytes; failed preflight pre
  try {
   const app=join(root,'apps/desktop');await mkdir(app,{recursive:true});
   for(const name of ['packaging','dist','scripts'])await cp(resolve(name),join(app,name),{recursive:true});
+  await mkdir(join(app,'node_modules'),{recursive:true});await cp(resolve('node_modules/ws'),join(app,'node_modules/ws'),{recursive:true});
   await mkdir(join(root,'docs/user'),{recursive:true});await writeFile(join(root,'docs/user/en.md'),'fixture docs');
   await writeFile(join(app,'package.json'),JSON.stringify({version:'0.3.0-beta.1'}));
   const run=()=>spawnSync('bash',['packaging/linux.sh'],{cwd:app,env:{...process.env,SOURCE_DATE_EPOCH:'1700000000'},encoding:'utf8'});
-  assert.equal(run().status,0);assert.equal(run().status,0);
+  for(let attempt=0;attempt<2;attempt++){const built=run();assert.equal(built.status,0,built.stderr);}
   const dirs=await readdir(join(app,'installers'));assert.equal(dirs.length,2);
   const files=dirs.map(dir=>join(app,'installers',dir,'virtufold_0.3.0~beta1_amd64.deb'));
   const hash=async file=>createHash('sha256').update(await readFile(file)).digest('hex');

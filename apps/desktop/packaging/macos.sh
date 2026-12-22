@@ -11,14 +11,17 @@ stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
 mkdir -p installers
 output=$(mktemp -d "$PWD/installers/$version.XXXXXX")
-if [[ $(uname -m) == x86_64 ]]; then
-  # Intel runners lack current QEMU bottles. Reuse the installed GLib toolchain.
+if [[ -n "${VIRTUFOLD_MACOS_QEMU_PREFIX:-}" ]]; then
+  prefix="$VIRTUFOLD_MACOS_QEMU_PREFIX"
   brew install dylibbundler swtpm
+else
+  # Build the pinned release on both architectures; bottle metadata can lag.
+  brew install dylibbundler swtpm pkgconf glib
   prefix="$stage/runtime"
   python3 -m venv "$prefix"
   source "$prefix/bin/activate"
   python -m pip install meson==1.12.0 ninja qemu.qmp==0.0.6 pycotap==1.3.1 setuptools wheel
-  export PKG_CONFIG_PATH="$prefix/lib/pkgconfig:/usr/local/lib/pkgconfig"
+  export PKG_CONFIG_PATH="$prefix/lib/pkgconfig:$(brew --prefix)/lib/pkgconfig"
   pkg-config --modversion glib-2.0
   (
     mkdir "$stage/build"
@@ -43,10 +46,13 @@ if [[ $(uname -m) == x86_64 ]]; then
     ./configure --prefix="$prefix" --target-list=x86_64-softmmu --disable-download --disable-docs --disable-guest-agent --enable-slirp --enable-cocoa --enable-tcg --enable-tpm
     make -j"$(sysctl -n hw.ncpu)" install
     cp COPYING "$prefix/"
+    mkdir -p "$prefix/sources" "$prefix/licenses/libslirp" "$prefix/licenses/pixman"
+    cp ../qemu.tar "$prefix/sources/qemu-11.2.0.tar.xz"
+    cp ../slirp.tar "$prefix/sources/libslirp-4.9.8.tar.gz"
+    cp ../pixman.tar "$prefix/sources/pixman-0.46.4.tar.gz"
+    for license in ../slirp/COPYRIGHT ../slirp/COPYING ../slirp/LICENSE; do if [[ -f "$license" ]]; then cp "$license" "$prefix/licenses/libslirp/"; fi; done
+    for license in ../pixman/COPYING ../pixman/LICENSE; do if [[ -f "$license" ]]; then cp "$license" "$prefix/licenses/pixman/"; fi; done
   )
-else
-  brew install qemu dylibbundler swtpm
-  prefix=$(brew --prefix qemu)
 fi
 [[ $("$prefix/bin/qemu-system-x86_64" --version | head -1) == *"version 11.2.0"* ]] || { echo "Select the pinned QEMU 11.2.0 runtime; a different Homebrew version requires an explicit update and validation." >&2; exit 1; }
 tpm_prefix=$(brew --prefix swtpm)
@@ -63,6 +69,13 @@ cp "$tpm_prefix/bin/swtpm" "$tpm_prefix/bin/swtpm_setup" "$dir/qemu/"
 cp "$tpm_prefix/share/licenses/swtpm/LICENSE" "$dir/qemu/swtpm-LICENSE" 2>/dev/null || cp "$tpm_prefix/COPYING" "$dir/qemu/swtpm-LICENSE"
 chmod u+w "$dir/qemu/"qemu-* "$dir/qemu/swtpm" "$dir/qemu/swtpm_setup"
 dylibbundler -od -b -x "$dir/qemu/qemu-system-x86_64" -x "$dir/qemu/qemu-img" -x "$dir/qemu/swtpm" -x "$dir/qemu/swtpm_setup" -x "$dir/node" -d "$dir/qemu/lib/" -p '@rpath/'
+# Remove build-machine search paths before adding package-local paths.
+for binary in "$dir/qemu/lib/"* "$dir/qemu/"qemu-* "$dir/qemu/swtpm" "$dir/qemu/swtpm_setup" "$dir/node"; do
+  while IFS= read -r runtime_path; do
+    install_name_tool -delete_rpath "$runtime_path" "$binary"
+  done < <(otool -l "$binary" | awk '/cmd LC_RPATH/ {inside=1;next} inside && $1 == "path" {print $2;inside=0}')
+done
+for binary in "$dir/qemu/lib/"*; do install_name_tool -add_rpath '@loader_path' "$binary"; done
 # Executables and libraries share @rpath dependencies without requiring Homebrew.
 for binary in "$dir/qemu/"qemu-* "$dir/qemu/swtpm" "$dir/qemu/swtpm_setup"; do
   install_name_tool -add_rpath '@executable_path/lib' "$binary"
@@ -98,6 +111,8 @@ for formula in "${components[@]}"; do
 done
 # A moving master license cannot establish the terms of the installed runtime.
 cp "$prefix/COPYING" "$dir/qemu/"
+if [[ -d "$prefix/sources" ]]; then cp -R "$prefix/sources" "$dir/qemu/"; fi
+if [[ -d "$prefix/licenses" ]]; then cp -R "$prefix/licenses/." "$dir/qemu/licenses/"; fi
 "$dir/node" scripts/posix-runtime.mjs "$dir/qemu"
 cat > "$app/MacOS/VirtuFold" <<'LAUNCH'
 #!/bin/sh

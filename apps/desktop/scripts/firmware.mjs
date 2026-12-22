@@ -12,19 +12,19 @@ export async function guestRequirements(binary,run=promisify(execFile),{platform
  try{let result;try{result=await run(binary,['-tpmdev','help'],{windowsHide:true,timeout:10000,maxBuffer:16384});}catch(error){result=error;}emulator=/\b(?:emulator|virtufold)\b/.test((result.stdout??'')+' '+(result.stderr??''));}
  catch{}
  const secureBoot=await protectedFirmwareDependencies(path.dirname(binary),binary,run);
- let acceptanceReason='Combined installation, guest TPM readiness, login, guest reboot and cold disk boot have not been verified for these core binaries.';
+ let acceptanceReason='This runtime has no supported Windows 11 configuration. Install the current complete Windows package.';
  try{
-  if(platform!=='win32')throw Error('This native Windows TPM runtime does not qualify Linux or macOS; those hosts require their own TPM backend and acceptance.');
+  if(platform!=='win32')throw Error('Windows 11 creation currently requires the supported Windows x64 package.');
   if(!secureBoot.available)throw Error(secureBoot.reason);
   const runtime=path.dirname(binary),manifest=JSON.parse(await readFile(path.join(runtime,'virtufold-runtime.json'),'utf8')),proof=manifest.windows11Acceptance;
   if(manifest.windows11InstallationVerified!==true||proof?.version!==1||!['secureBoot','tpm2Ready','guestDesktopLogin','guestReboot','installedOsBootWithoutIso'].every(key=>proof[key]===true)||!['sata','nvme'].includes(proof.controller)||!Array.isArray(proof.accelerators)||!proof.accelerators.length||proof.accelerators.some(id=>!['whpx','tcg'].includes(id))||!/^[a-f0-9]{64}$/.test(proof.evidenceSha256??''))throw Error(acceptanceReason);
   for(const file of windows11CoreFiles){
-   const expected=proof.files?.[file];if(!/^[a-f0-9]{64}$/.test(expected??'')||expected!==manifest.files?.[file]?.sha256||createHash('sha256').update(await readFile(path.join(runtime,file))).digest('hex')!==expected)throw Error('The Windows 11 acceptance evidence does not match the selected runtime.');
+   const expected=proof.files?.[file];if(!/^[a-f0-9]{64}$/.test(expected??'')||expected!==manifest.files?.[file]?.sha256||createHash('sha256').update(await readFile(path.join(runtime,file))).digest('hex')!==expected)throw Error('The Windows 11 configuration does not match the installed runtime files. Reinstall the complete matching package.');
   }
   const tpm=await nativeTpmStatus(runtime,binary,run,platform);if(!tpm.available)throw Error(tpm.reason);
-  return {windows11:{available:true,tpmEmulator:true,secureBoot:true,firmwareCodeSha256:secureBoot.codeSha256,controller:proof.controller,accelerators:proof.accelerators,reason:'Native TPM 2.0 and enrolled Secure Boot match the recorded Windows installation/login and cold-boot check for '+proof.accelerators.join(', ')+' / '+proof.controller+'. Clean installer and host-platform qualification remain separate.'}};
+  return {windows11:{available:true,tpmEmulator:true,secureBoot:true,firmwareCodeSha256:secureBoot.codeSha256,controller:proof.controller,accelerators:proof.accelerators,reason:'Windows 11 is available with persistent TPM 2.0, Secure Boot and '+proof.accelerators.join(', ')+' / '+proof.controller+'. Keep these supported settings.'}};
  }catch(error){acceptanceReason=error.message;}
- return {windows11:{available:false,tpmEmulator:emulator,secureBoot:secureBoot.available,reason:(emulator?'QEMU reports a TPM backend; its matching runtime dependencies and per-VM state must also be checked.':'The installed QEMU did not report a usable TPM emulator backend.')+' '+secureBoot.reason+' Windows 11 remains unavailable until the combined persistent TPM 2.0 and enrolled Secure Boot firmware workflow is qualified. '+acceptanceReason}};
+ return {windows11:{available:false,tpmEmulator:emulator,secureBoot:secureBoot.available,reason:(emulator?'QEMU reports a TPM backend; its matching runtime dependencies and per-VM state must also be checked.':'The installed QEMU did not report a usable TPM emulator backend.')+' '+secureBoot.reason+' Windows 11 is unavailable with this runtime. '+acceptanceReason}};
 }
 
 export function validateWindows11({cpu,ram,size,hardware},qualifiedController){
@@ -37,14 +37,14 @@ export async function protectedFirmwareDependencies(runtime,binary,run=promisify
  try{
   const manifest=JSON.parse(await readFile(path.join(runtime,'virtufold-runtime.json'),'utf8'));
   if(manifest.version!==1||manifest.secureBoot?.model!=='uefi-vars-x64'||manifest.secureBoot.code!=='share/virtufold-secure-code.fd'||manifest.secureBoot.template!=='share/virtufold-secure-vars.json')throw Error('Missing matching protected firmware manifest');
-  if(!manifest.secureBoot.firmwareFixes?.includes('virt-mm-snp-probe-guard'))throw Error('This prototype firmware predates the required warm-reset fix. Build and select the current matching native runtime.');
+  if(!manifest.secureBoot.firmwareFixes?.includes('virt-mm-snp-probe-guard'))throw Error('This firmware version needs an update. Install the current complete VirtuFold package.');
   for(const relative of [manifest.secureBoot.code,manifest.secureBoot.template]){
    const file=path.join(runtime,relative),record=manifest.files?.[relative],info=await lstat(file);
    if(!info.isFile()||!record||info.size!==record.bytes||createHash('sha256').update(await readFile(file)).digest('hex')!==record.sha256)throw Error('Protected firmware integrity mismatch: '+relative);
   }
   const devices=(await run(binary,['-device','help'],{windowsHide:true,timeout:10000,maxBuffer:1024*1024})).stdout;
   if(!devices.includes('"uefi-vars-x64"'))throw Error('QEMU lacks the protected host variable service');
-  return {available:true,code:path.join(runtime,manifest.secureBoot.code),codeSha256:manifest.files[manifest.secureBoot.code].sha256,vars:path.join(runtime,manifest.secureBoot.template),reason:'Matching enrolled Secure Boot firmware and protected host variable service found. Combined Windows installation acceptance is separate.'};
+  return {available:true,code:path.join(runtime,manifest.secureBoot.code),codeSha256:manifest.files[manifest.secureBoot.code].sha256,vars:path.join(runtime,manifest.secureBoot.template),reason:'Secure Boot firmware and persistent firmware variables are available.'};
  }catch(error){return {available:false,reason:'Secure Boot requires the complete matching native runtime, enrolled firmware template and QEMU uefi-vars-x64 device. '+error.message};}
 }
 export async function provisionProtectedFirmware(dir,dependencies){
