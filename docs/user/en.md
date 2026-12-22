@@ -64,6 +64,8 @@ Check the name, disk, network and ISO, then select **Create and start installati
 
 Open the VM and choose **Connect**. Click its screen to send keyboard and mouse input. **Open console** or **Open desktop** opens the separate viewer. The console works during firmware boot, installation and login without a guest network.
 
+If the connected screen is black, select **Wake display**. If it stays black after a restart or display change, select **Reconnect console**.
+
 ![View and control a VM](images/workflows/connect.png)
 
 ## 11. View from another computer

@@ -64,6 +64,8 @@ Name, Datenträger, Netzwerk und ISO prüfen, dann **Create and start installati
 
 VM öffnen und **Connect** wählen. Auf den Bildschirm klicken, um Tastatur und Maus zu senden. **Open console** oder **Open desktop** öffnet den separaten Betrachter. Firmware, Installation und Anmeldung benötigen kein Gastnetzwerk.
 
+Bei schwarzem Bildschirm **Wake display** wählen. Bleibt der Bildschirm nach einem Neustart oder einer Anzeigeänderung schwarz, **Reconnect console** wählen.
+
 ![VM anzeigen und steuern](images/workflows/connect.png)
 
 ## 11. Von einem anderen Computer anzeigen
