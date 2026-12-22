@@ -2,6 +2,15 @@
 
 [Download installers](https://github.com/CodeDriveRepeat/VirtuFold/releases)
 
+## 0.3.5-beta.3
+
+- Linux browser consoles include **Wake display** and **Reconnect console**.
+- New libvirt VMs use accurate tablet input. For existing owned VMs, shut down and select **Connect → Update console input (requires shutdown)**.
+- The **VirtuFold (QEMU)** launcher includes the same absolute-position pointer support.
+- Updated illustrated instructions in five languages.
+
+This update provides a Linux x64 `.deb` installer. Existing VMs and their data are retained. Close VirtuFold before installing the update. Windows users should use [0.3.5-beta.2](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.5-beta.2); Apple Silicon users should use [0.3.5-beta.1](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.5-beta.1). An Intel Mac installer is not included.
+
 ## 0.3.5-beta.2
 
 - **Wake display** restores a guest monitor that has gone blank. Use **Reconnect console** if the view stays black after a restart or display change.

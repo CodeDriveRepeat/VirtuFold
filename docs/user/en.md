@@ -66,6 +66,8 @@ Open the VM and choose **Connect**. Click its screen to send keyboard and mouse 
 
 If the connected screen is black, select **Wake display**. If it stays black after a restart or display change, select **Reconnect console**.
 
+For an existing Linux libvirt VM with inaccurate mouse positioning, shut down the VM and choose **Connect → Update console input (requires shutdown)**, then start it again.
+
 ![View and control a VM](images/workflows/connect.png)
 
 ## 11. View from another computer

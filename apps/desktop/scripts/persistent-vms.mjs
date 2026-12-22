@@ -49,6 +49,9 @@ export function validate(config) {
 export function browserConsoleConfigured(xml){
  return [...xml.matchAll(/<graphics\b[^>]*\btype=['"]vnc['"][^>]*>([\s\S]*?)<\/graphics>/g)].some(([,body])=>/<listen\b[^>]*\btype=['"]none['"]/.test(body));
 }
+export function consolePointerConfigured(xml){
+ return /<input\b[^>]*\btype=['"]tablet['"]/.test(xml);
+}
 
 async function save(file, row) {
   const temp = file + '.tmp';
@@ -126,7 +129,7 @@ async function create(config, vir, registry) {
         <disk type='file' device='disk'><driver name='qemu' type='qcow2'/><source file='${encode(disk)}'/><target dev='vda' bus='virtio'/></disk>
         <disk type='file' device='cdrom'><driver name='qemu' type='raw'/><source file='${encode(media)}'/><target dev='sda' bus='sata'/><readonly/></disk>
         <interface type='network'><source network='${encode(network)}'/><model type='virtio'/></interface>
-        <graphics type='vnc'><listen type='none'/></graphics><video><model type='vga'/></video>
+        <graphics type='vnc'><listen type='none'/></graphics><video><model type='vga'/></video><input type='tablet' bus='usb'/>
         ${serial}
       </devices></domain>`;
 
@@ -168,11 +171,13 @@ export async function persistentVMs(action, id, data, vir, options = {}) {
     const info = await vir('dominfo', key);
     const cpu = info.match(/^CPU\(s\):\s+(\d+)/m);
     const ram = info.match(/^Max memory:\s+(\d+) KiB/m);
+    const xml = await vir('dumpxml',key);
     return {
       ...row,
       ...(cpu && ram ? {cpu:Number(cpu[1]),ram:Number(ram[1])/1024} : {}),
       state: await vir("domstate", key),
-      remoteConsoleAvailable: browserConsoleConfigured(await vir('dumpxml',key)),
+      remoteConsoleAvailable: browserConsoleConfigured(xml),
+      consolePointerConfigured: consolePointerConfigured(xml),
       media: devices.includes(row.iso),
     };
   }
