@@ -96,8 +96,8 @@ codesign -fs - --entitlements "$stage/hypervisor.plist" "$dir/qemu/qemu-system-x
 curl -fsSL "https://raw.githubusercontent.com/nodejs/node/v$(node -p process.versions.node)/LICENSE" -o "$dir/Node-LICENSE"
 # Retain Homebrew component identities and available installed license texts.
 mkdir -p "$dir/qemu/licenses"
-components=(qemu swtpm)
-while IFS= read -r formula; do components+=("$formula"); done < <(brew deps --formula qemu swtpm)
+components=(glib swtpm)
+while IFS= read -r formula; do components+=("$formula"); done < <(brew deps --formula glib swtpm)
 brew info --json=v2 "${components[@]}" > "$dir/qemu/homebrew-components.json"
 for formula in "${components[@]}"; do
   component=$(brew --prefix "$formula")
