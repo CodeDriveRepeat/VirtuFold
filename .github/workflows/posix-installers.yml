@@ -6,6 +6,8 @@ permissions:
   contents: read
 jobs:
   linux:
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/virtufold-browsers
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     defaults:
@@ -25,7 +27,8 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps chromium --only-shell
-      - run: bash packaging/linux.sh
+      - id: package
+        run: bash packaging/linux.sh
       - name: Install exact package and check ordinary-user workflows
         run: |
           set -euo pipefail
@@ -43,7 +46,7 @@ jobs:
           if [ "$status" -eq 0 ]; then sudo apt-get remove -y virtufold; fi
           exit "$status"
       - name: Record checksums
-        if: always()
+        if: always() && steps.package.outcome == 'success'
         run: node scripts/build-evidence.mjs installers
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
@@ -56,6 +59,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
   macos:
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/virtufold-browsers
     strategy:
       fail-fast: false
       matrix:
@@ -79,15 +84,13 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install chromium --only-shell
-      - name: Obtain matching firmware component
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Select matching firmware
         run: |
-          mkdir -p "$RUNNER_TEMP/virtufold-firmware"
-          gh release download v0.3.5-beta.1 --repo "$GITHUB_REPOSITORY" --pattern 'VirtuFold-firmware-0.3.5-beta.1.zip' --dir "$RUNNER_TEMP/virtufold-firmware"
-          unzip -q "$RUNNER_TEMP/virtufold-firmware/VirtuFold-firmware-0.3.5-beta.1.zip" -d "$RUNNER_TEMP/virtufold-firmware/runtime"
+          mkdir -p "$RUNNER_TEMP/virtufold-firmware/runtime"
+          unzip -q ../../native/firmware/VirtuFold-firmware-0.3.5-beta.1.zip -d "$RUNNER_TEMP/virtufold-firmware/runtime"
           echo "VIRTUFOLD_PROTECTED_FIRMWARE_DIR=$RUNNER_TEMP/virtufold-firmware/runtime" >> "$GITHUB_ENV"
       - name: Build native package and exercise its bundled QEMU
+        id: package
         run: bash packaging/macos.sh
       - name: Install exact package and run ordinary-user acceptance
         run: |
@@ -111,7 +114,7 @@ jobs:
           fi
           exit "$status"
       - name: Record package checksums and scoped build observations
-        if: always()
+        if: always() && steps.package.outcome == 'success'
         run: node scripts/build-evidence.mjs installers
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
