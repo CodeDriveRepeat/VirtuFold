@@ -11,13 +11,13 @@ test('a surviving QEMU lock protects its disk and media after manager restart',a
  t.mock.method(os,'homedir',()=>root);
  syncBuiltinESMExports();
  const {direct}=await import('../scripts/direct.mjs');
- const inventoryForTest=()=>direct('inventory',null,null,async()=>[{id:'tcg',available:true}]);
+ const inventoryForTest=()=>direct('inventory',null,null,async()=>[{id:'tcg',available:true}],async()=>({available:false,adapters:[],reason:'Fixture bridge prerequisites'}));
  const empty=await inventoryForTest();
  assert.equal(empty.accelerators[0].id,'tcg');
- assert.deepEqual(empty.networks,[]);
+ assert.equal(empty.networks.length,2);
  assert.equal(empty.capabilities.backend,'direct-qemu');
- assert.equal(empty.capabilities.operations.vm.includes('console'),false);
- await assert.rejects(direct('console'),error=>error.outcome==='unsupported');
+ assert.equal(empty.capabilities.operations.vm.includes('console'),true);
+ await assert.rejects(direct('console'),/Unknown machine/);
  assert.deepEqual(empty.networkModes,['Offline','Internet (NAT)']);
  const id='12345678-1234-4321-8765-123456789abc';
  const dir=path.join(root,'VMs','VirtuFold',id);

@@ -1,4 +1,7 @@
-# VYR-SPEC-001: Product scope
-Version 0.1 | 2026-12-17 | Draft; approval pending
+# Computer requirements
 
-Veyra is a free open-source desktop and headless virtualization manager, Windows 11 Home/Pro x64 first. Rust/Tauri 2/React, upstream QEMU via QMP. No containers, OCI, Kubernetes, custom hypervisor, mandatory cloud or paid feature gates. Linux KVM later; ARM64, BSD, illumos, macOS and clustering deferred. P0 prototype and mandatory safety gates; P1 first full release targets; P2 later qualified capabilities. SHALL is mandatory within assigned phase; SHOULD recommended; MAY optional. No feature is qualified by this specification. Owner approval and independent review required. Sources: ../../research/workstreams.md and issues #1–#9.
+Choose an installer for your host architecture from the release assets. Windows uses available WHPX acceleration; Intel Macs use available HVF. Apple Silicon currently runs x86-64 guests through slower software emulation. Linux keeps existing libvirt VMs and offers a separate VirtuFold (QEMU) launcher.
+
+![Computer requirements](../../user/images/workflows/lab-overview.png)
+
+[Illustrated user guides](../../user/README.md) · [Current features](../../features.md) · [Future features](../../../ROADMAP.md)

@@ -1,19 +1,76 @@
 # VirtuFold
 
-VirtuFold is a local virtualization manager with a React browser interface and an ordinary-user Node service. Linux uses system libvirt/QEMU/KVM; Windows/macOS candidate packages bundle direct QEMU. Containers are outside the scope. The old HTML simulator and disconnected Tauri/Slint launch targets are retired.
+Run and manage virtual machines from an Azure-style interface on your own computer. Create VMs, install operating systems, manage disks and networks, and open a VM’s screen from the host or another computer.
 
-**Status, 2026-12-20:** [VirtuFold 0.3.4-beta.1](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.4-beta.1) is a published beta prerelease in this private repository. Native platform and signing checks remain incomplete; see the [current documentation and evidence](docs/README.md).
+## Releases
 
-- [User manuals: English, French, Spanish, Italian and German](docs/user/README.md)
-- [Current documentation and evidence](docs/README.md)
-- [Developer setup and tests](apps/desktop/README.md)
-- [Current architecture](docs/architecture/overview.md)
-- [Roadmap and release gates](ROADMAP.md)
+[**Download VirtuFold**](https://github.com/CodeDriveRepeat/VirtuFold/releases) · [What’s new](RELEASES.md)
 
-From `apps/desktop`, use Node 22.24.0 (`nvm use` if nvm is installed), then `npm ci`, `npm run build`, and `npm start`. Linux requires the host dependencies and libvirt permissions listed in the developer guide. Run the service as your ordinary account, never root. This controls real resources; confirm destructive actions carefully.
+Choose the installer for your computer from the release’s **Assets** list:
 
-Project-owned code uses [Apache-2.0](LICENSE); [third-party terms](licenses/third-party/README.md) remain separate. VirtuFold passed a preliminary exact-name screen; comprehensive trademark clearance remains open. Documentation owner: project maintainers; review on each behavior, package, safety or release-state change.
+| Your computer | Installer |
+| --- | --- |
+| Windows x64 | `Windows-x64.exe` |
+| Debian/Ubuntu Linux x64 | `amd64.deb` |
+| Intel Mac | Not included in this release |
+| Apple Silicon Mac | `macOS-arm64.pkg` |
 
-The GitHub repository is [CodeDriveRepeat/VirtuFold](https://github.com/CodeDriveRepeat/VirtuFold). See the [rename and pre-release storage changes](docs/branding.md).
+Download only platforms listed in that release. Apple Silicon currently runs x86-64 guests using slower software emulation. Windows 11 requires the supported Windows x64 runtime. Packages may be unsigned; use only downloads you trust.
 
-This beta rebuild includes the refreshed screenshots and five current manuals inside each installer.
+## What you can do
+
+- Create a VM and start its OS installer in one step.
+- View firmware, installation and the desktop without a guest network connection.
+- Share a private, expiring console link through an SSH connection to the host.
+- Change supported CPU, memory, display, disks, boot order and network settings while a VM is shut down.
+- Organize local virtual networks, subnets, network interfaces and data disks.
+- Download popular OS installers or use an ISO you already have.
+- Create Windows guests with UEFI and persistent TPM state where the installed runtime supports them. Windows 11 requires its supported Secure Boot and TPM configuration.
+
+![VirtuFold virtual machine workspace](docs/user/images/workflows/vm-overview.png)
+
+### Create and install a VM
+
+Choose the operating system, CPU, memory, disks and network, then review the settings before starting installation.
+
+![VM creation wizard](docs/user/images/workflows/create-review.png)
+
+### Networks and storage
+
+Create shared virtual networks and subnets, then connect VM network interfaces. Add separate data disks when you need more storage.
+
+![Create a virtual subnet](docs/user/images/workflows/create-subnet.png)
+
+![Create a data disk](docs/user/images/workflows/create-data-disk.png)
+
+### Run your guest operating system
+
+Open the VM’s screen during installation and return to its desktop whenever it is running.
+
+![Windows 11 guest desktop](docs/user/images/windows11-desktop.png)
+
+## Get started
+
+1. Install VirtuFold for Windows, Linux or macOS, then open it from your applications menu.
+2. Open **Images** to download an OS installer, or use an existing ISO.
+3. Choose **Virtual Machines → Create** and enter the VM’s name, memory, disk and network settings.
+4. Choose **Create and start installation**. Complete the OS installation in the console.
+5. Shut down the guest, eject the ISO under **Installation media**, then start the VM from its installed disk.
+
+On Linux, **VirtuFold (QEMU)** provides the hardware and network workflows shown in the guides. The regular **VirtuFold** launcher keeps your existing libvirt VMs. Available controls vary by platform; the app explains missing prerequisites.
+
+## View a VM from another computer
+
+Open the VM’s **Connect** page. Enable SSH access on the host, follow the displayed tunnel command on the other computer, then open a private viewing link. Keep VirtuFold and the tunnel running. Viewing links expire after 15 minutes; **Revoke viewing links** disconnects shared viewers.
+
+![VM console and remote viewing controls](docs/user/images/workflows/remote-viewing.png)
+
+## Illustrated user guides
+
+[English](docs/user/en.md) · [Français](docs/user/fr.md) · [Español](docs/user/es.md) · [Italiano](docs/user/it.md) · [Deutsch](docs/user/de.md)
+
+Each guide shows the steps for creating VMs, connecting, changing hardware, managing storage and setting up networks.
+
+Keep backups of important guests. Before removing a VM, save any data and recovery information you need: removal deletes its owned disks, firmware and TPM state. Independent data disks and the original ISO are retained.
+
+Project-owned code uses [Apache-2.0](LICENSE); [third-party components](licenses/third-party/README.md) retain their own terms.

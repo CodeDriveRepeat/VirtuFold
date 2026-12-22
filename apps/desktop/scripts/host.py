@@ -11,6 +11,7 @@ import xml.etree.ElementTree as ET
 
 import libvirt
 import network_groups
+import vm_settings
 
 CAPABILITIES = json.loads(Path(__file__).with_name('capabilities.json').read_text())['libvirt']
 
@@ -111,15 +112,22 @@ def inventory(conn):
             if source is not None:
                 disks.append(dict(vm=domain.name(),target=d.find('target').get('dev'),kind=d.get('device'),
                                   file=source.get('file') or source.get('dev') or source.get('volume') or source.get('name','—')))
-    pool = conn.storagePoolLookupByName('default')
+    pool_error = None
+    try:
+        pool = conn.storagePoolLookupByName('default')
+    except libvirt.libvirtError as error:
+        if error.get_error_code() != libvirt.VIR_ERR_NO_STORAGE_POOL:
+            raise
+        pool = None
+        pool_error = 'Create and activate a directory storage pool named default in your libvirt host tools before creating a VM. Existing VMs remain available.'
     volumes = []
-    if pool.isActive():
+    if pool is not None and pool.isActive():
         for vol in pool.listAllVolumes():
             if vol.name().lower().endswith(('.iso','.qcow2','.img','.raw')):
                 volumes.append(dict(name=vol.name(),file=vol.path(),size=vol.info()[1],managed=(STATE/'disks'/vol.name()).is_file()))
     networks = [describe(n) for n in conn.listAllNetworks()]
     groups = network_groups.inventory(STATE, networks)
-    return dict(**groups,capabilities=CAPABILITIES,machines=sorted(machines,key=lambda v:v['name']),disks=disks,volumes=volumes,
+    return dict(**groups,capabilities={**CAPABILITIES, **({'description': CAPABILITIES['description']+' '+pool_error} if pool_error else {})},machines=sorted(machines,key=lambda v:v['name']),disks=disks,volumes=volumes,
                 networks=networks,nics=uplinks()[0])
 
 
@@ -222,6 +230,8 @@ def remove_network(conn,key):
 
 
 def execute(conn,action,data):
+    if action == 'vm-settings':
+        return vm_settings.apply(conn, STATE, data, libvirt)
     if action != 'storage-check' and action not in CAPABILITIES['operations']['host']:
         raise NotImplementedError('Unsupported host action')
     if action in ('vnet','update-vnet','remove-vnet','subnet','update-subnet','remove-subnet'):

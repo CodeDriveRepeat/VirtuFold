@@ -1,0 +1,26 @@
+{
+  "images": [
+    "appearance.png",
+    "connect.png",
+    "create-basics.png",
+    "create-console.png",
+    "create-data-disk.png",
+    "create-disks.png",
+    "create-firmware.png",
+    "create-hardware.png",
+    "create-installation.png",
+    "create-networking.png",
+    "create-review.png",
+    "create-subnet.png",
+    "create-vnet.png",
+    "hardware.png",
+    "images.png",
+    "installation-media.png",
+    "lab-overview.png",
+    "network-interfaces.png",
+    "remote-viewing.png",
+    "vm-inventory.png",
+    "vm-overview.png",
+    "vm-topology.png"
+  ]
+}

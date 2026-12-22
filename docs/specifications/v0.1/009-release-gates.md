@@ -1,4 +1,7 @@
-# VYR-SPEC-009: Development and release gates
-Version 0.1 | 2026-12-17 | Draft; approval pending
+# Install an operating system
 
-G0 specification: independent architecture/security/QA/compliance review, findings resolved or accepted with owner and review date, owner approval. G1 feasibility: native Home/Pro Intel/AMD WHPX evidence, no security downgrade, pinned QEMU and safe process/IPC/network proof. G2 prototype: P0 acceptance and regression evidence. G3 full release: P1 acceptance, signed artifacts, SBOM, recovery tests, licensing and branding clearance. G4 later features: individual capability qualification. No public release or deployment authorized; qualification disabled. Implementation requires G0 approval; native feasibility experiments may be separately authorized. Changes to normative requirements require versioned review and traceability update.
+Choose an ISO under Images or during VM creation. Open Virtual Machines, select Create, review the settings and choose Create and start installation. Install only to the new virtual disk. After installation, shut down, eject the ISO and start from disk.
+
+![Install an operating system](../../user/images/workflows/create-review.png)
+
+[Illustrated user guides](../../user/README.md) · [Current features](../../features.md) · [Future features](../../../ROADMAP.md)

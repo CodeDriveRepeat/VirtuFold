@@ -1,2 +1,7 @@
-# Native WHPX feasibility runbook
-Owner: Windows/virtualization engineering (#1/#2). Status NOT RUN. Use disposable native Windows Home/Pro Intel/AMD hosts, not nested VM as sole evidence. Pin supported stable QEMU binary and SHA256 after provenance review. Record `Get-ComputerInfo`, `Get-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform`, `Get-CimInstance -Namespace root/Microsoft/Windows/DeviceGuard -ClassName Win32_DeviceGuard`, `Confirm-SecureBootUEFI`, `wsl --status`, `Get-FileHash` on QEMU. Read-only checks first; no feature changes without consent. Run QEMU `--version` and `-accel help`; actual WHPX launch with explicit `-accel whpx` and disposable Linux guest, no network, no sharing. Capture stdout/stderr, guest boot marker, shutdown and process identity. Repeat under intended restricted identity; test failure without fallback. Windows 11 guest UEFI/TPM separately qualified. WIN-01 remains blocked until all four native cells pass. No security downgrade.
+# Windows guests
+
+The supported Windows x64 runtime offers UEFI, Secure Boot, persistent TPM 2.0 and its Windows 11 profile. Keep the required security settings enabled. Use Connect during installation, then shut down, eject the ISO and start the installed disk.
+
+![Windows guests](../../user/images/workflows/create-firmware.png)
+
+[Illustrated user guides](../../user/README.md) · [Current features](../../features.md) · [Future features](../../../ROADMAP.md)

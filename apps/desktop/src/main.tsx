@@ -1,3 +1,8 @@
+import {ConsoleViewer} from './RemoteConsole';
+import {TemporaryVMs} from './TemporaryVMs';
+import {IsoChooser} from './IsoChooser';
+import {DirectNetworks,networkConnections} from "./DirectNetworks";
+import {NetworkInterfaces} from './NetworkInterfaces';
 import {apiFetch} from "./local";
 import React, { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -18,7 +23,7 @@ import {
 } from "lucide-react";
 import "./style.css";
 import { PersistentVMs } from "./PersistentVMs";
-import { TemporaryVMs } from "./TemporaryVMs";
+import {OsLibrary} from './OsLibrary';
 import { HostResources } from "./HostResources";
 
 type Theme = "dark" | "light" | "contrast";
@@ -27,6 +32,7 @@ type Page =
   | "Virtual Machines"
   | "Virtual Networks"
   | "Subnets"
+  | "Network interfaces"
   | "Disks"
   | "Images"
   | "Settings";
@@ -103,6 +109,7 @@ const pages = [
   ["Virtual Machines", Server, "Compute"],
   ["Virtual Networks", Network, "Networking"],
   ["Subnets", Boxes, ""],
+  ["Network interfaces", Network, ""],
   ["Disks", HardDrive, "Storage"],
   ["Images", Image, ""],
   ["Settings", Settings, ""],
@@ -116,6 +123,8 @@ const empty: Host = {
 };
 function App() {
   const [page, go] = useState<Page>("Lab Overview");
+  const [selectedSubnet,setSelectedSubnet]=useState('');
+  const [selectedIso,setSelectedIso]=useState('');
   const [theme, setTheme] = useState<Theme>(
     () => (localStorage.getItem("virtufold-preview-theme") as Theme) || "dark",
   );
@@ -131,7 +140,9 @@ function App() {
     setTheme(t);
     setOpen(false);
   }
+  const refreshSequence=useRef(0);
   async function refresh() {
+    const sequence=++refreshSequence.current;
     try {
       const response = await apiFetch("/api/host/inventory");
       if (!response.headers.get("content-type")?.includes("application/json"))
@@ -139,10 +150,9 @@ function App() {
       const data = await response.json();
       if (!response.ok || !data.machines || data.capabilities?.schemaVersion!==1 || !data.capabilities?.operations)
         throw Error(data.error || "Host inventory unavailable");
-      setHost(data);
-      setError("");
+      if(sequence===refreshSequence.current){setHost(data);setError("");}
     } catch (e) {
-      setError(String(e));
+      if(sequence===refreshSequence.current)setError(String(e));
     }
   }
   React.useEffect(() => {
@@ -165,8 +175,10 @@ function App() {
           body: JSON.stringify(data),
         },
       );
-      if (!r.ok) throw Error((await r.json()).error);
+      const result=await r.json();
+      if (!r.ok) throw Error(result.error);
       await refresh();
+      return result;
     } catch (e) {
       setError(String(e));
     } finally {
@@ -209,13 +221,13 @@ function App() {
           </span>
         </div>
         <nav aria-label="Resource navigation">
-          {pages.map(([name, Icon, group]) => (
+          {pages.filter(([name])=>name!=="Network interfaces"||capabilities?.operations.host.includes("nic")).map(([name, Icon, group]) => (
             <React.Fragment key={name}>
               {group && <div className="nav-heading">{group}</div>}
               <button
                 className={"nav-item " + (page === name ? "active" : "")}
                 aria-current={page === name ? "page" : undefined}
-                onClick={() => go(name)}
+                onClick={() => {if(name==='Subnets')setSelectedSubnet('');go(name);}}
               >
                 <Icon />
                 <span>{name}</span>
@@ -262,24 +274,23 @@ function App() {
                 <section className="lab-overview">
                   <div>
                     <h2>Network topology</h2>
+                    {host.machines.some(m=>m.networks.length===0)&&<div className="branch"><b>Disconnected VMs</b><p>{host.machines.filter(m=>m.networks.length===0).map(m=>m.name+" ("+m.state+")").join(" · ")}</p></div>}
                     {host.networks.map((n) => (
                       <div className="branch" key={n.id}>
                         <b>
-                          <Network size={17} /> {n.name}
+                          <Network size={17} /> {n.label||n.name}
                         </b>{" "}
                         · {n.mode} {n.ranges.map((r) => r.cidr).join(", ")}
+                        {n.nic&&<p>Connection: {n.nic}</p>}
                         <p>
-                          {host.machines
-                            .filter((m) => m.networks.includes(n.name))
-                            .map((m) => m.name)
-                            .join(" · ") || "No attached VMs"}
+                          {networkConnections(host,n.name)}
                         </p>
                       </div>
                     ))}
                   </div>
                   <div className="lab-summary">
                     <h2>Host summary</h2>
-                    {pages.slice(1, 6).map(([p, Icon], i) => (
+                    {pages.filter(([name])=>['Virtual Machines','Virtual Networks','Subnets','Disks','Images'].includes(name)).map(([p, Icon], i) => (
                       <button
                         key={p}
                         className="summary-row"
@@ -291,7 +302,7 @@ function App() {
                           {
                             [
                               host.machines.length,
-                              host.networks.length,
+                              host.vnets?.length ?? host.networks.length,
                               host.subnets?.length ?? host.networks.flatMap((n) => n.ranges).length,
                               host.disks.filter((d) => d.kind === "disk")
                                 .length,
@@ -308,13 +319,13 @@ function App() {
               </>
             )}
             {vmPage && capabilities && (
-              <PersistentVMs capabilities={capabilities} accelerators={host.accelerators}
+              <PersistentVMs capabilities={capabilities} accelerators={host.accelerators} firmware={host.firmware} isoExample={host.isoExample} rdpClient={host.rdpClient} guestRequirements={host.guestRequirements} nativeTpm={host.nativeTpm} selectedIso={selectedIso} hostMachines={host.machines} images={host.volumes.filter(v=>v.name.toLowerCase().endsWith('.iso')).map(v=>({file:v.file,name:v.name+' (host volume / VM private copy)'}))}
                 refresh={refresh}
-                networks={capabilities.networkSelection==="mode" ? (host.networkModes??[]).map(mode=>({id:mode,name:mode})) : host.networks
+                networks={capabilities.networkSelection==="mode" ? (host.networkModes??[]).map(mode=>({id:mode,name:host.networks.find(n=>n.id===mode)?.label||mode})) : host.networks
                   .filter(n=>n.active).map(n=>({id:n.id,name:n.name+" · "+n.mode}))}
               />
             )}
-            {(overview || vmPage) && (
+            {overview && (
               <>
                 <h2>
                   Virtual machines ·{" "}
@@ -364,7 +375,7 @@ function App() {
                     </thead>
                     <tbody>
                       {machines.map((m) => (
-                        <tr key={m.id}>
+                        <tr key={m.id} onDoubleClick={() => {if(m.state==="running" && capabilities?.operations.vm.includes("console")) void run("vms/"+m.id+"/console",{});}}>
                           <td>{m.name}</td>
                           <td>
                             <span className={"state-badge " + m.state}>
@@ -373,8 +384,9 @@ function App() {
                           </td>
                           <td>{m.cpu}</td>
                           <td>{m.ram}</td>
-                          <td>{m.networks.join(", ")}</td>
+                          <td>{m.networks.map(id=>host.networks.find(n=>n.id===id)?.label||id).join(", ")}</td>
                           <td>
+                            {m.state==="running" && capabilities?.operations.vm.includes("console") && <button disabled={pendingVMs.includes(m.id)} onClick={()=>void run("vms/"+m.id+"/console",{})}>Open desktop</button>}
                             {["running", "shut off"].includes(m.state) && (
                               <button
                                 disabled={pendingVMs.includes(m.id) || !capabilities?.operations.vm.includes(m.state==="running"?"shutdown":"start")}
@@ -400,16 +412,20 @@ function App() {
                 </div>
               </>
             )}
-            {vmPage && capabilities?.operations.temporaryVM.includes("POST") && <TemporaryVMs />}
+
+            {vmPage&&capabilities?.operations.temporaryVM.includes('POST')&&<details><summary>Temporary VMs</summary><TemporaryVMs/></details>}
             {(page === "Virtual Networks" || page === "Subnets") && (
-              capabilities?.operations.host.includes("subnet") ? <fieldset className="live" disabled={busy}><Networks host={host} run={run} subnets={page === "Subnets"} /></fieldset> : <p>Shared networks and independent subnets are unavailable on this backend. Choose connectivity explicitly when creating a VM.</p>
+              capabilities?.operations.host.includes("subnet") ? <fieldset className="live" disabled={busy}><Networks key={page} initialView={page==='Subnets'?(selectedSubnet||undefined):undefined} onOpenSubnet={id=>{setSelectedSubnet(id);go('Subnets');}} host={host} run={run} refresh={refresh} subnets={page === "Subnets"} /></fieldset> : <DirectNetworks host={host} run={run} busy={busy} />
             )}
             {page === "Virtual Networks" && capabilities?.operations.resource.includes("POST") && <HostResources kind="network" />}
+            {page==='Network interfaces'&&<NetworkInterfaces host={host} run={run} busy={busy}/>}
             {(page === "Disks" || page === "Images") && (
               <>
-                <h1>{page}</h1>
-                {page === "Disks" && capabilities?.operations.host.includes("disk") && <fieldset className="live" disabled={busy}><DataDisks host={host} run={run} /></fieldset>}
-                <h2>{capabilities?.storageLabel||"Storage"}</h2>
+                {page==='Images'&&<h1>{page}</h1>}
+                {page==='Images'&&<><IsoChooser value={selectedIso} change={setSelectedIso} example={host.isoExample} images={volumes} downloads={false}/><button disabled={!selectedIso} onClick={()=>go('Virtual Machines')}>Use for new VM</button></>}
+                {page==='Images'&&<OsLibrary useIso={file=>{setSelectedIso(file);go('Virtual Machines');}}/>}
+                {page === "Disks" && capabilities?.operations.host.includes("disk") && <fieldset className="live" disabled={busy}><DataDisks host={host} run={run} refresh={refresh} /></fieldset>}
+                {page==='Images'&&<><h2>{capabilities?.storageLabel||"Storage"}</h2>
                 <div className="resource-table-wrap">
                   <table className="resource-table">
                     <thead>
@@ -447,7 +463,7 @@ function App() {
                       </b>{" "}
                       {d.file}
                     </p>
-                  ))}
+                  ))}</>}
               </>
             )}
             {page === "Disks" && capabilities?.operations.resource.includes("POST") && <HostResources kind="disk" />}
@@ -473,4 +489,5 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+const viewer=location.pathname.match(/^\/console\/([a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})$/);
+createRoot(document.getElementById("root")!).render(viewer?<ConsoleViewer id={viewer[1]}/>:<App/>);
