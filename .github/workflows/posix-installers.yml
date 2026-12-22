@@ -79,6 +79,14 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install chromium --only-shell
+      - name: Obtain matching firmware component
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/virtufold-firmware"
+          gh release download v0.3.5-beta.1 --repo "$GITHUB_REPOSITORY" --pattern 'VirtuFold-firmware-0.3.5-beta.1.zip' --dir "$RUNNER_TEMP/virtufold-firmware"
+          unzip -q "$RUNNER_TEMP/virtufold-firmware/VirtuFold-firmware-0.3.5-beta.1.zip" -d "$RUNNER_TEMP/virtufold-firmware/runtime"
+          echo "VIRTUFOLD_PROTECTED_FIRMWARE_DIR=$RUNNER_TEMP/virtufold-firmware/runtime" >> "$GITHUB_ENV"
       - name: Build native package and exercise its bundled QEMU
         run: bash packaging/macos.sh
       - name: Install exact package and run ordinary-user acceptance
