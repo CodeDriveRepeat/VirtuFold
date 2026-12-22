@@ -69,7 +69,7 @@ test('legacy NIC identity and explicit MAC addresses survive unrelated hardware 
 });
 test('a compiled TPM backend alone never qualifies the Windows 11 profile',async()=>{
  const present=await guestRequirements('fixture',async()=>({stdout:'emulator',stderr:''}));assert.equal(present.windows11.available,false);assert.equal(present.windows11.tpmEmulator,true);
- const missing=await guestRequirements('fixture',async()=>{throw Error('invalid option');});assert.equal(missing.windows11.tpmEmulator,false);assert.match(missing.windows11.reason,/persistent TPM/);
+ const missing=await guestRequirements('fixture',async()=>{throw Error('invalid option');});assert.equal(missing.windows11.tpmEmulator,false);assert.equal(missing.windows11.available,false);assert.match(missing.windows11.reason,/TPM emulator backend/);
 });
 
 test('protected firmware requires matching digests and device support, preserves guest variables and never repairs them',async t=>{
