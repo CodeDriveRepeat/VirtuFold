@@ -89,7 +89,7 @@ cat > "$stage/hypervisor.plist" <<'ENTITLEMENTS'
 <plist version="1.0"><dict><key>com.apple.security.hypervisor</key><true/></dict></plist>
 ENTITLEMENTS
 for binary in "$dir/qemu/lib/"* "$dir/qemu/qemu-img" "$dir/qemu/swtpm" "$dir/qemu/swtpm_setup" "$dir/node" "$dir/tools/virtufold-seed" "$dir/tools/providers/registry.opentofu.org/codedriverepeat/virtufold/0.2.0/darwin_$(uname -m | sed 's/x86_64/amd64/')/terraform-provider-virtufold_v0.2.0"; do codesign -fs - "$binary"; done
-for addon_dir in "$dir/node_modules"; do
+for addon_dir in "$dir/node_modules/node-pty/prebuilds/darwin-$(uname -m | sed 's/x86_64/x64/')" "$dir/node_modules/node-pty/build/Release" "$dir/node_modules/node-pty/build/Debug" "$dir/node_modules/ssh2/lib/protocol/crypto/build"; do
   if [[ -d "$addon_dir" ]]; then
     while IFS= read -r -d '' addon; do codesign -fs - "$addon"; done < <(find "$addon_dir" -type f \( -name '*.node' -o -name 'spawn-helper' \) -print0)
   fi
