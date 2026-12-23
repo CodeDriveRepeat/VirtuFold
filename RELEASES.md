@@ -57,7 +57,7 @@ Windows 11 supports Secure Boot and TPM 2.0 storage readiness with the supported
 
 ## 0.3.5-beta.1
 
-- Azure-style VM pages and a step-by-step creation wizard.
+- VM resource pages and a step-by-step creation wizard.
 - Start OS installation immediately after creating a VM.
 - Browser consoles and private remote viewing links through SSH.
 - Persistent hardware, disks, network interfaces, virtual networks and subnets.

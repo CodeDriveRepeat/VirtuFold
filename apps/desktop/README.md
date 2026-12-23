@@ -1,6 +1,6 @@
 # VirtuFold
 
-Manage local virtual machines, disks and networks through an Azure-style interface.
+Manage local virtual machines, disks and networks through an interface inspired by cloud provider portals.
 
 [Download an installer](https://github.com/CodeDriveRepeat/VirtuFold/releases) · [Illustrated user guides](../../docs/user/README.md) · [Current features](../../docs/features.md)
 

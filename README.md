@@ -1,6 +1,6 @@
 # VirtuFold
 
-Run and manage virtual machines from an Azure-style interface on your own computer. Create VMs, install operating systems, manage disks and networks, and open a VM’s screen from the host or another computer.
+Run and manage virtual machines on your own computer using an interface inspired by cloud provider portals. Create VMs, install operating systems, manage disks and networks, and open a VM’s screen from the host or another computer.
 
 ## Releases
 
