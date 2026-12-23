@@ -1,3 +1,10 @@
+function Assert-SigningEndpoint([string]$Endpoint) {
+  $uri = $null
+  if (![Uri]::TryCreate($Endpoint, [UriKind]::Absolute, [ref]$uri) -or $uri.Scheme -ne 'https' -or $uri.Host -notmatch '^[a-z0-9-]+\.codesigning\.azure\.net$' -or !$uri.IsDefaultPort -or $uri.AbsolutePath -ne '/' -or $uri.Query -or $uri.Fragment -or $uri.UserInfo) {
+    throw 'Use the HTTPS regional endpoint from the Microsoft Artifact Signing account'
+  }
+}
+
 function Assert-PublisherSignature($Signature, [string]$ExpectedPublisher) {
   if (!$ExpectedPublisher) { throw 'WINDOWS_PUBLISHER_SUBJECT is required' }
   if ($Signature.Status -ne 'Valid') { throw 'Installer Authenticode signature is not trusted' }

@@ -131,6 +131,14 @@ jobs:
           tar xzf "$RUNNER_TEMP/trusted-source.tar.gz" --strip-components=1
           gh run download "$CANDIDATE_RUN_ID" --name "VirtuFold-beta-candidate-windows-2025-$GITHUB_SHA" --dir "$RUNNER_TEMP/input"
           python apps/desktop/packaging/signing/artifacts.py prepare "$RUNNER_TEMP/input" apps/desktop/installers "$GITHUB_SHA" win32 x64 "$RUNNER_TEMP/trusted-source.tar.gz"
+      - name: Check signing destination and expected publisher before authentication
+        env:
+          WINDOWS_SIGNING_ENDPOINT: ${{ vars.WINDOWS_SIGNING_ENDPOINT }}
+          WINDOWS_PUBLISHER_SUBJECT: ${{ vars.WINDOWS_PUBLISHER_SUBJECT }}
+        run: |
+          . ./apps/desktop/packaging/signing/windows.ps1
+          Assert-SigningEndpoint $env:WINDOWS_SIGNING_ENDPOINT
+          if (!$env:WINDOWS_PUBLISHER_SUBJECT) { throw 'WINDOWS_PUBLISHER_SUBJECT is required' }
       - name: Authenticate signing identity using OIDC
         uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2
         with:

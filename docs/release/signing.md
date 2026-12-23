@@ -89,7 +89,7 @@ References: [Developer ID certificates](https://developer.apple.com/help/account
 | `WINDOWS_SIGNING_CLIENT_ID` | Entra application/client ID |
 | `WINDOWS_SIGNING_TENANT_ID` | Entra directory/tenant ID |
 | `WINDOWS_SIGNING_SUBSCRIPTION_ID` | Subscription containing the signing account |
-| `WINDOWS_SIGNING_ENDPOINT` | HTTPS service endpoint shown for the account's region |
+| `WINDOWS_SIGNING_ENDPOINT` | Regional HTTPS endpoint shown for the account, such as `https://eus.codesigning.azure.net/`; custom hosts, credentials and query strings are rejected |
 | `WINDOWS_SIGNING_ACCOUNT` | Artifact Signing account name |
 | `WINDOWS_SIGNING_PROFILE` | Public Trust certificate profile name |
 | `WINDOWS_PUBLISHER_SUBJECT` | Exact X.509 `Subject` issued by that profile, including punctuation and ordering |
