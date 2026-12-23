@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Readable} from 'node:stream';
-import {mkdtemp,readFile,rm,mkdir,writeFile} from 'node:fs/promises';
+import {mkdtemp,readFile,rm,mkdir,writeFile,readdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import http from 'node:http';
 import {once} from 'node:events';
 import WebSocket from 'ws';
-import {CloudShell,defaultWorkspace} from '../scripts/cloud-shell.mjs';
+import {CloudShell,defaultWorkspace,terminalEnvironment} from '../scripts/cloud-shell.mjs';
 const owner='a'.repeat(64);
 function request(origin,key=owner,sample){const req=Readable.from([JSON.stringify(sample===undefined?{}:{sample})]);req.method='POST';req.headers={origin,host:new URL(origin).host,'x-virtufold-key':key,'x-virtufold-token':key};return req;}
 test('shell requires owner access, copies samples without overwriting and consumes tickets once',{timeout:5000},async()=>{
@@ -40,4 +41,19 @@ test('new terminal workspaces use Terminal and existing workspace locations rema
   const current=path.join(root,'VirtuFold','Terminal'),legacy=path.join(root,'VirtuFold','CloudShell');
   assert.equal(defaultWorkspace(root),current);await mkdir(legacy,{recursive:true});await writeFile(path.join(legacy,'state-marker'),'retained');assert.equal(defaultWorkspace(root),legacy);await mkdir(current);assert.equal(defaultWorkspace(root),current);assert.equal(await readFile(path.join(legacy,'state-marker'),'utf8'),'retained');
  }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('automated sample pins latest LTS once and uses bundled OpenTofu without host installation',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'virtufold-lts-shell-')),toolRoot=fileURLToPath(new URL('../tools/',import.meta.url)),origin='http://127.0.0.1:18491';let shell,calls=0;
+ const image={name:'Ubuntu 26.04.1 LTS',url:'https://cloud-images.ubuntu.com/minimal/releases/resolute/release-20261215/ubuntu-26.04-minimal-cloudimg-amd64.img',sha256:'a'.repeat(64)};
+ try{shell=new CloudShell({root,toolRoot,origin,ownerKey:owner,discoverLts:async()=>{calls++;if(calls>1)throw Error('offline');return image}});
+ const first=await shell.open(request(origin,owner,'two-vm-lab'));assert.equal(first.tofuAvailable,true);assert.deepEqual(JSON.parse(await readFile(path.join(first.workspace,'ubuntu-lts.auto.tfvars.json'),'utf8')),{image_url:image.url,image_sha256:image.sha256});
+ const ticket=shell.tickets.get(new URL(first.socket,origin).searchParams.get('ticket'));assert.equal(ticket.environment.PATH.split(path.delimiter)[0],path.join(toolRoot,'opentofu'));
+ const reconnect=Readable.from([JSON.stringify({workspace:first.workspaceId})]);reconnect.method='POST';reconnect.headers=request(origin).headers;await shell.open(reconnect);assert.equal(calls,1);
+ await assert.rejects(shell.open(request(origin,owner,'two-vm-lab')),/offline/);assert.equal((await readdir(root)).filter(name=>name.startsWith('two-vm-lab-')).length,1);
+ }finally{shell?.close();await rm(root,{recursive:true,force:true})}
+});
+
+test('Windows terminal environment preserves one case-insensitive PATH and prefers bundled tools',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'virtufold-path-'));try{await mkdir(path.join(root,'opentofu'));await writeFile(path.join(root,'opentofu/tofu.exe'),'fixture');const inherited={Path:'C:\\Windows;C:\\Tools',KEEP:'retained'},result=terminalEnvironment(root,inherited,'win32');assert.equal(result.PATH,path.join(root,'opentofu')+';'+inherited.Path);assert(!('Path' in result));assert.equal(result.KEEP,'retained');assert.equal(inherited.Path,'C:\\Windows;C:\\Tools')}finally{await rm(root,{recursive:true,force:true})}
 });

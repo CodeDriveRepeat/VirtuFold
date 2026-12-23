@@ -8,7 +8,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createServer} from 'node:net';
 import {once} from 'node:events';
-const app=fileURLToPath(new URL('../',import.meta.url)),scratch=await mkdtemp(path.join(tmpdir(),'virtufold-iac-live-')),exec=promisify(execFile),tofu=process.env.VIRTUFOLD_TEST_TOFU||'tofu';
+const app=fileURLToPath(new URL('../',import.meta.url)),scratch=await mkdtemp(path.join(tmpdir(),'virtufold-iac-live-')),exec=promisify(execFile),tofu=process.env.VIRTUFOLD_TEST_TOFU||path.join(app,'tools/opentofu',process.platform==='win32'?'tofu.exe':'tofu');
 let service,browser;const evidence={scope:'Real OpenTofu CLI and disposable direct-QEMU service; creates stopped BIOS VM using synthetic test media, no guest OS boot or native Windows/macOS qualification',steps:[]};
 async function command(args,env,cwd,expected=0){try{const r=await exec(tofu,args,{cwd,env,timeout:120000,maxBuffer:4*1024*1024});assert.equal(expected,0,r.stdout);return r.stdout;}catch(e){if(e.code===expected)return (e.stdout||'')+'\n'+(e.stderr||'');throw Error((e.stdout||'')+'\n'+(e.stderr||e.message));}}
 try{

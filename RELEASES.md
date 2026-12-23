@@ -4,6 +4,8 @@
 
 ## 0.3.8-beta.1 — automated lab candidate (unreleased)
 
+- Installer includes dependency-patched OpenTofu 1.13.13+virtufold.1 with license/source notices; the terminal uses it automatically.
+- New lab workspaces discover and pin the latest supported Ubuntu LTS for automatic checksum-verified download; existing workspace pins are preserved. Manual Ubuntu ISO downloads also choose LTS.
 - OpenTofu provider 0.2.0 adds checksum-pinned Ubuntu image setup, cloud-init, desired power state and guest readiness checks on direct QEMU.
 - A two-VM sample configures OS/accounts, static lab networking and HTTP services, checks worker-to-web connectivity, and shuts guests down gracefully during destroy.
 - Terminal sample selection, all five user guides and packaged guest-setup tools are updated.

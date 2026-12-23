@@ -176,7 +176,7 @@ Open **Settings** and choose **Dark**, **Light** or **High contrast**. You can a
 
 ## 26. Use the terminal and OpenTofu
 
-Install OpenTofu on the host and restart VirtuFold so `tofu` is on its PATH. Select the **terminal icon** in the header (**Open terminal**), choose a **Sample configuration**, then **Start terminal**. This is a real host shell running as your desktop account, with access to your files and programs. A sample is copied into a new persistent workspace; it does not overwrite an existing lab.
+OpenTofu is included in the installer and available in the VirtuFold terminal; no separate installation is needed. Select the **terminal icon** in the header (**Open terminal**), choose a **Sample configuration**, then **Start terminal**. This is a real host shell running as your desktop account, with access to your files and programs. A sample is copied into a new persistent workspace; it does not overwrite an existing lab.
 
 For a VM sample, create `terraform.tfvars` with an absolute `iso_path` and an available `accelerator`. Run `tofu init`, `tofu validate`, `tofu plan -out=lab.plan`, then review and run `tofu apply lab.plan`. Use **Refresh resources** to reload the portal; it also refreshes periodically while connected. Start the created BIOS VM in the portal and install its OS.
 
@@ -193,5 +193,7 @@ Use **VirtuFold (QEMU)** on Linux, or the direct-QEMU backend on Windows/macOS. 
 This sample downloads a checksum-pinned Ubuntu image, creates `web` and `worker`, configures their OS/accounts and static lab networking with cloud-init, and waits for authenticated SSH and HTTP health checks. Worker readiness checks connectivity to web over the isolated lab subnet. Each guest also has its own outbound NAT management NIC. Readiness failure retains the VM and state for inspection. `tofu output lab` shows readiness and local SSH endpoints.
 
 Review and apply a destroy plan to remove this disposable lab; cloud-image guests shut down gracefully before deletion. Keep configuration, state and lock files. See the [full automated lab, prerequisites and recovery instructions](examples/README.md#fully-automated-two-vm-lab) and [executable configuration](examples/two-vm-lab/main.tf). Automated guest setup currently requires direct QEMU; the ISO example remains available on libvirt.
+
+New two-VM sample workspaces discover the latest supported Ubuntu LTS and save its dated image URL and checksum in `ubuntu-lts.auto.tfvars.json`. Apply downloads and verifies it automatically. Existing workspaces retain their pinned OS version; reconnecting does not upgrade or replace guests. Internet access is needed for discovery and the first image download.
 
 ![OpenTofu two-VM lab](images/workflows/automated-lab.png)
