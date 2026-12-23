@@ -1,6 +1,6 @@
 // Curated release discovery. URLs and filenames never come from API callers.
 export const distributions=['ubuntu','mint','fedora','freebsd'];
-const hosts=new Set(['cloud-images.ubuntu.com','releases.ubuntu.com','mirrors.kernel.org','mirrors.edge.kernel.org','fedoraproject.org','dl.fedoraproject.org','download.freebsd.org']);
+const hosts=new Set(['changelogs.ubuntu.com','cloud-images.ubuntu.com','releases.ubuntu.com','mirrors.kernel.org','mirrors.edge.kernel.org','fedoraproject.org','dl.fedoraproject.org','download.freebsd.org']);
 export function trustedUrl(value){
  const url=new URL(value);
  if(url.protocol!=='https:'||url.username||url.password||url.port||!hosts.has(url.hostname))throw Error('The release source redirected outside the supported HTTPS mirrors.');
@@ -36,6 +36,11 @@ export function checksums(text){
  }
  return rows;
 }
+export function supportedUbuntuLts(metadata){
+ const releases=metadata.split(/\r?\n\s*\r?\n/).map(block=>Object.fromEntries(block.split(/\r?\n/).filter(line=>line.indexOf(':')>0).map(line=>{const index=line.indexOf(':');return [line.slice(0,index),line.slice(index+1).trim()]})));
+ const release=releases.filter(r=>r.Supported==='1'&&/^[a-z]+$/.test(r.Dist)&&/^\d+\.\d+(?:\.\d+)* LTS$/.test(r.Version)).sort((a,b)=>b.Version.localeCompare(a.Version,undefined,{numeric:true}))[0];
+ if(!release)throw Error('No supported Ubuntu LTS found in the official release metadata.');return release;
+}
 export async function discover(id,text=sourceText){
  if(!distributions.includes(id))throw Error('Choose Ubuntu, Mint, Fedora or FreeBSD');
  if(id==='fedora'){
@@ -46,7 +51,8 @@ export async function discover(id,text=sourceText){
   trustedUrl(url);return {id,name:'Fedora Workstation',version:row.version,arch:'x86_64',url:url.href,filename:url.pathname.split('/').at(-1),sha256:row.sha256.toLowerCase(),size:Number(row.size)||null,source:'https://fedoraproject.org/releases.json'};
  }
  const base={ubuntu:'https://releases.ubuntu.com/',mint:'https://mirrors.kernel.org/linuxmint/stable/',freebsd:'https://download.freebsd.org/releases/amd64/amd64/ISO-IMAGES/'}[id];
- const releases=versions(await text(base));
+ let releases=versions(await text(base));
+ if(id==='ubuntu'){const release=supportedUbuntuLts(await text('https://changelogs.ubuntu.com/meta-release-lts')),series=release.Version.match(/^\d+\.\d+/)[0];releases=releases.filter(version=>version.split('.').slice(0,2).join('.')===series);}
  for(const version of releases.slice(0,8)){
   const directory=base+version+'/';
   const manifest=directory+(id==='ubuntu'?'SHA256SUMS':id==='mint'?'sha256sum.txt':`CHECKSUM.SHA256-FreeBSD-${version}-RELEASE-amd64`);

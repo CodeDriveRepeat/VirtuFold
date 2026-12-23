@@ -2,7 +2,7 @@
 
 Source address: `registry.opentofu.org/codedriverepeat/virtufold`. This preview is distributed in VirtuFold's local filesystem mirror; it is not published in that registry. It uses HashiCorp's Terraform Plugin Framework (MPL-2.0) and the normal provider protocol. OpenTofu 1.13.13 was exercised; Terraform CLI compatibility has not been qualified.
 
-From `apps/desktop`, run `npm run build:provider`. Open the app, choose **Open terminal**, select a sample and **Start terminal**. Install OpenTofu separately and restart the app so `tofu` is on its PATH. The shell supplies `TF_CLI_CONFIG_FILE`, `VIRTUFOLD_ENDPOINT` and `VIRTUFOLD_TOKEN`; never put session credentials in a Terraform configuration or state file. The provider accepts only an explicit HTTP IPv4 loopback endpoint, refuses redirects and sends the existing service owner/CSRF headers. There is no new remote API or separate backend state registry.
+From `apps/desktop`, run `npm run build:provider`. Open the app, choose **Open terminal**, select a sample and **Start terminal**. Installer builds include the dependency-patched OpenTofu 1.13.13+virtufold.1; the terminal adds its private tool directory to its own PATH. New two-VM sample workspaces resolve and pin the latest supported Ubuntu LTS without changing existing workspaces. The shell supplies `TF_CLI_CONFIG_FILE`, `VIRTUFOLD_ENDPOINT` and `VIRTUFOLD_TOKEN`; never put session credentials in a Terraform configuration or state file. The provider accepts only an explicit HTTP IPv4 loopback endpoint, refuses redirects and sends the existing service owner/CSRF headers. There is no new remote API or separate backend state registry.
 
 | Resource | Definition fields | Observed fields |
 | --- | --- | --- |

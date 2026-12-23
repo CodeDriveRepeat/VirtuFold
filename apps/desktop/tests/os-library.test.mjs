@@ -16,8 +16,8 @@ async function directory(t){const dir=await mkdtemp(path.join(tmpdir(),'virtufol
 
 test('release discovery chooses stable x86-64 images and parses GNU/BSD checksum formats',async()=>{
  assert.deepEqual(checksums(`${sha256} *installer.iso\nSHA256 (bsd.iso) = ${sha256}`),[{filename:'installer.iso',sha256},{filename:'bsd.iso',sha256}]);
- const ubuntu=await discover('ubuntu',async url=>url.endsWith('.com/')?'<a href="26.04/">old</a><a href="26.10/">current</a>':`${sha256} *ubuntu-26.10-desktop-amd64.iso\n${sha256} *ubuntu-26.10-live-server-amd64.iso`);
- assert.equal(ubuntu.version,'26.10');assert.equal(ubuntu.filename,release.filename);
+ const ubuntu=await discover('ubuntu',async url=>url.endsWith('meta-release-lts')?'Dist: resolute\nVersion: 26.04.1 LTS\nSupported: 1\n\nDist: future\nVersion: 28.04 LTS\nSupported: 0\n':url.endsWith('.com/')?'<a href="26.04.1/">LTS</a><a href="26.10/">interim</a><a href="28.04/">future</a>':`${sha256} *ubuntu-26.04.1-desktop-amd64.iso\n${sha256} *ubuntu-26.04.1-live-server-amd64.iso`);
+ assert.equal(ubuntu.version,'26.04.1');assert.equal(ubuntu.filename,'ubuntu-26.04.1-desktop-amd64.iso');
  const fedora=await discover('fedora',async()=>JSON.stringify([{version:'99 Beta',arch:'x86_64',variant:'Workstation',link:'https://download.fedoraproject.org/test/Live.iso',sha256},{version:'99',arch:'x86_64',variant:'Workstation',link:'https://download.fedoraproject.org/pub/fedora/linux/releases/test/99/Workstation/x86_64/iso/Fedora-Workstation-Live-99_Beta.iso',sha256},{version:'44',arch:'x86_64',variant:'Workstation',link:'https://download.fedoraproject.org/pub/fedora/linux/releases/44/Workstation/x86_64/iso/Fedora-Workstation-Live.iso',sha256,size:42}]));
  assert.equal(fedora.version,'44');assert.match(fedora.url,/^https:\/\/dl\.fedoraproject.org\//);
  const bsd=await discover('freebsd',async url=>url.endsWith('ISO-IMAGES/')?'<a href="15.2/">release</a>':`SHA256 (FreeBSD-15.2-RELEASE-amd64-disc1.iso) = ${sha256}`);
