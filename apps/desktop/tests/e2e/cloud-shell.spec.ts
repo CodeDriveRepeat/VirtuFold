@@ -20,3 +20,11 @@ test('owner authorization failure is visible and does not create a terminal',asy
  await page.route('**/api/**',route=>route.request().url().endsWith('/session')?route.fulfill({json:{token:'synthetic'}}):route.request().url().endsWith('/shell/open')?route.fulfill({status:403,json:{error:'Only the local owner may open the terminal.'}}):route.fulfill({json:{machines:[],networks:[],volumes:[],disks:[],nics:[]}}));
  await page.goto('/');await page.getByRole('button',{name:'Open terminal',exact:true}).click();await page.getByRole('button',{name:'Start terminal',exact:true}).click();await expect(page.getByRole('alert').filter({hasText:'Only the local owner'})).toBeVisible();await expect(page.locator('.xterm')).toHaveCount(0);
 });
+for(const backend of ['direct','libvirt'] as const)test(`automated lab sample follows ${backend} OS setup capability`,async({page})=>{
+ await page.route('**/api/**',route=>route.request().url().endsWith('/inventory')?route.fulfill({json:{capabilities:contracts[backend],machines:[],networks:[],volumes:[],disks:[],nics:[]}}):route.fulfill({json:[]}));
+ await page.goto('/');await page.getByRole('button',{name:'Open terminal',exact:true}).click();
+ const option=page.getByLabel('Sample configuration').locator('option[value="two-vm-lab"]');
+ if(backend==='direct'){await expect(option).toBeEnabled();await page.getByLabel('Sample configuration').selectOption('two-vm-lab');await expect(page.getByLabel('Sample configuration')).toHaveValue('two-vm-lab')}
+ else await expect(option).toBeDisabled();
+ await expect(page.locator('.xterm')).toHaveCount(0);
+});
