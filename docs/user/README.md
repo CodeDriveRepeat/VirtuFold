@@ -14,4 +14,4 @@ Workflow images are current rendered English UI examples using synthetic direct-
 
 Installers bundle this directory at `/opt/virtufold/help` on Linux, `<installation>/user` on Windows and `VirtuFold.app/Contents/Resources/user` on macOS. Candidate builds compare every packaged guide and screenshot byte-for-byte with the source tree.
 
-Terminal and OpenTofu: each guide includes the terminal workflow and the complete two-VM lab with OS setup, networking and readiness checks. [Runnable VM and networking samples](examples/README.md) are bundled with the local VirtuFold provider mirror. Install OpenTofu on the host before using them.
+Terminal and OpenTofu: each guide includes the terminal workflow and the complete two-VM lab with OS setup, networking and readiness checks. [Runnable VM and networking samples](examples/README.md) are bundled with the local VirtuFold provider mirror. OpenTofu is bundled. New two-VM workspaces automatically pin the latest supported Ubuntu LTS for verified download on apply.

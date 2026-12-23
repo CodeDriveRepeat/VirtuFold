@@ -4,14 +4,14 @@
   "realHostMutations": false,
   "guestOsBooted": false,
   "credentialsCaptured": false,
-  "created": "2026-12-23T12:40:32.286Z",
-  "sourceRevision": "d524032d5f60af8b865cf16f4a5b200278c5c517175bb15dc38eb99c7e9221ac",
+  "created": "2026-12-23T13:23:17.979Z",
+  "sourceRevision": "4085063179f238979947c8470c25ab7b63a97a71bc68c44b5c2cdc36f3123629",
   "sourceFiles": {
     "apps/desktop/src/main.tsx": "0ddc5538dbd5fb110c0d4dface35977c2621146636a9a9a8d4b52b5eddc4e452",
     "apps/desktop/src/style.css": "bae835e25c2404bb81a8dda03ad34b22e6821b97dbfeee8417c25af0c1d0a7e4",
     "apps/desktop/src/VmImport.tsx": "ca994f4f1eb4af54aeec57e3d286d5a5466f6829c055b233167dbd44bb0374ce",
     "apps/desktop/src/VmSnapshots.tsx": "0ea45e16f2d6faf0b2f9bd5863b07ad0ba6f77bcd75660dd4b9ab335f2317b4a",
-    "apps/desktop/src/CloudShell.tsx": "7370e8348d7cbbb5d321bdc44fec042ce21880c8b61cf0c201e69462a6b8c74e",
+    "apps/desktop/src/CloudShell.tsx": "5af7b61fe6476caea564d6a4361eded3be79384f90338ed96ac5b5ebb0be8e7c",
     "apps/desktop/tests/capture-user-guides.mjs": "c33d4256ae319332f381b9453cfa9c0b5266c2d555a29d0e0c2a89f13ffdb4d3"
   },
   "viewport": {
@@ -25,7 +25,7 @@
     },
     {
       "file": "automated-lab.png",
-      "sha256": "6bb71fe0ae221243149356fc4473a52c8bff3adbe797e1857e72801e357a1302"
+      "sha256": "d99645a2af87adbec898fa14202a82e59f110e2db18ccbc0de596748ddc29eef"
     },
     {
       "file": "connect.png",
@@ -41,7 +41,7 @@
     },
     {
       "file": "create-data-disk.png",
-      "sha256": "c2ef66a4991190a8617096cc561a44dcb078160c73f081c842ff5b8f67941130"
+      "sha256": "26226feda461c6e68def8d775d267cc1d7a31bb26b19ce5a141dcc86c33d132f"
     },
     {
       "file": "create-disks.png",
@@ -69,7 +69,7 @@
     },
     {
       "file": "create-subnet.png",
-      "sha256": "cabe83a96f1079a961c9338388617c9510e48ec1449edf418dbbcd2cbef39057"
+      "sha256": "589cf0b2dbd7519d411be21a074713418854ddc2c9fe79e13e4fab0605eedca3"
     },
     {
       "file": "create-vnet.png",
@@ -89,15 +89,15 @@
     },
     {
       "file": "import-review.png",
-      "sha256": "0fdfa28466145bef8338dd26ca3256b027c685a0f577e12c2e7bdc06f945be25"
+      "sha256": "4e9a3086e7d6191680cd8f1e21e633ce450aee9e8f65e4bb1d221a6fad538259"
     },
     {
       "file": "import-source.png",
-      "sha256": "649304573aa287da3b497453f4e1b535e24794e88d9ac8f895bd62dc9dccd346"
+      "sha256": "9c6ffc2e0aefff18d1373b2aef35853a508e0de18478a125e0f95d8903c46fd1"
     },
     {
       "file": "installation-media.png",
-      "sha256": "1b7a8f00f0085d7f1821c789c8942a1c7fd02c2ed00b30bbe6165aa0285282df"
+      "sha256": "ceb475fa1a9f6a928da87d745edb9a657210e5ea19709278c1d435f7771d9443"
     },
     {
       "file": "lab-overview.png",
@@ -105,11 +105,11 @@
     },
     {
       "file": "network-interfaces.png",
-      "sha256": "573c0835305ee37d29f9667658125b69651834295794b6a4291c797a26924116"
+      "sha256": "45ba3d4b16592ce9d142ba1c2dd9dc8cc6ea6853f3242d2330ab43b72b2805e9"
     },
     {
       "file": "remote-viewing.png",
-      "sha256": "65a39453bd54bead143070f2279dfecff23ded8d74c6c317949dcc6a44716a17"
+      "sha256": "8b2435210530606a905c7a93b90836ad252dc54f539f2bffdffac365ac8054c8"
     },
     {
       "file": "snapshots-create.png",
@@ -117,7 +117,7 @@
     },
     {
       "file": "snapshots-delete.png",
-      "sha256": "054569b4772373d94571caa4d5a559dc86090a6d017faa67edb599e4e1ef0538"
+      "sha256": "69919fbe31e32bae6aa7fab90efcc04a2b8a9fba6da3379cc1489ad07bc31752"
     },
     {
       "file": "snapshots-list.png",
@@ -125,7 +125,7 @@
     },
     {
       "file": "snapshots-restore.png",
-      "sha256": "2445b63daa90fb5985ae6765ce2c36fda1aef5f3611127e990104e195d3dcdaa"
+      "sha256": "675ed42b3c7c4ee3a130022390d1809273e7c2d62012538d0006e05820ccb693"
     },
     {
       "file": "terminal.png",
@@ -133,15 +133,15 @@
     },
     {
       "file": "vm-inventory.png",
-      "sha256": "ac9da7e50d5da6624fd5ca55cf6532607d3765870825ebcff689fa535b0f5268"
+      "sha256": "b7bf716b9b8cce149f9040b52834b6bdab73f080655b98131f12ade42c1ebf35"
     },
     {
       "file": "vm-overview.png",
-      "sha256": "5a469970cf2f1ffd7c09f0e8552dac16a084f753cd8a057b7d348b1385f3e8d4"
+      "sha256": "81103699f5208dedce3b083e3fef00f0113bae5afd41b8157971f01a6a873403"
     },
     {
       "file": "vm-topology.png",
-      "sha256": "feaa7cd001a3b60e8cfce2f4833be2f733ba18bece312e4b99380f5c0b27fc5c"
+      "sha256": "88422665a2bb23589d8812512aebadc4953e268a440f716ccc4f690e7242e0e8"
     }
   ]
 }

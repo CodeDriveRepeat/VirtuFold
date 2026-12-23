@@ -83,7 +83,7 @@ Open the VM’s **Connect** page. Enable SSH access on the host, follow the disp
 
 ## Automate a lab with OpenTofu
 
-Select **Open terminal**, choose a networking or VM/network sample and **Start terminal**. Run `tofu init`, `tofu validate`, and `tofu plan -out=lab.plan`; review before `tofu apply lab.plan`. The owner-only terminal uses your desktop account, and the bundled VirtuFold provider manages the same resources shown in the portal. Choose the two-VM lab sample for automatic Ubuntu OS setup, static networking and guest readiness checks on direct QEMU. Existing ISO workflows remain available. Install OpenTofu on the host first. [Sample configurations and prerequisites](docs/user/examples/README.md).
+Select **Open terminal**, choose a networking or VM/network sample and **Start terminal**. Run `tofu init`, `tofu validate`, and `tofu plan -out=lab.plan`; review before `tofu apply lab.plan`. The owner-only terminal uses your desktop account, and the bundled VirtuFold provider manages the same resources shown in the portal. Choose the two-VM lab sample for automatic Ubuntu OS setup, static networking and guest readiness checks on direct QEMU. Existing ISO workflows remain available. OpenTofu is bundled in the installer. New lab workspaces automatically discover and pin the latest supported Ubuntu LTS for verified download on apply. [Sample configurations and prerequisites](docs/user/examples/README.md).
 
 ![Terminal workflow](docs/user/images/workflows/terminal.png)
 

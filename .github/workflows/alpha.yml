@@ -8,7 +8,7 @@ on:
         options: [all, posix]
         default: all
   pull_request:
-    paths: ['apps/desktop/**', 'docs/user/**', 'providers/**', '.github/workflows/alpha.yml']
+    paths: ['apps/desktop/**', 'docs/user/**', 'providers/**', 'native/patches/**', '.github/workflows/alpha.yml']
   push:
     branches: [alpha/installer-docs, 'beta/**']
 concurrency:
@@ -59,12 +59,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/virtufold-tofu"
-          curl -fLsS --retry 3 https://github.com/opentofu/opentofu/releases/download/v1.13.13/tofu_1.13.13_linux_amd64.zip -o "$RUNNER_TEMP/virtufold-tofu/tofu.zip"
-          echo "fd5382d25a14f19fd03c6190407bd1e940492b81cbf72c00a6d0743a0eba7068  $RUNNER_TEMP/virtufold-tofu/tofu.zip" | sha256sum -c -
-          unzip -q "$RUNNER_TEMP/virtufold-tofu/tofu.zip" -d "$RUNNER_TEMP/virtufold-tofu"
-          VIRTUFOLD_TEST_TOFU="$RUNNER_TEMP/virtufold-tofu/tofu" node tests/iac-live.mjs
-          VIRTUFOLD_TEST_TOFU="$RUNNER_TEMP/virtufold-tofu/tofu" node tests/iac-guests-live.mjs
+          node tests/iac-live.mjs
+          VIRTUFOLD_TEST_LATEST_LTS=1 node tests/iac-guests-live.mjs
       - run: /usr/bin/python3 tests/host_checks.py
       - run: /usr/bin/python3 tests/network_groups_test.py
       - run: /usr/bin/python3 tests/vm_settings_test.py
