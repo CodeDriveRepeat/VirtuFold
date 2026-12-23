@@ -1,3 +1,5 @@
+import {cloudImage,copyCloudImage} from './cloud-images.mjs';
+import {cloudConfig,provisionSeed,waitForGuest} from './cloud-provisioning.mjs';
 import {readImport,convertImport} from './vm-import.mjs';
 import {directSnapshots} from './snapshots.mjs';
 import {rdpClientStatus} from './rdp-client.mjs';
@@ -66,7 +68,7 @@ async function list(){
    const ownership=locked ? await contact(dir,id).catch(()=>({
     state:'unknown',error:'VM ownership is unresolved. Check for a surviving QEMU process.'
    })) : {state:'shut off'};
-   rows.push({id,name,cpu,ram,size,network,media,bytes,accelerator,...ownership,disk,iso,guestProfile:profile.guestProfile||'linux-bios',firmwareConfig:profile.firmwareConfig,rdpPort,hardware,hardwareConfigured:Boolean(profile.hardware),ownedDisks,managed:true,networks:[...new Set(hardware.nics.map(n=>n.network))]});
+   rows.push({id,name,cpu,ram,size,network,media,bytes,accelerator,...ownership,disk,iso,guestProfile:profile.guestProfile||'linux-bios',firmwareConfig:profile.firmwareConfig,rdpPort,hardware,hardwareConfigured:Boolean(profile.hardware),ownedDisks,provisioning:profile.provisioning,managed:true,networks:[...new Set(hardware.nics.map(n=>n.network))]});
   }catch{
    rows.push({id,name:id,state:'unknown',networks:[],error:existsSync(path.join(home,'.restore-'+id+'.json'))?'Interrupted snapshot restore. Preserve the restore journal and recovery folders for recovery.':'Cannot read VM profile. Check the VM folder and machine.json.'});
   }
@@ -74,6 +76,11 @@ async function list(){
  return rows;
 }
 async function launch(row,dir){
+ if(row.provisioning){
+  for(const name of ['cloud-init.iso','provisioning-key.json'])if(!(await lstat(path.join(dir,name))).isFile())throw Error('Restore the VM provisioning files before starting; keys are not regenerated.');
+  if(row.hardware.nics.length!==2||row.hardware.nics[0].mac!==row.provisioning.labMac||row.hardware.nics[1].mac!==row.provisioning.managementMac||row.hardware.nics[1].network!=='Internet (NAT)')throw Error('Cloud-initialized networking no longer matches its owned configuration.');
+ }
+
  let qualifiedCodeSha256;
  if(row.hardware.tpm==='tpm-crb'&&!['windows10-uefi','windows11'].includes(row.guestProfile))throw Error('Native TPM currently requires the UEFI guest profile.');
  if(row.guestProfile==='windows11'){validateWindows11(row);const requirements=(await guestRequirements(qemu)).windows11;if(!requirements.available)throw operationError('unsupported',requirements.reason);if(!requirements.accelerators.includes(row.accelerator))throw operationError('unsupported','Windows 11 installation is not qualified for this accelerator. '+requirements.reason);validateWindows11(row,requirements.controller);qualifiedCodeSha256=requirements.firmwareCodeSha256;}
@@ -86,7 +93,7 @@ async function launch(row,dir){
  const protectedFirmware=row.firmwareConfig?.mode==='protected-uefi';
  if(protectedFirmware&&!/^[a-f0-9]{64}$/.test(row.firmwareConfig.codeSha256??''))throw operationError('unsupported','This VM uses older prototype protected firmware without a recorded code identity. Preserve its disks, variables and TPM for an explicit firmware migration; it will not be replaced automatically.');
  const browserConsole=await remoteConsoleCapability(qemu);
- const args=[...firmware,...(browserConsole.available?['-vnc','127.0.0.1:0,to=99,password=on',...await consoleInput(qemu)]:[]),...await consoleDisplay(qemu),'-name',row.name,'-accel',accelerator,...(protectedFirmware?['-cpu',accelerator==='tcg'?'max':'host']:[]),'-m',String(row.ram),'-smp',String(row.cpu),...await firmwareArgs(dir,row.guestProfile,{protectedFirmware,codeSha256:row.firmwareConfig?.codeSha256,qualifiedCodeSha256}),...await tpmArgs(dir,row.id,row.hardware,runtime,qemu),...hardwareArgs(row.hardware,row.media,row.rdpPort,networks,row.hardwareConfigured?row.id:'',storage),'-qmp','stdio'];
+ const args=[...firmware,...(browserConsole.available?['-vnc','127.0.0.1:0,to=99,password=on',...await consoleInput(qemu)]:[]),...await consoleDisplay(qemu),'-name',row.name,'-accel',accelerator,...(protectedFirmware?['-cpu',accelerator==='tcg'?'max':'host']:[]),'-m',String(row.ram),'-smp',String(row.cpu),...await firmwareArgs(dir,row.guestProfile,{protectedFirmware,codeSha256:row.firmwareConfig?.codeSha256,qualifiedCodeSha256}),...await tpmArgs(dir,row.id,row.hardware,runtime,qemu),...hardwareArgs(row.hardware,row.media,row.rdpPort,networks,row.hardwareConfigured?row.id:'',storage,Boolean(row.provisioning)),...(row.provisioning?['-drive','file=cloud-init.iso,format=raw,media=cdrom,readonly=on']:[]),'-qmp','stdio'];
  await launchSupervisor(dir,row.id,qemu,args,undefined,await runtimeEnvironment(qemu));
 }
 export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=cachedWindowsBridgeStatus){
@@ -159,8 +166,15 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
   const [nativeTpm,requirements,firmwareStatus,accelerators]=await Promise.all([nativeTpmStatus(runtime,qemu),guestRequirements(qemu),firmwareDependencies(runtime),probe(qemu,firmware)]);
   return {direct:true,bridgePrerequisites,networkInterfaces,rdpClient:rdpClientStatus(),nativeTpm,guestRequirements:requirements,vnets,subnets,sharedNetworks,firmware:firmwareStatus,capabilities:{...contracts.direct,consoleMode:process.platform==='win32'?'native':'browser'},machines:rows,networks:[...networkRows,...connectivity],networkModes:[...modes,...sharedNetworks.map(n=>'shared:'+n.id)],accelerators,nics:[],volumes,disks};
  }
- if(action==='create'||action==='import'){
+ if(action==='create'||action==='import'||action==='create-cloud'){
   return await withNicRegistry(home,async()=>{
+  let cloud;
+  if(action==='create-cloud'){
+   const selected=(await readNetworks(home)).find(n=>'shared:'+n.id===data.network);
+   cloud=cloudConfig(data,selected?{...selected,networkId:data.network,managed:true}:null);
+   if(rows.some(vm=>vm.provisioning?.primaryNetwork===data.network&&vm.provisioning?.address===cloud.address))throw Error('This static address already belongs to a VM.');
+   data={...data,iso:path.join(home,'unused.iso'),guestProfile:'linux-bios',hardware:undefined,rdpPort:undefined};
+  }
   const imported=action==='import'?await readImport(data,binary('qemu-img')):null;
   if(imported)data={...data,...imported,iso:path.join(home,'unused.iso'),network:'Offline',hardware:{version:1,controller:imported.controller,display:'VGA',bootOrder:'c',nics:[]}};
   const guestProfile=data.guestProfile||'linux-bios';
@@ -189,7 +203,7 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
   let preserve=false,committed=false;
   try{
     if(dependencies){if(secureBoot)await provisionProtectedFirmware(dir,dependencies);else await provisionFirmware(dir,dependencies);}
-    const hardware=validateHardware(data.hardware??{version:1,controller:windows11?windows11Controller:windows?'sata':'virtio',display:'VGA',bootOrder:'dc',...(windows11?{tpm:'tpm-crb'}:{}),nics:[{id:randomUUID(),model:windows?'e1000e':'virtio-net-pci',network}]});
+    const hardware=validateHardware(cloud?{version:1,controller:'virtio',display:'VGA',bootOrder:'c',nics:[{id:randomUUID(),model:'virtio-net-pci',network,mac:macFor(id,'lab')},{id:randomUUID(),model:'virtio-net-pci',network:'Internet (NAT)',mac:macFor(id,'management')}]}:data.hardware??{version:1,controller:windows11?windows11Controller:windows?'sata':'virtio',display:'VGA',bootOrder:'dc',...(windows11?{tpm:'tpm-crb'}:{}),nics:[{id:randomUUID(),model:windows?'e1000e':'virtio-net-pci',network}]});
     if(hardware.externalDisks.length||hardware.nics.some(n=>n.resourceId))throw Error('Attach independent disks and NIC resources after creation while this VM is stopped.');
     if(hardware.tpm==='tpm-crb'&&!windows)throw Error('Native TPM currently requires the UEFI guest profile.');
     if(windows11)validateWindows11({...data,hardware},windows11Controller);
@@ -199,7 +213,7 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
     resolveStorage(home,hardware,await readStorage(home),await list(),id);
     await checkHardware(qemu,hardware,promisify(execFile));
     const media=path.join(dir,'installer.iso');
-    if(!imported){
+    if(!imported&&!cloud){
     await copyFile(data.iso,media);
     const file=await open(media,'r');
     try{
@@ -207,10 +221,12 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
      if(signature.toString()!=='CD001')throw Error('Expected ISO 9660 media');
     }finally{await file.close()}
     }
-    const bytes=imported?0:(await lstat(media)).size;
-    if(imported)await convertImport(imported,path.join(dir,'disk.qcow2'),binary('qemu-img'));
+    const bytes=imported||cloud?0:(await lstat(media)).size;
+    let provisioning;
+    if(cloud){const image=await cloudImage(path.join(home,'.images'),data,binary('qemu-img'));await copyCloudImage(image,path.join(dir,'disk.qcow2'),size,binary('qemu-img'));provisioning=await provisionSeed(dir,id,cloud,{labMac:hardware.nics[0].mac,managementMac:hardware.nics[1].mac});}
+    else if(imported)await convertImport(imported,path.join(dir,'disk.qcow2'),binary('qemu-img'));
     else await promisify(execFile)(binary('qemu-img'),['create','-f','qcow2','disk.qcow2',size+'G'],{cwd:dir,windowsHide:true});
-    await writeFile(path.join(dir,'machine.json'),JSON.stringify({id,name,cpu,ram,size,network,ownedDisks:hardware.disks,accelerator,bytes,media:!imported,guestProfile,...(secureBoot?{firmwareConfig:{version:1,mode:'protected-uefi',transport:'pio',codeSha256:dependencies.codeSha256}}:{}),hardware,rdpPort}));
+    await writeFile(path.join(dir,'machine.json'),JSON.stringify({id,name,cpu,ram,size,network,ownedDisks:hardware.disks,accelerator,bytes,media:!imported&&!cloud,guestProfile,...(provisioning?{provisioning}:{}),...(secureBoot?{firmwareConfig:{version:1,mode:'protected-uefi',transport:'pio',codeSha256:dependencies.codeSha256}}:{}),hardware,rdpPort}));
     for(const disk of hardware.disks)await promisify(execFile)(binary('qemu-img'),['create','-f','qcow2','data-'+disk.id+'.qcow2',disk.size+'G'],{cwd:dir,windowsHide:true});
     if(hardware.tpm==='tpm-crb'){
      preserve=true;
@@ -227,6 +243,10 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
  if(!row)throw Error('Unknown machine');
  const dir=path.join(home,id);
  if(row.error)throw operationError('conflict',row.error);
+ if(action==='cloud-ready'){
+  if(!row.provisioning)throw operationError('unsupported','This VM was not provisioned with cloud-init.');
+  return waitForGuest({directory:dir,id,provisioning:row.provisioning,check:async()=>{const found=(await list()).find(vm=>vm.id===id);if(!found||found.error)throw Error('VM ownership is unresolved');return found;},endpoint:async current=>({host:'127.0.0.1',port:current.sshPort}),timeout:data.timeoutSeconds,httpUrl:data.httpUrl,httpContains:data.httpContains,signal:data.signal});
+ }
  if(action==='snapshots'||action.startsWith('snapshot-'))return directSnapshots(home,row,action,data);
  if(row.state!=='shut off'){
    if(row.state!=='running'||!['shutdown','reboot','console','rdp','remote-console'].includes(action))throw operationError('conflict','Shut down the VM first');
@@ -320,7 +340,7 @@ async function removeFiles(dir,removeDir=true){
   await unlink(path.join(dir,'data-'+disk.id+'.qcow2')).catch(error=>{if(error.code!=='ENOENT')throw error;});
  }
 
- for(const name of ['disk.qcow2','installer.iso','machine.json','machine.tmp','installer.new.iso','uefi-code.fd','uefi-vars.fd','uefi-vars.json']){
+ for(const name of ['disk.qcow2','installer.iso','cloud-init.iso','provisioning-key.json','machine.json','machine.tmp','installer.new.iso','uefi-code.fd','uefi-vars.fd','uefi-vars.json']){
    try{await unlink(path.join(dir,name))}catch(error){if(error.code!=='ENOENT')throw error}
  }
  if(removeDir)await rmdir(dir);

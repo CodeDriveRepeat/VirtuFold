@@ -37,7 +37,7 @@ export function validateHardware(value) {
  }
  return structuredClone({...value,disks,externalDisks});
 }
-export function hardwareArgs(hardware,media,rdpPort=null,networks={},identity="",externalFiles={}) {
+export function hardwareArgs(hardware,media,rdpPort=null,networks={},identity="",externalFiles={},sshForward=false) {
  const h=validateHardware(hardware);
  let forwarded=false;
  const args=['-vga',h.display==='VGA'?'std':'virtio','-boot','order='+h.bootOrder+',menu=on'];
@@ -62,7 +62,7 @@ export function hardwareArgs(hardware,media,rdpPort=null,networks={},identity=""
   }
   if(nic.network==='Offline')args.push('-device',nic.model+',id=nic'+index+mac);
   else {
-   const forward=rdpPort&&!forwarded?',hostfwd=tcp:127.0.0.1:'+rdpPort+'-:3389':'';
+   const forward=!forwarded?(rdpPort?',hostfwd=tcp:127.0.0.1:'+rdpPort+'-:3389':'')+(sshForward?',hostfwd=tcp:127.0.0.1:0-:22':''):'';
    forwarded=true;
    args.push('-netdev','user,id=net'+index+forward,'-device',nic.model+',netdev=net'+index+',id=nic'+index+mac);
   }

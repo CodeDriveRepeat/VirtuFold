@@ -77,3 +77,10 @@ export function monitor(child, timeout=30000) {
   }
  };
 }
+
+export function forwardedSshPort(text){
+ if(typeof text!=='string')throw Error('Invalid QEMU network report');
+ const rows=text.split(/\r?\n/).map(line=>line.trim().match(/^TCP\[HOST_FORWARD\]\s+\d+\s+127\.0\.0\.1\s+(\d+)\s+\S+\s+22\s+\d+\s+\d+$/)).filter(Boolean);
+ if(rows.length!==1)throw Error('Expected one owned loopback SSH forwarding endpoint');
+ const port=Number(rows[0][1]);if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid management SSH port');return port;
+}

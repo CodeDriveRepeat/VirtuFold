@@ -15,6 +15,7 @@ with tempfile.TemporaryDirectory(prefix='virtufold-macos-fixture-') as temporary
         (app / 'dist' / name).write_text('fixture')
     (app / 'tools/PROVIDER_NOTICES.txt').write_text('fixture')
     (app / 'package.json').write_text('{"version":"0.3.0-beta.1"}')
+    (app / 'scripts/stage-runtime.mjs').write_text('// fixture dependency staging boundary\n')
     (app / 'scripts/posix-runtime.mjs').write_text('// fixture manifest boundary only\n')
     (app / 'tests/packaged-shell.mjs').write_text('// fixture: no native PTY qualification\n')
     (app / 'tests/packaged-qemu.mjs').write_text('// fixture: no native QEMU smoke test performed\n')

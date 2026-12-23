@@ -185,3 +185,13 @@ Arbeitsordner, Zustand und Sperrdatei für spätere Pläne behalten. Definitions
 Siehe [Befehle, unterstützte Ressourcen und Wiederherstellungsgrenzen](examples/README.md) sowie ausführbare Beispiele für [Netzwerk](examples/network-only/main.tf) und [VM/Netzwerk](examples/network-vm/main.tf).
 
 ![Terminal und OpenTofu verwenden](images/workflows/terminal.png)
+
+## 27. Ein vollständiges Labor mit zwei VMs bereitstellen
+
+Unter Linux **VirtuFold (QEMU)** verwenden; Windows/macOS nutzen das direkte QEMU-Backend. Im Terminal **Two VMs: OS setup and checks (direct QEMU)** wählen. In `terraform.tfvars` `ssh_public_key` (nur den öffentlichen Schlüssel) und einen verfügbaren `accelerator` eintragen, dann init, validate, plan und apply ausführen.
+
+Das Beispiel lädt ein Ubuntu-Abbild mit festgelegter Prüfsumme, erstellt `web` und `worker` und richtet Betriebssystem, Benutzer und statische Laboradressen mit cloud-init ein. Die Bereitschaftsprüfung verlangt authentifiziertes SSH und HTTP; Worker prüft die Verbindung zu Web im isolierten Labornetz. Jede VM erhält zusätzlich eine eigene ausgehende NAT-Verbindung. Bei Fehlern bleiben VM und Zustand zur Untersuchung erhalten. `tofu output lab` zeigt Bereitschaft und lokale SSH-Endpunkte.
+
+Einen Zerstörungsplan prüfen und anwenden; diese VMs werden vor dem Löschen geordnet heruntergefahren. Konfiguration, Zustand und Sperrdatei behalten. Siehe [vollständige Anleitung und Wiederherstellung](examples/README.md#fully-automated-two-vm-lab) und [ausführbares Beispiel](examples/two-vm-lab/main.tf). Automatische Gasteinrichtung erfordert derzeit direktes QEMU; unter libvirt bleibt das ISO-Beispiel verfügbar.
+
+![OpenTofu two-VM lab](images/workflows/automated-lab.png)

@@ -2,6 +2,16 @@
 
 [Download installers](https://github.com/CodeDriveRepeat/VirtuFold/releases)
 
+## 0.3.8-beta.1 — automated lab candidate (unreleased)
+
+- OpenTofu provider 0.2.0 adds checksum-pinned Ubuntu image setup, cloud-init, desired power state and guest readiness checks on direct QEMU.
+- A two-VM sample configures OS/accounts, static lab networking and HTTP services, checks worker-to-web connectivity, and shuts guests down gracefully during destroy.
+- Terminal sample selection, all five user guides and packaged guest-setup tools are updated.
+- Go 1.27.5 and patched network dependencies are pinned; reachable Go vulnerability and production npm checks gate the candidate workflow.
+- macOS terminal helper permissions and the provider transport dependency are fixed in the release prerequisite PR.
+
+This remains a test candidate. Publisher signing/notarization credentials and native installed guest qualification are separate release gates. Libvirt uses the existing ISO workflow; automatic image setup currently requires direct QEMU. [Lab instructions and recovery](docs/user/examples/README.md#fully-automated-two-vm-lab).
+
 ## 0.3.7-beta.2 — local terminal refinement
 
 - Icon-only terminal entry point with an accessible Open terminal label, tooltip, focus and expanded-state styling.
