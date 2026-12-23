@@ -5,8 +5,12 @@ on:
       scope:
         description: Candidate check scope
         type: choice
-        options: [all, posix]
+        options: [all, posix, intel]
         default: all
+      source_sha:
+        description: Source SHA for all/intel builds (defaults to this workflow revision)
+        type: string
+        default: ""
   pull_request:
     paths: ['apps/desktop/**', 'docs/user/**', 'providers/**', 'native/patches/**', '.github/workflows/alpha.yml']
   push:
@@ -32,9 +36,13 @@ jobs:
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
+          VIRTUFOLD_REQUESTED_SOURCE: ${{ inputs.source_sha || github.sha }}
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > source.tar.gz
+          [[ "$VIRTUFOLD_REQUESTED_SOURCE" =~ ^([a-f0-9]{40}|[a-f0-9]{64})$ ]] || { echo "Exact source SHA required" >&2; exit 1; }
+          echo "VIRTUFOLD_SOURCE_REVISION=$VIRTUFOLD_REQUESTED_SOURCE" >> "$GITHUB_ENV"
+          echo "$GITHUB_SHA" > workflow-revision.txt
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$VIRTUFOLD_REQUESTED_SOURCE" > source.tar.gz
           sha256sum source.tar.gz > source-archive.sha256
           tar -xzf source.tar.gz --strip-components=1
           mv source.tar.gz "$RUNNER_TEMP/source.tar.gz"
@@ -67,12 +75,12 @@ jobs:
       - run: /usr/bin/python3 tests/packaging-macos-fixture.py
       - run: pwsh -NoProfile -File tests/packaging-windows-fixture.ps1
   package:
-    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'all'
+    if: github.event_name == 'workflow_dispatch' && (inputs.scope == 'all' || inputs.scope == 'intel')
     needs: verify
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025, macos-15, macos-15-intel]
+        os: ${{ fromJSON(inputs.scope == 'intel' && '["macos-15-intel"]' || '["ubuntu-24.04", "windows-2025", "macos-15", "macos-15-intel"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 120 || 40 }}
     defaults:
@@ -84,9 +92,13 @@ jobs:
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
+          VIRTUFOLD_REQUESTED_SOURCE: ${{ inputs.source_sha || github.sha }}
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > source.tar.gz
+          [[ "$VIRTUFOLD_REQUESTED_SOURCE" =~ ^([a-f0-9]{40}|[a-f0-9]{64})$ ]] || { echo "Exact source SHA required" >&2; exit 1; }
+          echo "VIRTUFOLD_SOURCE_REVISION=$VIRTUFOLD_REQUESTED_SOURCE" >> "$GITHUB_ENV"
+          echo "$GITHUB_SHA" > workflow-revision.txt
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$VIRTUFOLD_REQUESTED_SOURCE" > source.tar.gz
           if command -v sha256sum >/dev/null; then
             sha256sum source.tar.gz > source-archive.sha256
           else
@@ -94,7 +106,7 @@ jobs:
           fi
           tar -xzf source.tar.gz --strip-components=1
           mv source.tar.gz "$RUNNER_TEMP/source.tar.gz"
-          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq '.commit.committer.date' > source-commit-date.txt
+          gh api "repos/$GITHUB_REPOSITORY/commits/$VIRTUFOLD_REQUESTED_SOURCE" --jq '.commit.committer.date' > source-commit-date.txt
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 26.15.1
@@ -143,20 +155,35 @@ jobs:
         run: ./packaging/windows.ps1
       - if: runner.os == 'Windows'
         name: Inspect installed documentation from the exact Windows installer
-        run: ./tests/inspect-windows-documentation.ps1
+        run: |
+          $env:GITHUB_SHA = $env:VIRTUFOLD_SOURCE_REVISION
+          ./tests/inspect-windows-documentation.ps1
+      - name: Select the packaging driver from this workflow revision
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: .
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/contents/apps/desktop/packaging/macos.sh?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' > macos-packaging-driver.sh
+          cp macos-packaging-driver.sh apps/desktop/packaging/macos.sh
       - if: runner.os == 'macOS'
         run: bash packaging/macos.sh
       - if: runner.os != 'Windows'
         name: Inspect documentation from the exact POSIX package
-        run: node tests/inspect-packaged-documentation.mjs
+        run: GITHUB_SHA="$VIRTUFOLD_SOURCE_REVISION" node tests/inspect-packaged-documentation.mjs
       - name: Record candidate digests and scoped dependency evidence
-        run: node scripts/build-evidence.mjs installers
+        shell: bash
+        run: GITHUB_SHA="$VIRTUFOLD_SOURCE_REVISION" node scripts/build-evidence.mjs installers
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: VirtuFold-beta-candidate-${{ matrix.os }}-${{ github.sha }}
+          name: VirtuFold-beta-candidate-${{ matrix.os }}-${{ env.VIRTUFOLD_SOURCE_REVISION }}
           path: |
             apps/desktop/installers/**
             source-archive.sha256
+            workflow-revision.txt
+            macos-packaging-driver.sh
             source-commit-date.txt
             ${{ runner.temp }}/source.tar.gz
           if-no-files-found: error
