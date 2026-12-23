@@ -2,6 +2,14 @@
 
 [Download installers](https://github.com/CodeDriveRepeat/VirtuFold/releases)
 
+## 0.3.8-beta.2 — bundled OpenTofu and automatic Ubuntu LTS (unreleased)
+
+- Includes OpenTofu 1.13.13+virtufold.1 with security dependency updates, license notices and complete corresponding source. The terminal uses the bundled copy without changing the global PATH.
+- New lab workspaces discover and pin the latest supported Ubuntu LTS for automatic verified download on apply. Reconnecting preserves existing workspace pins.
+- Manual Ubuntu ISO discovery selects LTS releases. All five guides and workflow screenshots are updated.
+
+The real two-VM lab passed with Ubuntu 26.04.1 LTS under KVM and TCG. Native installer qualification and publisher signing remain separate gates. [Lab instructions](docs/user/examples/README.md#fully-automated-two-vm-lab).
+
 ## 0.3.8-beta.1 — automated lab candidate (unreleased)
 
 - OpenTofu provider 0.2.0 adds checksum-pinned Ubuntu image setup, cloud-init, desired power state and guest readiness checks on direct QEMU.

@@ -1,3 +1,4 @@
+import {ubuntuLts} from './ubuntu-lts.mjs';
 import {existsSync} from 'node:fs';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {mkdir,cp,writeFile,access,lstat} from 'node:fs/promises';
@@ -15,9 +16,18 @@ export function defaultWorkspace(base=homedir()){
  const current=path.join(base,'VirtuFold','Terminal'),legacy=path.join(base,'VirtuFold','CloudShell');
  return !existsSync(current)&&existsSync(legacy)?legacy:current;
 }
+export function terminalEnvironment(toolRoot,inherited=process.env,platform=process.platform){
+ const environment={...inherited};
+ if(platform==='win32')for(const key of Object.keys(environment))if(key.toUpperCase()==='PATH'&&key!=='PATH'){environment.PATH??=environment[key];delete environment[key]}
+ const delimiter=platform==='win32'?';':path.delimiter;
+ if(platform!=='win32')environment.PATH=[...(platform==='darwin'?['/opt/homebrew/bin','/usr/local/bin']:[]),path.join(homedir(),'.local/bin'),environment.PATH||''].join(delimiter);
+ const bundled=path.join(toolRoot,'opentofu');
+ if(existsSync(path.join(bundled,platform==='win32'?'tofu.exe':'tofu')))environment.PATH=bundled+delimiter+(environment.PATH||'');
+ return environment;
+}
 export class CloudShell{
  tickets=new Map();sessions=new Set();
- constructor({origin,ownerKey,root=defaultWorkspace(),spawn,toolRoot=tools}){Object.assign(this,{origin,ownerKey,root,spawn,toolRoot});this.websockets=new WebSocketServer({noServer:true,maxPayload:32768,perMessageDeflate:false});}
+ constructor({origin,ownerKey,root=defaultWorkspace(),spawn,toolRoot=tools,discoverLts=ubuntuLts}){Object.assign(this,{origin,ownerKey,root,spawn,toolRoot,discoverLts});this.websockets=new WebSocketServer({noServer:true,maxPayload:32768,perMessageDeflate:false});}
  async open(req){
   if(req.method!=='POST'||req.headers.origin!==this.origin||req.headers.host!==new URL(this.origin).host||req.headers['x-virtufold-key']!==this.ownerKey||req.headers['x-virtufold-token']!==this.ownerKey)throw operationError('denied','Only the local owner may open the terminal.');
   if(process.getuid?.()===0)throw operationError('denied','The terminal must run as an ordinary desktop user.');
@@ -29,18 +39,19 @@ export class CloudShell{
   await mkdir(this.root,{recursive:true,mode:0o700});if((await lstat(this.root)).isSymbolicLink())throw Error('Terminal workspace cannot be a symlink.');
   let cwd=this.root;
   if(workspace!==undefined){if(typeof workspace!=='string'||!(/^(network-only|network-vm|two-vm-lab)-[a-f0-9-]{36}$/.test(workspace)||workspace===''))throw Error('Invalid workspace');cwd=path.join(this.root,workspace);if(!(await lstat(cwd)).isDirectory()||(await lstat(cwd)).isSymbolicLink())throw Error('Invalid workspace directory');}
+  const image=sample==='two-vm-lab'?await this.discoverLts():null;
   if(sample){cwd=path.join(this.root,sample+'-'+randomUUID());await mkdir(cwd,{mode:0o700});await cp(path.join(this.toolRoot,'examples',sample),cwd,{recursive:true,errorOnExist:false,force:false});await cp(path.join(this.toolRoot,'examples/README.md'),path.join(cwd,'README.md'),{errorOnExist:true,force:false});}
+  if(image)await writeFile(path.join(cwd,'ubuntu-lts.auto.tfvars.json'),JSON.stringify({image_url:image.url,image_sha256:image.sha256},null,2)+'\n',{flag:'wx',mode:0o600});
   const config=path.join(cwd,'.virtufold-tofurc');
   const mirror=path.join(this.toolRoot,'providers');
   // Only our provider uses this mirror; other providers remain explicit registry installs.
   const hcl=`provider_installation {\n filesystem_mirror {\n path = ${JSON.stringify(mirror)}\n include = ["registry.opentofu.org/codedriverepeat/virtufold"]\n }\n direct {\n exclude = ["registry.opentofu.org/codedriverepeat/virtufold"]\n }\n}\n`;
   await writeFile(config,hcl,{mode:0o600,flag:'wx'}).catch(async e=>{if(e.code!=='EEXIST')throw e;if((await lstat(config)).isSymbolicLink())throw Error('CLI config cannot be a symlink.');});
   let providerAvailable=true;try{await access(mirror);}catch{providerAvailable=false;}
-  const environment={...process.env};
-  if(process.platform!=='win32')environment.PATH=[...(process.platform==='darwin'?['/opt/homebrew/bin','/usr/local/bin']:[]),path.join(homedir(),'.local/bin'),process.env.PATH||''].join(path.delimiter);
+  const environment=terminalEnvironment(this.toolRoot);
   const tofuAvailable=await execute('tofu',['version'],{env:environment,timeout:5000,windowsHide:true,maxBuffer:8192}).then(()=>true,()=>false);
   const ticket=randomBytes(32).toString('hex');this.tickets.set(ticket,{cwd,config,environment,expires:Date.now()+30000});
-  return {socket:'/api/shell/socket?ticket='+ticket,workspaceId:cwd===this.root?'':path.basename(cwd),workspace:cwd,providerAvailable,tofuAvailable};
+  return {socket:'/api/shell/socket?ticket='+ticket,workspaceId:cwd===this.root?'':path.basename(cwd),workspace:cwd,providerAvailable,tofuAvailable,...(image?{image}: {})};
  }
  attach(server){server.on('upgrade',(req,socket,head)=>{if(new URL(req.url,this.origin).pathname==='/api/shell/socket')void this.upgrade(req,socket,head);});}
  async upgrade(req,socket,head){
