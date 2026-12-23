@@ -79,7 +79,7 @@ test('topology shows the running VM, actual NIC identity and selected uplink',as
  const network='shared:22345678-1234-4321-8765-123456789abc';
  const host={...inventory,capabilities:contracts.direct,direct:true,networkInterfaces:[{id:'nic-a',name:'lan0',mac:'52:54:00:01:02:03',model:'e1000e',network,attachments:[]}],machines:[{id:'vm-a',name:'Workstation',state:'running',managed:true,cpu:2,ram:2048,networks:[network],hardware:{nics:[{id:'nic-a',resourceId:'nic-a',mac:'52:54:00:01:02:03',model:'e1000e',network}]}}],networks:[{id:network,name:network,label:'Lab LAN',mode:'Bridged LAN',nic:'Dedicated TAP → Ethernet',ranges:[],active:true,managed:true}]};
  await page.route('**/api/**',route=>route.fulfill({json:route.request().url().endsWith('/host/inventory')?host:[]}));
- await page.goto('/');const topology=page.getByRole('heading',{name:'Network topology',exact:true}).locator('..');
+ await page.goto('/');const topology=page.getByRole('region',{name:'Network topology',exact:true});
  await expect(topology).toContainText('Workstation (running) · lan0 52:54:00:01:02:03');await expect(topology).toContainText('Connection: Dedicated TAP → Ethernet');
 });
 
