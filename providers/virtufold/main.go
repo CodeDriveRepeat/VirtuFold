@@ -45,7 +45,7 @@ func newClient(endpoint, token string) (*client, error) {
 		return nil, fmt.Errorf("VIRTUFOLD_ENDPOINT must be http://127.0.0.1:PORT")
 	}
 	if !regexp.MustCompile(`^[a-f0-9]{64}$`).MatchString(token) {
-		return nil, fmt.Errorf("Open the VirtuFold Cloud Shell to provide an owner session")
+		return nil, fmt.Errorf("Open the VirtuFold terminal to provide an owner session")
 	}
 	return &client{endpoint, token, &http.Client{Timeout: 30 * time.Minute, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return fmt.Errorf("redirects are not allowed") }}}, nil
 }
@@ -96,7 +96,7 @@ func (*vfProvider) Metadata(_ context.Context, _ provider.MetadataRequest, r *pr
 	r.Version = "0.1.0"
 }
 func (*vfProvider) Schema(_ context.Context, _ provider.SchemaRequest, r *provider.SchemaResponse) {
-	r.Schema = ps.Schema{Description: "Local VirtuFold resources. Connection credentials are inherited from the owner-only Cloud Shell environment.", Attributes: map[string]ps.Attribute{}}
+	r.Schema = ps.Schema{Description: "Local VirtuFold resources. Connection credentials are inherited from the owner-only terminal environment.", Attributes: map[string]ps.Attribute{}}
 }
 func (*vfProvider) Configure(_ context.Context, _ provider.ConfigureRequest, r *provider.ConfigureResponse) {
 	c, e := newClient(os.Getenv("VIRTUFOLD_ENDPOINT"), os.Getenv("VIRTUFOLD_TOKEN"))

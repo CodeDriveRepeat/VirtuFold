@@ -174,9 +174,9 @@ Ouvrez **Settings** et choisissez **Dark**, **Light** ou **High contrast**, ou u
 
 ![Changer l’apparence](images/workflows/appearance.png)
 
-## 26. Utiliser Cloud Shell et OpenTofu
+## 26. Utiliser le terminal et OpenTofu
 
-Installez OpenTofu sur l’hôte et redémarrez VirtuFold pour que `tofu` soit dans son PATH. Choisissez **Open terminal**, un **Sample configuration**, puis **Start terminal**. Ce vrai shell hôte s’exécute avec votre compte et peut accéder à vos fichiers et programmes. Chaque exemple est copié dans un nouveau dossier persistant sans écraser un laboratoire existant.
+Installez OpenTofu sur l’hôte et redémarrez VirtuFold pour que `tofu` soit dans son PATH. Choisissez l’**icône du terminal** dans l’en-tête (**Open terminal**), un **Sample configuration**, puis **Start terminal**. Ce vrai shell hôte s’exécute avec votre compte et peut accéder à vos fichiers et programmes. Chaque exemple est copié dans un nouveau dossier persistant sans écraser un laboratoire existant.
 
 Pour une VM, créez `terraform.tfvars` avec un `iso_path` absolu et un `accelerator` disponible. Exécutez `tofu init`, `tofu validate`, `tofu plan -out=lab.plan`, vérifiez puis lancez `tofu apply lab.plan`. **Refresh resources** recharge le portail, également actualisé périodiquement pendant la connexion. Démarrez la VM BIOS créée depuis le portail et installez son système.
 
@@ -184,4 +184,4 @@ Conservez le dossier, l’état et le fichier de verrouillage pour les prochains
 
 Consultez les [commandes, ressources et limites de récupération](examples/README.md) et les exemples exécutables [réseau](examples/network-only/main.tf) et [VM/réseau](examples/network-vm/main.tf).
 
-![Utiliser Cloud Shell et OpenTofu](images/workflows/cloud-shell.png)
+![Utiliser le terminal et OpenTofu](images/workflows/terminal.png)

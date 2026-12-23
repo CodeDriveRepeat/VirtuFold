@@ -4,12 +4,12 @@ import {FitAddon} from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
 import {apiFetch,localCredential} from './local';
 export function CloudShell({close,refresh,backend}:{backend:string;close:()=>void;refresh:()=>void}){
- const screen=useRef<HTMLDivElement>(null),socket=useRef<WebSocket|null>(null),terminal=useRef<Terminal|null>(null);
+ const heading=useRef<HTMLHeadingElement>(null),screen=useRef<HTMLDivElement>(null),socket=useRef<WebSocket|null>(null),terminal=useRef<Terminal|null>(null);
  const [sample,setSample]=useState(''),[workspace,setWorkspace]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[connected,setConnected]=useState(false),[collapsed,setCollapsed]=useState(false);
  const workspaceId=useRef<string|null>(null);
  const active=useRef(true),refreshRef=useRef(refresh);refreshRef.current=refresh;
  const update=()=>{refreshRef.current();window.dispatchEvent(new Event('virtufold:resources-changed'));};
- useEffect(()=>{active.current=true;return()=>{active.current=false;socket.current?.close();terminal.current?.dispose();};},[]);
+ useEffect(()=>{active.current=true;heading.current?.focus();return()=>{active.current=false;socket.current?.close();terminal.current?.dispose();};},[]);
  useEffect(()=>{const warn=(event:BeforeUnloadEvent)=>{if(connected||busy)event.preventDefault();};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[connected,busy]);
  useEffect(()=>{if(!connected)return;const timer=setInterval(update,10000);return()=>clearInterval(timer);},[connected]);
  async function start(){
@@ -35,8 +35,8 @@ export function CloudShell({close,refresh,backend}:{backend:string;close:()=>voi
   }catch(e){if(active.current){setError(e instanceof Error?e.message:String(e));setBusy(false);}}
  }
  function leave(){if((connected||busy)&&!confirm('Close this host terminal? Running commands may be interrupted. Check the plan and state before retrying an apply.'))return;close();update();document.getElementById('open-cloud-shell')?.focus();}
- return <section className={'cloud-shell'+(collapsed?' collapsed':'')} aria-label="Cloud Shell">
-  <header><h2>Cloud Shell <small>OpenTofu · {backend}</small></h2><div className="command-bar"><button onClick={update}>Refresh resources</button><button aria-expanded={!collapsed} onClick={()=>setCollapsed(!collapsed)}>{collapsed?'Expand terminal':'Collapse terminal'}</button><button onClick={leave}>Close terminal</button></div></header>
+ return <section className={'cloud-shell'+(collapsed?' collapsed':'')} id="local-terminal" aria-label="Terminal">
+  <header><h2 ref={heading} id="local-terminal-title" tabIndex={-1}>Terminal <small>OpenTofu · {backend}</small></h2><div className="command-bar"><button onClick={update}>Refresh resources</button><button aria-expanded={!collapsed} onClick={()=>setCollapsed(!collapsed)}>{collapsed?'Expand terminal':'Collapse terminal'}</button><button onClick={leave}>Close terminal</button></div></header>
   <div hidden={collapsed}>
    <p>Runs as your desktop account with access to your host files and programs. Review scripts before running them. Closing the terminal can interrupt commands; workspaces and OpenTofu state stay on disk.</p>
    {!connected&&<div className="command-bar"><label>Sample configuration<select value={sample} onChange={e=>{setSample(e.target.value);setWorkspace('');workspaceId.current=null;}} disabled={busy}><option value="">Existing workspace</option><option value="network-only">VNet and NAT subnet</option><option value="network-vm">VNet, subnet and BIOS VM</option></select></label><button className="primary" disabled={busy} onClick={()=>void start()}>{busy?'Opening…':workspace?'Reconnect terminal':'Start terminal'}</button></div>}

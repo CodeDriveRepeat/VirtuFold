@@ -1,4 +1,4 @@
-# Cloud Shell / provider preview verification
+# Terminal / provider preview verification
 
 Implementation: 0.3.7-beta.1 app, VirtuFold provider 0.1.0. This is an initial OpenTofu-first increment, not complete parity with all portal operations.
 
@@ -16,7 +16,7 @@ Implementation: 0.3.7-beta.1 app, VirtuFold provider 0.1.0. This is an initial O
 
 The provider calls the existing owner-authorized API, including its origin, capability, ownership, storage checks and mutation queue. There is no alternate direct-to-registry mutation path. Its credentials remain in the shell environment rather than `.tf` files or provider state. State is bound to the selected libvirt/direct backend; different hosts/backends require separate workspaces.
 
-Cloud Shell is a real host shell, not a sandbox. Unix root and elevated Windows terminal launches are rejected. Guest console viewing credentials cannot create terminal sessions. Single-use expiring socket tickets, exact origin/host checks, bounded input, connection limits, output backpressure, and PTY cleanup apply. Generated xterm styles use the page's CSP nonce; script protection and the prohibition on arbitrary inline styles remain.
+Terminal is a real host shell, not a sandbox. Unix root and elevated Windows terminal launches are rejected. Guest console viewing credentials cannot create terminal sessions. Single-use expiring socket tickets, exact origin/host checks, bounded input, connection limits, output backpressure, and PTY cleanup apply. Generated xterm styles use the page's CSP nonce; script protection and the prohibition on arbitrary inline styles remain.
 
 Windows/Linux/macOS packaging copies the provider mirror, sample configurations, dependency notices and original provider source, as well as node-pty's native runtime. A staged-package probe loads that native addon with the staged Node executable and runs a child process. CI builds the provider on each native target. The verification job runs Go checks and the real disposable OpenTofu/browser-terminal acceptance script with a pinned CLI archive digest.
 
@@ -26,4 +26,4 @@ Windows/Linux/macOS packaging copies the provider mirror, sample configurations,
 - The provider initially manages stopped BIOS VM definitions with one embedded NIC, VNets and subnets. All definition changes require reviewed replacements. No automatic guest installation/start, imports, snapshots, TPM/UEFI, independent disks/NICs or guest/cloud-init provisioning is exposed as provider resources.
 - No installed guest boot was tested by this increment. Terraform CLI compatibility, provider registry publication, signing/notarization and full crash/recovery qualification remain unverified.
 - Interrupting a create may retain a resource whose response was lost. There is no name-based adoption or automatic destructive cleanup. Keep state, inspect the portal and resolve retained resources explicitly before retrying. Example VM definitions use `prevent_destroy`.
-- OpenTofu is an explicit host prerequisite; it is not silently installed. The provider's local mirror requires the generated Cloud Shell CLI configuration.
+- OpenTofu is an explicit host prerequisite; it is not silently installed. The provider's local mirror requires the generated Terminal CLI configuration.
