@@ -8,7 +8,7 @@ on:
         options: [all, posix]
         default: all
   pull_request:
-    paths: ['apps/desktop/**', '.github/workflows/alpha.yml']
+    paths: ['apps/desktop/**', 'docs/user/**', '.github/workflows/alpha.yml']
   push:
     branches: [alpha/installer-docs, 'beta/**']
 concurrency:
@@ -87,6 +87,36 @@ jobs:
         run: node -e "const fs=require('fs');const epoch=Date.parse(fs.readFileSync('../../source-commit-date.txt','utf8').trim())/1000;if(!Number.isSafeInteger(epoch))throw Error('Invalid commit timestamp');fs.appendFileSync(process.env.GITHUB_ENV,'SOURCE_DATE_EPOCH='+epoch+'\n')"
       - run: npm ci
       - run: npm run build
+      - name: Prepare verified Windows runtime and compiler
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $baseline = Join-Path $env:RUNNER_TEMP 'virtufold-runtime-baseline'
+          $compiler = Join-Path $env:RUNNER_TEMP 'virtufold-inno-7.1.1'
+          New-Item -ItemType Directory -Force $baseline, $compiler | Out-Null
+          gh release download v0.3.5-beta.2 --repo CodeDriveRepeat/VirtuFold --pattern VirtuFold-0.3.5-beta.2-Windows-x64.exe --dir $baseline
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline runtime download failed' }
+          $setup = Join-Path $baseline 'VirtuFold-0.3.5-beta.2-Windows-x64.exe'
+          if ((Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant() -ne '3e98128fa164fb4d2ae05d2b707b9a36442db6b9b792bff2196bae5499903443') { throw 'Baseline runtime digest mismatch' }
+          $installed = Join-Path $baseline 'installed'
+          $process = Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',('/DIR="' + $installed + '"'),'/TASKS=""') -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Baseline staging failed: $($process.ExitCode)" }
+          $node = Join-Path $PWD '../../.native-build/node-v26.15.1-win-x64'
+          New-Item -ItemType Directory -Force $node | Out-Null
+          Copy-Item (Join-Path $installed 'node.exe') $node
+          Copy-Item (Join-Path $installed 'Node-LICENSE') (Join-Path $node 'LICENSE')
+          Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe -OutFile (Join-Path $compiler 'setup.exe')
+          $compilerSetup = Join-Path $compiler 'setup.exe'
+          if ((Get-FileHash $compilerSetup -Algorithm SHA256).Hash.ToLowerInvariant() -ne '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0') { throw 'Compiler digest mismatch' }
+          $signature = Get-AuthenticodeSignature $compilerSetup
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'Pyrsys B.V.') { throw 'Compiler publisher verification failed' }
+          $compilerRoot = Join-Path $PWD '../../.native-build/inno-7.1.1'
+          $process = Start-Process -FilePath $compilerSetup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER',('/DIR="' + $compilerRoot + '"')) -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Compiler setup failed: $($process.ExitCode)" }
+          "VIRTUFOLD_PACKAGE_RUNTIME=$(Join-Path $installed 'qemu')" >> $env:GITHUB_ENV
       - if: runner.os == 'Linux'
         run: bash packaging/linux.sh
       - if: runner.os == 'Windows'
@@ -96,6 +126,9 @@ jobs:
         run: ./tests/inspect-windows-documentation.ps1
       - if: runner.os == 'macOS'
         run: bash packaging/macos.sh
+      - if: runner.os != 'Windows'
+        name: Inspect documentation from the exact POSIX package
+        run: node tests/inspect-packaged-documentation.mjs
       - name: Record candidate digests and scoped dependency evidence
         run: node scripts/build-evidence.mjs installers
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

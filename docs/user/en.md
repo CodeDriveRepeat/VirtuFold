@@ -6,6 +6,8 @@ The button names below match the English app. Some options depend on your comput
 
 On Linux, choose **VirtuFold (QEMU)** for the hardware and network screens shown here. The regular **VirtuFold** launcher keeps your existing libvirt VMs.
 
+Screenshots show the current English interface with synthetic example resources on the direct-QEMU backend. They do not show a running guest or prove native migration/restore qualification. Host-specific controls may differ.
+
 ## 1. Open VirtuFold
 
 Open VirtuFold from the Windows Start menu, Linux application menu or macOS Applications. **Lab Overview** shows your resources. Use **Refresh host** to update the display.
@@ -60,7 +62,29 @@ Check the name, disk, network and ISO, then select **Create and start installati
 
 ![Review and start installation](images/workflows/create-review.png)
 
-## 10. View and control a VM
+## 10. Import: choose the source
+
+Open **Virtual Machines → Import**. In **Source**, enter the absolute **Source file on host** path on the computer running VirtuFold and an **Imported VM name**. Shut down the source VM completely and keep it stopped until import finishes. Suspend/save-state is insufficient.
+
+![Import: choose the source](images/workflows/import-source.png)
+
+## 11. Import: configure the destination
+
+Choose **Next → Destination**. A `.vbox` supplies CPU, memory, BIOS firmware and IDE/SATA controller settings. For a disk-only import, choose CPU, memory, firmware and a controller supported by the guest. On direct QEMU choose an available **Accelerator**; the imported VM starts disconnected. On libvirt choose **Virtual network**; disk-only imports support BIOS with SATA/VirtIO, and IDE requires direct QEMU.
+
+![Import: configure the destination](images/workflows/import-destination.png)
+
+## 12. Import: review and copy
+
+Choose **Next → Review + import**. Check the settings, confirm that the source is shut down, then select **Import a copy**. Keep VirtuFold running during conversion. The original stays in place; the copied VM opens in **Overview**. Review **Configuration**, set networking and then start it. If import fails, read the error and correct the setup; valid form input remains available.
+
+Supported sources are VirtualBox `.vbox` or standalone `.vdi`, Hyper-V `.vhd`/`.vhdx`, and self-contained monolithic VMware `.vmdk`. A `.vbox` must use BIOS and exactly one standalone VDI referenced by a relative path inside its VM folder, with IDE/SATA and no TPM. Full `.vmx`, `.vmcx`, OVA/OVF, saved states, snapshot/checkpoint chains, split VMDK extents and encrypted containers are unsupported. Consolidate or decrypt in the source application first.
+
+Source snapshot history, TPM state, firmware variables, Secure Boot settings, hardware IDs and network settings are not migrated. Direct-QEMU disk imports can use fresh UEFI variables without TPM. Keep recovery keys and independent backups: guest driver changes or boot repair may be needed.
+
+![Import: review and copy](images/workflows/import-review.png)
+
+## 13. View and control a VM
 
 Open the VM and choose **Connect**. Click its screen to send keyboard and mouse input. **Open console** or **Open desktop** opens the separate viewer. The console works during firmware boot, installation and login without a guest network.
 
@@ -70,55 +94,81 @@ For an existing Linux libvirt VM with inaccurate mouse positioning, shut down th
 
 ![View and control a VM](images/workflows/connect.png)
 
-## 11. View from another computer
+## 14. View from another computer
 
 Keep VirtuFold running on the host. Enable host SSH access: select **Enable remote viewing** in Windows setup, enable **Remote Login** on macOS, or configure an SSH server on Linux. On the other computer, run the SSH command shown under **Connect from another computer**, replacing the account and address. Keep it running. Select **Generate viewing link** and open that private link in the other computer’s browser. Links last 15 minutes. Use **Revoke viewing links** to disconnect shared viewers. Do not share links publicly.
 
 ![View from another computer](images/workflows/remote-viewing.png)
 
-## 12. Boot the installed OS
+## 15. Boot the installed OS
 
 Shut down the guest. Open **Installation media → Eject ISO**, then **Start VM**. To resume an incomplete installation, use **Continue setup**. To reattach media, use **Mount ISO** or **Mount installer copy**, as offered.
 
 ![Boot the installed OS](images/workflows/installation-media.png)
 
-## 13. Change CPU, memory or devices
+## 16. Change CPU, memory or devices
 
 Shut down the VM, then open **Configuration → Edit hardware** (or **Edit CPU and memory**). Change the settings and save. Restart the VM to use them. Back up disks, firmware variables and TPM state together; never delete TPM state to fix a boot problem.
 
 ![Change CPU, memory or devices](images/workflows/hardware.png)
 
-## 14. Create a virtual network
+## 17. Create a snapshot
+
+Shut down the guest completely, then open **Snapshots** in its VM blade. Enter a **Snapshot name** (1–100 characters), for example “Before system update”, and choose **Create snapshot**. Wait for **Snapshot created.** and the recovery point in the table; **Refresh snapshots** retries inventory after an error. Keep VirtuFold running during all snapshot operations.
+
+Snapshots capture powered-off state without RAM. Direct QEMU copies all VM-owned files, including settings, owned disks, firmware variables and TPM state. Detach independent disks and NIC resources first; these resources are managed separately. Libvirt currently requires one managed BIOS disk without TPM/NVRAM. Snapshots consume local storage and are not off-host backups.
+
+![Create a snapshot](images/workflows/snapshots-create.png)
+
+![Snapshots](images/workflows/snapshots-list.png)
+
+## 18. Restore a snapshot
+
+With the VM shut down, select **Restore** beside the required recovery point and confirm. Changes since that snapshot are lost: current VM-owned disks, settings, firmware and TPM state are replaced together. Wait for **Snapshot restored. Review the VM configuration before starting.**, review **Configuration**, then start the guest. Never delete or regenerate TPM state to repair a boot problem.
+
+If an operation fails, keep the VM stopped, read the error and use **Refresh snapshots**. Preserve existing files and independent backups before attempting recovery.
+
+![Restore a snapshot](images/workflows/snapshots-restore.png)
+
+## 19. Delete a snapshot
+
+Shut down the VM, select **Delete** beside the unwanted recovery point and confirm permanent deletion. Wait for **Snapshot deleted. Your current VM is retained.** The current VM remains; the deleted recovery point can no longer be restored.
+
+![Delete a snapshot](images/workflows/snapshots-delete.png)
+
+## 20. Create a virtual network
 
 Open **Virtual Networks → Create**. Enter a name and private address space, for example `10.40.0.0/16`. Select **Create VNet**. Avoid ranges already used by your LAN or VPN.
 
 ![Create a virtual network](images/workflows/create-vnet.png)
 
-## 15. Create a subnet
+## 21. Create a subnet
 
 Open **Subnets → Create**. Choose the parent VNet, enter a name and a smaller contained range, such as `10.40.1.0/24`. Choose **Internet · shared NAT / DHCP** for outbound access or **Isolated** for a private VM network. Isolated direct-QEMU networks need static guest addresses. Select **Create subnet**.
 
 ![Create a subnet](images/workflows/create-subnet.png)
 
-## 16. Add a network interface
+## 22. Add a network interface
 
 Where available, open **Network interfaces**, enter a name, model and network, then select **Create network interface**. Attach it to a stopped VM. Detach it before editing or deleting it. Use **Configuration** for NICs stored directly in a VM.
 
 ![Add a network interface](images/workflows/network-interfaces.png)
 
-## 17. Add a data disk
+## 23. Add a data disk
 
 Open **Disks → Create**, set its capacity and select **Create data disk**. Open the disk, choose a stopped **Target VM** and **Attach disk**. Start the guest and initialize the new disk inside its OS. Detaching preserves data; **Delete disk** permanently removes an unattached disk.
 
 ![Add a data disk](images/workflows/create-data-disk.png)
 
-## 18. Start, stop or remove a VM
+## 24. Start, stop or remove a VM
 
 Open the VM blade. Use **Start VM**, **Shut down** or **Reboot VM**. **Reset VM** is immediate and can lose unsaved work. To remove a VM, shut it down and choose **Remove VM**. This deletes its owned disks, firmware and TPM state; independent data disks and the original ISO remain.
 
+Removing a direct-QEMU VM also deletes its local snapshots. Libvirt storage removal may be blocked by snapshot references; remove only recovery points you no longer need before retrying.
+
 ![Start, stop or remove a VM](images/workflows/vm-overview.png)
 
-## 19. Change appearance
+## 25. Change appearance
 
 Open **Settings** and choose **Dark**, **Light** or **High contrast**. You can also use the theme button at the top.
 
