@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -79,5 +80,46 @@ func TestBackendChangeRetainsStateAndBlocksDelete(t *testing.T) {
 	r.Delete(ctx, resource.DeleteRequest{State: state}, &deleted)
 	if !deleted.Diagnostics.HasError() || posts != 0 {
 		t.Fatal("backend change allowed deletion", deleted.Diagnostics, posts)
+	}
+}
+
+func TestLibvirtReadResolvesObservedInterfaceToNetworkUUID(t *testing.T) {
+	ctx := context.Background()
+	id := "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+	network := "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"machines":[{"id":"` + id + `","name":"Guest","managed":true,"cpu":3,"ram":2048,"state":"shut off","networks":["actual-network"]}],"networks":[{"id":"` + network + `","name":"actual-network"}]}`))
+	}))
+	defer server.Close()
+	c, e := newClient(server.URL, strings.Repeat("a", 64))
+	if e != nil {
+		t.Fatal(e)
+	}
+	r := &vfResource{kind: "vm", c: c}
+	var schema resource.SchemaResponse
+	r.Schema(ctx, resource.SchemaRequest{}, &schema)
+	state := tfsdk.State{Schema: schema.Schema}
+	values := map[string]attr.Value{"id": types.StringValue(id), "backend": types.StringValue("libvirt"), "name": types.StringValue("Guest"), "cpu": types.Int64Value(2), "ram_mib": types.Int64Value(2048), "disk_gib": types.Int64Value(16), "iso": types.StringValue("/test/install.iso"), "network_id": types.StringValue(network), "accelerator": types.StringValue("tcg"), "power_state": types.StringValue("shut off")}
+	kinds := map[string]attr.Type{}
+	for key, value := range values {
+		kinds[key] = value.Type(ctx)
+	}
+	if d := state.Set(ctx, types.ObjectValueMust(kinds, values)); d.HasError() {
+		t.Fatal(d)
+	}
+	read := resource.ReadResponse{State: state}
+	r.Read(ctx, resource.ReadRequest{State: state}, &read)
+	if read.Diagnostics.HasError() {
+		t.Fatal(read.Diagnostics)
+	}
+	var actual types.String
+	read.State.GetAttribute(ctx, path.Root("network_id"), &actual)
+	if actual.ValueString() != network {
+		t.Fatal("network mapping changed", actual)
+	}
+	var cpu types.Int64
+	read.State.GetAttribute(ctx, path.Root("cpu"), &cpu)
+	if cpu.ValueInt64() != 3 {
+		t.Fatal("CPU drift was not observed", cpu)
 	}
 }

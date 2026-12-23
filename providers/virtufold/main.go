@@ -326,8 +326,15 @@ func (r *vfResource) Read(ctx context.Context, q resource.ReadRequest, s *resour
 				nic, _ := nics[0].(map[string]any)
 				network, _ = nic["network"].(string)
 			} else {
+				observed, _ := row["networks"].([]any)
+				if len(observed) != 1 {
+					s.Diagnostics.AddError("VM networking changed", "This provider requires one libvirt network interface; state was retained.")
+					return
+				}
+				observedName, _ := observed[0].(string)
+				network = ""
 				for _, candidate := range networks {
-					if candidate["name"] == network {
+					if candidate["name"] == observedName {
 						network, _ = candidate["id"].(string)
 						break
 					}
