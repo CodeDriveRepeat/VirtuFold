@@ -353,3 +353,28 @@
 +		t.Fatal("build metadata changed release constraints")
 +	}
 +}
+--- a/cmd/tofu/version.go
++++ b/cmd/tofu/version.go
+@@ -14,9 +14,9 @@
+ 	"github.com/opentofu/opentofu/version"
+ )
+ 
+-var Version = version.Version
++var Version = version.String()
+ 
+-var VersionPrerelease = version.Prerelease
++var VersionPrerelease = ""
+ 
+ // logGodebugUsage produces extra DEBUG log lines if the Go runtime's metrics
+ // suggest that code that was run so far relied on any non-default "GODEBUG"
+--- a/internal/command/command.go
++++ b/internal/command/command.go
+@@ -402,7 +402,7 @@
+ 			ShowCommander(),
+ 			TaintCommander(),
+ 			TestCommander(),
+-			VersionCommander(version.Version, version.Prerelease, getproviders.CurrentPlatform),
++			VersionCommander(version.String(), "", getproviders.CurrentPlatform),
+ 			UntaintCommander(),
+ 			WorkspaceCommander(false),
+ 			UnlockCommander(),
