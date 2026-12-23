@@ -13,7 +13,8 @@
     "test:e2e": "playwright test",
     "test": "npm run test:unit && npm run test:e2e",
     "test:live": "node tests/live-runtime.mjs",
-    "build:provider": "node scripts/build-provider.mjs"
+    "build:provider": "node scripts/build-provider.mjs",
+    "postinstall": "node scripts/prepare-terminal.mjs"
   },
   "dependencies": {
     "@novnc/novnc": "1.7.0",
