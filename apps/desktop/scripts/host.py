@@ -134,7 +134,7 @@ def inventory(conn):
 STATE = Path(os.getenv('XDG_STATE_HOME') or Path.home()/'.local/state')/'virtufold'
 
 
-def check_storage(conn, paths, owner=None):
+def check_storage(conn, paths, owner=None, allow_owner_snapshots=False):
     targets = {os.path.realpath(p) for p in paths}
     names = {os.path.basename(p) for p in targets}
     for vm in conn.listAllDomains():
@@ -143,7 +143,7 @@ def check_storage(conn, paths, owner=None):
                 for source in definition.iter('source'):
                     if source.get('volume') in names or (source.get('file') and os.path.realpath(source.get('file')) in targets):
                         raise ValueError('Disk in use by '+vm.name())
-        for snapshot in vm.listAllSnapshots():
+        for snapshot in ([] if allow_owner_snapshots and vm.UUIDString() == owner else vm.listAllSnapshots()):
             if any(n in snapshot.getXMLDesc() for n in names):
                 raise ValueError('Storage referenced by snapshot of '+vm.name())
     for pool in conn.listAllStoragePools(libvirt.VIR_CONNECT_LIST_STORAGE_POOLS_ACTIVE):
@@ -239,7 +239,7 @@ def execute(conn,action,data):
     if action in ('disk','attach','detach','remove-disk'):
         return data_disk(conn,action,data)
     if action == 'storage-check':
-        check_storage(conn,data['paths'],data.get('owner'))
+        check_storage(conn,data['paths'],data.get('owner'),data.get('allowOwnerSnapshots', False))
         return True
     if action == 'inventory':
         return inventory(conn)

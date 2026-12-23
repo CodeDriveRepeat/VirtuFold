@@ -19,6 +19,7 @@ export function VmBladeMenu({section,select,managed,running,consoleAvailable,rdp
    <details open className="blade-menu-group"><summary>Networking</summary>{item('Networking','Network settings',Network)}</details>
    <details open className="blade-menu-group"><summary>Settings</summary>
     {item('Disks','Disks',HardDrive)}
+    {item('Snapshots','Snapshots',HardDrive)}
     {item('Installation media','Installation media',Disc3)}
     {item('Operating system','Operating system',Computer)}
     {item('Configuration','Configuration',Settings)}

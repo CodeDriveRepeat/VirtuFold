@@ -25,7 +25,12 @@
         "configure",
         "remove",
         "remote-console",
-        "configure-console"
+        "configure-console",
+        "import",
+        "snapshots",
+        "snapshot-create",
+        "snapshot-restore",
+        "snapshot-delete"
       ],
       "host": [
         "inventory",
@@ -84,7 +89,12 @@
         "configure",
         "rdp",
         "mount",
-        "remote-console"
+        "remote-console",
+        "import",
+        "snapshots",
+        "snapshot-create",
+        "snapshot-restore",
+        "snapshot-delete"
       ],
       "host": [
         "inventory",

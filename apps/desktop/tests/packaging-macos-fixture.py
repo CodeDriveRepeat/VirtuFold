@@ -5,7 +5,7 @@ from pathlib import Path
 with tempfile.TemporaryDirectory(prefix='virtufold-macos-fixture-') as temporary:
     root = Path(temporary)
     app = root / 'apps/desktop'
-    for name in ['packaging', 'dist', 'scripts', 'tests', 'stage', 'fake-bin', 'tmp', 'node_modules/ws']:
+    for name in ['packaging', 'dist', 'scripts', 'tests', 'stage', 'fake-bin', 'tmp', 'node_modules/ws', 'node_modules/@xmldom/xmldom']:
         (app / name).mkdir(parents=True, exist_ok=True)
     shutil.copy(Path(__file__).resolve().parents[1] / 'packaging/macos.sh', app / 'packaging/macos.sh')
     for name in ['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.txt']:
