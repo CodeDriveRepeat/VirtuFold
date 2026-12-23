@@ -1,6 +1,6 @@
 # Terminal / provider preview verification
 
-Implementation: 0.3.7-beta.1 app, VirtuFold provider 0.1.0. This is an initial OpenTofu-first increment, not complete parity with all portal operations.
+Implementation: 0.3.7-beta.2 app, VirtuFold provider 0.1.1. This is an initial OpenTofu-first increment, not complete parity with all portal operations.
 
 ## Executed locally on Linux x64
 
@@ -27,3 +27,5 @@ Windows/Linux/macOS packaging copies the provider mirror, sample configurations,
 - No installed guest boot was tested by this increment. Terraform CLI compatibility, provider registry publication, signing/notarization and full crash/recovery qualification remain unverified.
 - Interrupting a create may retain a resource whose response was lost. There is no name-based adoption or automatic destructive cleanup. Keep state, inspect the portal and resolve retained resources explicitly before retrying. Example VM definitions use `prevent_destroy`.
 - OpenTofu is an explicit host prerequisite; it is not silently installed. The provider's local mirror requires the generated Terminal CLI configuration.
+
+Dependency follow-up: provider 0.1.1 pins gRPC 1.83.1 and golang.org/x/net 0.55.0, matching the patched versions reported by the default-branch Dependabot alerts. The real CLI/browser workflow also passed with these updated libraries. Existing preview workspaces must update the provider version and run `tofu init -upgrade`; generated tooling is cleaned so old provider binaries are not distributed.
