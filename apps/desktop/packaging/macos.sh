@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 [[ $(uname -s) == Darwin ]] || { echo "Build macOS packages on a Mac." >&2; exit 1; }
 [[ $(node -p process.versions.node) == 26.15.1 ]] || { echo "Use the pinned Node 26.15.1 runtime." >&2; exit 1; }
 test -s dist/THIRD_PARTY_NOTICES.txt && test -s dist/LICENSE && test -s dist/NOTICE
+test -s tools/PROVIDER_NOTICES.txt || { echo "Run npm run build:provider before packaging." >&2; exit 1; }
 sources="$PWD/../../native/sources"
 version=$(node -p 'JSON.parse(require("fs").readFileSync("package.json")).version')
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]] || { echo "Invalid package version" >&2; exit 1; }
@@ -60,9 +61,10 @@ tpm_prefix=$(brew --prefix swtpm)
 app="$stage/payload/VirtuFold.app/Contents"
 dir="$app/Resources"
 mkdir -p "$app/MacOS" "$dir/qemu/lib" installers
-cp -R dist scripts ../../docs/user "$dir/"
+cp -R dist scripts tools ../../docs/user "$dir/"
 mkdir -p "$dir/node_modules"
 cp -R node_modules/ws "$dir/node_modules/ws"
+cp -R node_modules/node-pty "$dir/node_modules/node-pty"
 cp -R node_modules/@xmldom "$dir/node_modules/@xmldom"
 cp "$(command -v node)" "$dir/node"
 cp -R "$prefix/share/qemu" "$dir/qemu/share"
@@ -88,7 +90,13 @@ cat > "$stage/hypervisor.plist" <<'ENTITLEMENTS'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict><key>com.apple.security.hypervisor</key><true/></dict></plist>
 ENTITLEMENTS
-for binary in "$dir/qemu/lib/"* "$dir/qemu/qemu-img" "$dir/qemu/swtpm" "$dir/qemu/swtpm_setup" "$dir/node"; do codesign -fs - "$binary"; done
+for binary in "$dir/qemu/lib/"* "$dir/qemu/qemu-img" "$dir/qemu/swtpm" "$dir/qemu/swtpm_setup" "$dir/node" "$dir/tools/providers/registry.opentofu.org/codedriverepeat/virtufold/0.1.0/darwin_$(uname -m | sed 's/x86_64/amd64/')/terraform-provider-virtufold_v0.1.0"; do codesign -fs - "$binary"; done
+for addon_dir in "$dir/node_modules/node-pty/prebuilds/darwin-$(uname -m | sed 's/x86_64/x64/')" "$dir/node_modules/node-pty/build/Release" "$dir/node_modules/node-pty/build/Debug"; do
+  if [[ -d "$addon_dir" ]]; then
+    while IFS= read -r -d '' addon; do codesign -fs - "$addon"; done < <(find "$addon_dir" -type f \( -name '*.node' -o -name 'spawn-helper' \) -print0)
+  fi
+done
+"$dir/node" tests/packaged-shell.mjs "$dir"
 codesign -fs - --entitlements "$stage/hypervisor.plist" "$dir/qemu/qemu-system-x86_64"
 "$dir/qemu/qemu-system-x86_64" --version
 "$dir/qemu/qemu-img" --version

@@ -173,3 +173,15 @@ Removing a direct-QEMU VM also deletes its local snapshots. Libvirt storage remo
 Open **Settings** and choose **Dark**, **Light** or **High contrast**. You can also use the theme button at the top.
 
 ![Change appearance](images/workflows/appearance.png)
+
+## 26. Use Cloud Shell and OpenTofu
+
+Install OpenTofu on the host and restart VirtuFold so `tofu` is on its PATH. Select **Open terminal**, choose a **Sample configuration**, then **Start terminal**. This is a real host shell running as your desktop account, with access to your files and programs. A sample is copied into a new persistent workspace; it does not overwrite an existing lab.
+
+For a VM sample, create `terraform.tfvars` with an absolute `iso_path` and an available `accelerator`. Run `tofu init`, `tofu validate`, `tofu plan -out=lab.plan`, then review and run `tofu apply lab.plan`. Use **Refresh resources** to reload the portal; it also refreshes periodically while connected. Start the created BIOS VM in the portal and install its OS.
+
+Keep the workspace, state and lock file for future plans. Definition changes require replacement; the VM sample uses `prevent_destroy`. To remove a disposable lab, shut down its VM, explicitly remove that protection, review a destroy plan, then apply it. VM-owned data is permanently deleted. Closing the shell may interrupt commands; refresh inventory and check state before retrying. The terminal is owner-only and is not accessible through guest viewing links.
+
+See the [complete commands, supported resources and recovery limits](examples/README.md) and executable [network](examples/network-only/main.tf) and [VM/network](examples/network-vm/main.tf) examples.
+
+![Use Cloud Shell and OpenTofu](images/workflows/cloud-shell.png)
