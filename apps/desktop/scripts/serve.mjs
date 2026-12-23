@@ -1,3 +1,4 @@
+import {CloudShell} from './cloud-shell.mjs';
 import {describeLibvirtConsole,connectLibvirtConsole} from './libvirt-console.mjs';
 import {sshServerPrerequisite} from './console.mjs';
 import {RemoteConsoles} from './remote-console.mjs';
@@ -44,9 +45,11 @@ const replay = requestReplay();
 const osLibrary=new OsLibrary();
 const isoChooser=new IsoChooser();
 const consoles=new RemoteConsoles({origin,ownerKey:token,sshPrerequisite:sshServerPrerequisite(),describe:id=>native?direct('remote-console',id):describeLibvirtConsole(id),connectEndpoint:connectLibvirtConsole});
+const cloudShell=new CloudShell({origin,ownerKey:token});
 const server = http.createServer(async (req, res) => {
+  const styleNonce=randomBytes(16).toString('base64');
   res.setHeader('X-Frame-Options','DENY');
-  res.setHeader('Content-Security-Policy',`default-src 'self'; connect-src 'self' ws://127.0.0.1:${port}; img-src 'self' data: blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'`);
+  res.setHeader('Content-Security-Policy',`default-src 'self'; connect-src 'self' ws://127.0.0.1:${port}; img-src 'self' data: blob:; style-src 'self' 'nonce-${styleNonce}'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'`);
   res.setHeader('Cross-Origin-Resource-Policy','same-origin');
   const json = (status, data, outcome) => {
     if(status===200 && req.url==="/api/host/inventory")data={...data,...hostDefaults()};
@@ -72,6 +75,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method !== 'GET' && req.headers.origin !== origin)
         return json(403,{error:'Invalid request origin'});
     }
+    if(req.url==='/api/shell/open')return json(200,await cloudShell.open(req));
     if(req.url?.startsWith('/api/console/')){const result=await consoles.request(req);if(result)return json(200,result);return json(404,{error:'Unknown console operation'});}
     if(req.url?.startsWith('/api/iso-chooser')){
       if(req.method==='GET'&&req.url==='/api/iso-chooser'){
@@ -288,7 +292,8 @@ const server = http.createServer(async (req, res) => {
     );
     if (!file.startsWith(root + path.sep))
       return json(403, { error: "Invalid path" });
-    const data = await readFile(file);
+    let data = await readFile(file);
+    if(path.extname(file)==='.html')data=Buffer.from(data.toString().replace('<head>','<head><meta name="virtufold-style-nonce" content="'+styleNonce+'">'));
     res.writeHead(200, {
       "Content-Type":
         {
@@ -307,6 +312,9 @@ const server = http.createServer(async (req, res) => {
   }
 });
 consoles.attach(server);
+cloudShell.attach(server);
+function stop(){cloudShell.close();consoles.close();server.close();}
+process.once('SIGTERM',stop);process.once('SIGINT',stop);
 function openBrowser() {
   const url = native ? origin + "/#" + token : origin;
   const [bin, args] =

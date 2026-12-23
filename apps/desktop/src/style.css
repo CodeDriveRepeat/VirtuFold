@@ -471,3 +471,14 @@ button.resource-link { color:var(--blue) !important; text-align:left; text-decor
 .resource-page .blade-heading > svg { box-sizing:content-box; padding:9px; border-radius:8px; background:var(--surface-selected); }
 .theme-contrast .metric-card,.theme-contrast .dashboard-card { box-shadow:none; border-color:var(--line); }
 @media(max-width:720px) { .portal-metrics { gap:12px; }.live .portal-metrics button.metric-card { padding:16px 12px; }.metric-card > span { align-items:flex-start; }.metric-icon { margin-bottom:4px; }.dashboard-card,.lab-overview .lab-summary { padding:18px; }.dashboard-card-header { margin-bottom:18px; } }
+
+.cloud-shell {position:fixed;bottom:0;left:252px;right:0;z-index:50;background:var(--surface);border-top:2px solid #2785df;box-shadow:0 -8px 30px #0005;padding:12px 24px;max-height:75vh;overflow:auto;resize:vertical;min-height:56px;}
+.cloud-shell header {display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;}
+.cloud-shell h2 {margin:0;font-size:18px;}.cloud-shell h2 small {font-size:12px;font-weight:400;margin-left:12px;}
+.cloud-shell p {font-size:13px;margin:10px 0;}.cloud-shell label {display:flex;gap:8px;align-items:center;}.cloud-shell .shell-screen {height:250px;background:#101820;padding:8px;}.cloud-shell .shell-workspace {overflow-wrap:anywhere;}.cloud-shell.collapsed {resize:none;}.cloud-shell .xterm {height:100%;}.cloud-shell button {white-space:nowrap;}
+@media(max-width:800px){.cloud-shell{left:0;padding:10px;}.cloud-shell .command-bar{flex-wrap:wrap;}.cloud-shell h2 small{display:none;}}
+.cloud-shell button,.cloud-shell select {background:var(--surface-raised);color:var(--text);border:1px solid var(--line);border-radius:5px;min-height:36px;padding:7px 12px;}
+.cloud-shell button:hover {background:var(--surface-selected);border-color:var(--blue);}
+.cloud-shell button:focus-visible,.cloud-shell select:focus-visible {outline:2px solid var(--blue);outline-offset:2px;}
+.cloud-shell button.primary {background:var(--blue-strong);color:#fff;border-color:var(--blue-strong);}
+.cloud-shell button:disabled {opacity:.6;cursor:wait;}.cloud-shell p {line-height:1.5;}

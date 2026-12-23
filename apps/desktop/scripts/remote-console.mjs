@@ -47,6 +47,7 @@ export class RemoteConsoles {
  }
  attach(server){server.on('upgrade',(req,socket,head)=>{void this.upgrade(req,socket,head);});}
  async upgrade(req,socket,head){
+  if(new URL(req.url,this.origin).pathname==='/api/shell/socket')return;
   socket.on('error',()=>socket.destroy());
   const deny=()=>{if(!socket.destroyed)socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');};
   try{

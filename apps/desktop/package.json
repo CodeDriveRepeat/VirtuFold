@@ -1,7 +1,7 @@
 {
   "name": "virtufold-desktop-preview",
   "private": true,
-  "version": "0.3.6-beta.2",
+  "version": "0.3.7-beta.1",
   "type": "module",
   "scripts": {
     "dev": "npm run build && node scripts/serve.mjs",
@@ -12,14 +12,18 @@
     "test:unit": "node --test tests/*.test.mjs",
     "test:e2e": "playwright test",
     "test": "npm run test:unit && npm run test:e2e",
-    "test:live": "node tests/live-runtime.mjs"
+    "test:live": "node tests/live-runtime.mjs",
+    "build:provider": "node scripts/build-provider.mjs"
   },
   "dependencies": {
     "@novnc/novnc": "1.7.0",
     "@tauri-apps/api": "^2.9.1",
     "@tauri-apps/plugin-store": "^2.4.1",
     "@xmldom/xmldom": "0.9.12",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
     "lucide-react": "^0.468.0",
+    "node-pty": "1.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "ws": "8.23.4"
