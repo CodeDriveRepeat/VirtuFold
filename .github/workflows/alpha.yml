@@ -41,7 +41,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 26.15.1
-      - run: sudo apt-get update && sudo apt-get install -y python3-libvirt
+      - run: sudo apt-get update && sudo apt-get install -y python3-libvirt qemu-utils
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps chromium

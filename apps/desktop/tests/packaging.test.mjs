@@ -12,6 +12,7 @@ test('Linux packages use beta metadata and reproduce bytes; failed preflight pre
   const app=join(root,'apps/desktop');await mkdir(app,{recursive:true});
   for(const name of ['packaging','dist','scripts'])await cp(resolve(name),join(app,name),{recursive:true});
   await mkdir(join(app,'node_modules'),{recursive:true});await cp(resolve('node_modules/ws'),join(app,'node_modules/ws'),{recursive:true});
+  await cp(resolve('node_modules/@xmldom'),join(app,'node_modules/@xmldom'),{recursive:true});
   await mkdir(join(root,'docs/user'),{recursive:true});await writeFile(join(root,'docs/user/en.md'),'fixture docs');
   await writeFile(join(app,'package.json'),JSON.stringify({version:'0.3.0-beta.1'}));
   const run=()=>spawnSync('bash',['packaging/linux.sh'],{cwd:app,env:{...process.env,SOURCE_DATE_EPOCH:'1700000000'},encoding:'utf8'});
@@ -26,6 +27,7 @@ test('Linux packages use beta metadata and reproduce bytes; failed preflight pre
   assert.equal(spawnSync('dpkg-deb',['-x',files[0],extracted]).status,0);
   assert.match(await readFile(join(extracted,'usr/bin/virtufold'),'utf8'),/exec \/opt\/virtufold\/node \/opt\/virtufold\/scripts\/serve\.mjs/);
   assert.match(await readFile(join(extracted,'usr/share/applications/virtufold.desktop'),'utf8'),/Name=VirtuFold\n/);
+  assert.equal(JSON.parse(await readFile(join(extracted,'opt/virtufold/node_modules/@xmldom/xmldom/package.json'),'utf8')).version,'0.9.12');
   await rm(join(app,'dist/NOTICE'));assert.notEqual(run().status,0);assert.equal((await readdir(join(app,'installers'))).length,2);
  }finally{await rm(root,{recursive:true,force:true});}
 });

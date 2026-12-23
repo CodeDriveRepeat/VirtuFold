@@ -38,6 +38,13 @@ class HostTests(unittest.TestCase):
         snapshot.getXMLDesc.return_value='<snapshot><source file="/pool/base"/></snapshot>'
         with self.assertRaisesRegex(ValueError,'snapshot'):
             host.check_storage(conn,['/pool/base'])
+        guest.UUIDString.return_value='owner'
+        conn.listAllStoragePools.return_value=[]
+        host.check_storage(conn,['/pool/base'],'owner',True)
+        with self.assertRaisesRegex(ValueError,'snapshot'):
+            host.check_storage(conn,['/pool/base'],'owner')
+        with self.assertRaisesRegex(ValueError,'snapshot'):
+            host.check_storage(conn,['/pool/base'],'other',True)
         guest.listAllSnapshots.return_value=[]
         guest.XMLDesc.side_effect=['<domain/>','<domain><source file="/pool/base"/></domain>']
         with self.assertRaisesRegex(ValueError,'in use'):

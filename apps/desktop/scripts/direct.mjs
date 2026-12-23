@@ -1,3 +1,5 @@
+import {readImport,convertImport} from './vm-import.mjs';
+import {directSnapshots} from './snapshots.mjs';
 import {rdpClientStatus} from './rdp-client.mjs';
 import {nativeTpmStatus,provisionTpm,tpmArgs,removeTpm} from './tpm.mjs';
 import {runtimeEnvironment} from './runtime-env.mjs';
@@ -14,7 +16,7 @@ import {randomUUID} from 'node:crypto';
 import {promisify} from 'node:util';
 import {launchSupervisor,contact} from './session.mjs';
 import {probeAccelerators,requireAccelerator} from './accelerators.mjs';
-import {mkdir,readFile,readdir,writeFile,rename,copyFile,unlink,rmdir,open,lstat} from 'node:fs/promises';
+import {mkdir,readFile,readdir,writeFile,rename,copyFile,unlink,rmdir,open,lstat,rm} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {homedir} from 'node:os';
 import path from 'node:path';
@@ -35,9 +37,12 @@ const modes=['Offline','Internet (NAT)'];
 async function list(){
  await mkdir(home,{recursive:true,mode:0o700});
  const rows=[];
- for(const id of (await readdir(home)).filter(v=>validId.test(v))){
+ const entries=await readdir(home);
+ const ids=new Set([...entries.filter(v=>validId.test(v)),...entries.filter(v=>/^\.restore-[a-f0-9-]{36}\.json$/.test(v)).map(v=>v.slice(9,-5))]);
+ for(const id of ids){
   const dir=path.join(home,id);
   try{
+   if(existsSync(path.join(home,'.restore-'+id+'.json')))throw Error('Interrupted snapshot restore requires recovery');
    if(!(await lstat(dir)).isDirectory())throw Error('Expected a VM directory');
    const profile=JSON.parse(await readFile(path.join(dir,'machine.json'),'utf8'));
    const {name,cpu,ram,size,network,media,bytes,accelerator='tcg'}=profile;
@@ -63,7 +68,7 @@ async function list(){
    })) : {state:'shut off'};
    rows.push({id,name,cpu,ram,size,network,media,bytes,accelerator,...ownership,disk,iso,guestProfile:profile.guestProfile||'linux-bios',firmwareConfig:profile.firmwareConfig,rdpPort,hardware,hardwareConfigured:Boolean(profile.hardware),ownedDisks,managed:true,networks:[...new Set(hardware.nics.map(n=>n.network))]});
   }catch{
-   rows.push({id,name:id,state:'unknown',networks:[],error:'Cannot read VM profile. Check the VM folder and machine.json.'});
+   rows.push({id,name:id,state:'unknown',networks:[],error:existsSync(path.join(home,'.restore-'+id+'.json'))?'Interrupted snapshot restore. Preserve the restore journal and recovery folders for recovery.':'Cannot read VM profile. Check the VM folder and machine.json.'});
   }
  }
  return rows;
@@ -154,8 +159,10 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
   const [nativeTpm,requirements,firmwareStatus,accelerators]=await Promise.all([nativeTpmStatus(runtime,qemu),guestRequirements(qemu),firmwareDependencies(runtime),probe(qemu,firmware)]);
   return {direct:true,bridgePrerequisites,networkInterfaces,rdpClient:rdpClientStatus(),nativeTpm,guestRequirements:requirements,vnets,subnets,sharedNetworks,firmware:firmwareStatus,capabilities:{...contracts.direct,consoleMode:process.platform==='win32'?'native':'browser'},machines:rows,networks:[...networkRows,...connectivity],networkModes:[...modes,...sharedNetworks.map(n=>'shared:'+n.id)],accelerators,nics:[],volumes,disks};
  }
- if(action==='create'){
+ if(action==='create'||action==='import'){
   return await withNicRegistry(home,async()=>{
+  const imported=action==='import'?await readImport(data,binary('qemu-img')):null;
+  if(imported)data={...data,...imported,iso:path.join(home,'unused.iso'),network:'Offline',hardware:{version:1,controller:imported.controller,display:'VGA',bootOrder:'c',nics:[]}};
   const guestProfile=data.guestProfile||'linux-bios';
   const windows11=guestProfile==='windows11',windows=['windows10-uefi','windows11'].includes(guestProfile),secureBoot=windows11||data.secureBoot===true;
   let windows11Controller;
@@ -192,16 +199,18 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
     resolveStorage(home,hardware,await readStorage(home),await list(),id);
     await checkHardware(qemu,hardware,promisify(execFile));
     const media=path.join(dir,'installer.iso');
+    if(!imported){
     await copyFile(data.iso,media);
     const file=await open(media,'r');
-    let bytes;
     try{
-     bytes=(await file.stat()).size;
      const signature=Buffer.alloc(5);await file.read(signature,0,5,32769);
      if(signature.toString()!=='CD001')throw Error('Expected ISO 9660 media');
     }finally{await file.close()}
-    await promisify(execFile)(binary('qemu-img'),['create','-f','qcow2','disk.qcow2',size+'G'],{cwd:dir,windowsHide:true});
-    await writeFile(path.join(dir,'machine.json'),JSON.stringify({id,name,cpu,ram,size,network,ownedDisks:hardware.disks,accelerator,bytes,media:true,guestProfile,...(secureBoot?{firmwareConfig:{version:1,mode:'protected-uefi',transport:'pio',codeSha256:dependencies.codeSha256}}:{}),hardware,rdpPort}));
+    }
+    const bytes=imported?0:(await lstat(media)).size;
+    if(imported)await convertImport(imported,path.join(dir,'disk.qcow2'),binary('qemu-img'));
+    else await promisify(execFile)(binary('qemu-img'),['create','-f','qcow2','disk.qcow2',size+'G'],{cwd:dir,windowsHide:true});
+    await writeFile(path.join(dir,'machine.json'),JSON.stringify({id,name,cpu,ram,size,network,ownedDisks:hardware.disks,accelerator,bytes,media:!imported,guestProfile,...(secureBoot?{firmwareConfig:{version:1,mode:'protected-uefi',transport:'pio',codeSha256:dependencies.codeSha256}}:{}),hardware,rdpPort}));
     for(const disk of hardware.disks)await promisify(execFile)(binary('qemu-img'),['create','-f','qcow2','data-'+disk.id+'.qcow2',disk.size+'G'],{cwd:dir,windowsHide:true});
     if(hardware.tpm==='tpm-crb'){
      preserve=true;
@@ -218,6 +227,7 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
  if(!row)throw Error('Unknown machine');
  const dir=path.join(home,id);
  if(row.error)throw operationError('conflict',row.error);
+ if(action==='snapshots'||action.startsWith('snapshot-'))return directSnapshots(home,row,action,data);
  if(row.state!=='shut off'){
    if(row.state!=='running'||!['shutdown','reboot','console','rdp','remote-console'].includes(action))throw operationError('conflict','Shut down the VM first');
    if(action==='remote-console')return contact(dir,id,'remote-console',row.generation);
@@ -302,6 +312,8 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
 }
 async function removeFiles(dir,removeDir=true){
  const profile=await readFile(path.join(dir,'machine.json'),'utf8').then(JSON.parse).catch(error=>{if(error.code!=='ENOENT')throw error;return {};});
+ if(profile.id&&!validId.test(profile.id))throw Error('Invalid VM identity; snapshot deletion blocked');
+ if(profile.id)await rm(path.join(home,'snapshots',profile.id),{recursive:true,force:true});
  await removeTpm(dir,profile.id);
  for(const disk of profile.ownedDisks??[]){
   if(!validId.test(disk.id))throw Error('Invalid owned disk identity; removal blocked');
