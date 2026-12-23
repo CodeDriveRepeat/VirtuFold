@@ -2,6 +2,14 @@
 
 [Download installers](https://github.com/CodeDriveRepeat/VirtuFold/releases)
 
+## 0.3.7-beta.2 — local terminal refinement
+
+- Icon-only terminal entry point with an accessible Open terminal label, tooltip, focus and expanded-state styling.
+- Local Terminal wording throughout the UI and guides, with refreshed screenshots.
+- Provider 0.1.1 updates gRPC and Go network dependencies to patched versions. Generated tooling is rebuilt without stale provider binaries.
+
+Existing provider 0.1.0 workspaces should update the required provider version to `0.1.1` and run `tofu init -upgrade`, retaining their configuration and state. OpenTofu remains a host prerequisite; initial provider coverage and native qualification limits below still apply.
+
 ## 0.3.7-beta.1 — OpenTofu preview
 
 - Owner-only local host terminal with persistent workspaces and sample selection.

@@ -1,4 +1,4 @@
-# VirtuFold OpenTofu provider 0.1.0
+# VirtuFold OpenTofu provider 0.1.1
 
 Source address: `registry.opentofu.org/codedriverepeat/virtufold`. This preview is distributed in VirtuFold's local filesystem mirror; it is not published in that registry. It uses HashiCorp's Terraform Plugin Framework (MPL-2.0) and the normal provider protocol. OpenTofu 1.13.13 was exercised; Terraform CLI compatibility has not been qualified.
 

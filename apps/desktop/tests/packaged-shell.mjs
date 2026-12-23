@@ -4,7 +4,7 @@ import path from 'node:path';
 import {stat} from 'node:fs/promises';
 const root=path.resolve(process.argv[2]);
 const platform=process.platform==='win32'?'windows':process.platform==='darwin'?'darwin':'linux',arch=process.arch==='x64'?'amd64':'arm64';
-for(const file of ['tools/PROVIDER_NOTICES.txt','tools/examples/README.md','tools/examples/network-only/main.tf','tools/examples/network-vm/main.tf',`tools/providers/registry.opentofu.org/codedriverepeat/virtufold/0.1.0/${platform}_${arch}/terraform-provider-virtufold_v0.1.0${process.platform==='win32'?'.exe':''}`])assert((await stat(path.join(root,file))).size>0,'Missing packaged IaC file: '+file);
+for(const file of ['tools/PROVIDER_NOTICES.txt','tools/examples/README.md','tools/examples/network-only/main.tf','tools/examples/network-vm/main.tf',`tools/providers/registry.opentofu.org/codedriverepeat/virtufold/0.1.1/${platform}_${arch}/terraform-provider-virtufold_v0.1.1${process.platform==='win32'?'.exe':''}`])assert((await stat(path.join(root,file))).size>0,'Missing packaged IaC file: '+file);
 const {spawn}=createRequire(path.join(root,'shell-probe.cjs'))('node-pty');
 const terminal=spawn(process.execPath,['-e','console.log("VF_PACKAGED_PTY")'],{cwd:root,cols:80,rows:24,name:'xterm-256color',env:{...process.env}});
 try{
