@@ -5,6 +5,18 @@ cd "$(dirname "$0")/.."
 [[ $(node -p process.versions.node) == 26.15.1 ]] || { echo "Use the pinned Node 26.15.1 runtime." >&2; exit 1; }
 test -s dist/THIRD_PARTY_NOTICES.txt && test -s dist/LICENSE && test -s dist/NOTICE
 test -s tools/PROVIDER_NOTICES.txt || { echo "Run npm run build:provider before packaging." >&2; exit 1; }
+# Homebrew's newer Python must not collide with the hosted Intel runner's aliases.
+if [[ "${CI:-}" == true && $(uname -m) == x86_64 ]]; then
+  prefix=$(brew --prefix)
+  if brew list --versions python@3.14 >/dev/null 2>&1; then brew unlink python@3.14; fi
+  for name in idle3 idle3.15 pip3 pip3.15 pydoc3 pydoc3.15 python3 python3.15 python3-config python3.15-config; do
+    link="$prefix/bin/$name"
+    if [[ -L "$link" && "$(/usr/bin/python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$link")" == /Library/Frameworks/Python.framework/Versions/3.15/* ]]; then
+      echo "Removing hosted-runner Python alias: $link"
+      unlink "$link"
+    fi
+  done
+fi
 sources="$PWD/../../native/sources"
 version=$(node -p 'JSON.parse(require("fs").readFileSync("package.json")).version')
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]] || { echo "Invalid package version" >&2; exit 1; }
