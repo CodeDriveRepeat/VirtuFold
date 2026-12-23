@@ -1,3 +1,4 @@
+import {existsSync} from 'node:fs';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {mkdir,cp,writeFile,access,lstat} from 'node:fs/promises';
 import {homedir} from 'node:os';
@@ -10,18 +11,22 @@ import {WebSocketServer} from 'ws';
 import {operationError} from './capabilities.mjs';
 const tools=fileURLToPath(new URL('../tools/',import.meta.url));
 export const samples=['network-only','network-vm'];
+export function defaultWorkspace(base=homedir()){
+ const current=path.join(base,'VirtuFold','Terminal'),legacy=path.join(base,'VirtuFold','CloudShell');
+ return !existsSync(current)&&existsSync(legacy)?legacy:current;
+}
 export class CloudShell{
  tickets=new Map();sessions=new Set();
- constructor({origin,ownerKey,root=path.join(homedir(),'VirtuFold','CloudShell'),spawn,toolRoot=tools}){Object.assign(this,{origin,ownerKey,root,spawn,toolRoot});this.websockets=new WebSocketServer({noServer:true,maxPayload:32768,perMessageDeflate:false});}
+ constructor({origin,ownerKey,root=defaultWorkspace(),spawn,toolRoot=tools}){Object.assign(this,{origin,ownerKey,root,spawn,toolRoot});this.websockets=new WebSocketServer({noServer:true,maxPayload:32768,perMessageDeflate:false});}
  async open(req){
-  if(req.method!=='POST'||req.headers.origin!==this.origin||req.headers.host!==new URL(this.origin).host||req.headers['x-virtufold-key']!==this.ownerKey||req.headers['x-virtufold-token']!==this.ownerKey)throw operationError('denied','Only the local owner may open Cloud Shell.');
-  if(process.getuid?.()===0)throw operationError('denied','Cloud Shell must run as an ordinary desktop user.');
+  if(req.method!=='POST'||req.headers.origin!==this.origin||req.headers.host!==new URL(this.origin).host||req.headers['x-virtufold-key']!==this.ownerKey||req.headers['x-virtufold-token']!==this.ownerKey)throw operationError('denied','Only the local owner may open the terminal.');
+  if(process.getuid?.()===0)throw operationError('denied','The terminal must run as an ordinary desktop user.');
   if(process.platform==='win32'){let elevated=true;try{const check=await execute('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-Command','([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)'],{timeout:5000,windowsHide:true});elevated=check.stdout.trim()!=='False';}catch{}if(elevated)throw operationError('denied','Restart VirtuFold without administrator privileges before opening a terminal.');}
   let body='';for await(const chunk of req){body+=chunk;if(body.length>1024)throw Error('Shell request too large');}
   const {sample,workspace}=JSON.parse(body||'{}');if(sample!==undefined&&!samples.includes(sample))throw Error('Choose a bundled sample.');
   for(const [key,ticket]of this.tickets)if(ticket.expires<=Date.now())this.tickets.delete(key);
   if(this.sessions.size+this.tickets.size>=4)throw operationError('conflict','Close an existing terminal before opening another.');
-  await mkdir(this.root,{recursive:true,mode:0o700});if((await lstat(this.root)).isSymbolicLink())throw Error('Cloud Shell workspace cannot be a symlink.');
+  await mkdir(this.root,{recursive:true,mode:0o700});if((await lstat(this.root)).isSymbolicLink())throw Error('Terminal workspace cannot be a symlink.');
   let cwd=this.root;
   if(workspace!==undefined){if(typeof workspace!=='string'||!(/^(network-only|network-vm)-[a-f0-9-]{36}$/.test(workspace)||workspace===''))throw Error('Invalid workspace');cwd=path.join(this.root,workspace);if(!(await lstat(cwd)).isDirectory()||(await lstat(cwd)).isSymbolicLink())throw Error('Invalid workspace directory');}
   if(sample){cwd=path.join(this.root,sample+'-'+randomUUID());await mkdir(cwd,{mode:0o700});await cp(path.join(this.toolRoot,'examples',sample),cwd,{recursive:true,errorOnExist:false,force:false});await cp(path.join(this.toolRoot,'examples/README.md'),path.join(cwd,'README.md'),{errorOnExist:true,force:false});}

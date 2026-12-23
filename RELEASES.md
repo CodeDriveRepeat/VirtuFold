@@ -4,7 +4,7 @@
 
 ## 0.3.7-beta.1 — OpenTofu preview
 
-- Owner-only Cloud Shell-style host terminal with persistent workspaces and sample selection.
+- Owner-only local host terminal with persistent workspaces and sample selection.
 - Local VirtuFold provider 0.1.0 for stopped BIOS VM definitions, VNets and NAT/isolated subnets.
 - OpenTofu plan/apply/state workflows, explicit replacement plans and sample VM destruction protection.
 - Runnable networking and VM/network samples, included provider mirror and dependency notices, and updated illustrated guides in five languages.

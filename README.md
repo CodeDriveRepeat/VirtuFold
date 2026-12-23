@@ -85,7 +85,7 @@ Open the VM’s **Connect** page. Enable SSH access on the host, follow the disp
 
 Select **Open terminal**, choose a networking or VM/network sample and **Start terminal**. Run `tofu init`, `tofu validate`, and `tofu plan -out=lab.plan`; review before `tofu apply lab.plan`. The owner-only terminal uses your desktop account, and the bundled VirtuFold provider manages the same resources shown in the portal. Install OpenTofu on the host first. [Sample configurations and prerequisites](docs/user/examples/README.md).
 
-![Cloud Shell workflow](docs/user/images/workflows/cloud-shell.png)
+![Terminal workflow](docs/user/images/workflows/terminal.png)
 
 ## Illustrated user guides
 

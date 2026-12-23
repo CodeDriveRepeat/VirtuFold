@@ -7,7 +7,7 @@ import path from 'node:path';
 import http from 'node:http';
 import {once} from 'node:events';
 import WebSocket from 'ws';
-import {CloudShell} from '../scripts/cloud-shell.mjs';
+import {CloudShell,defaultWorkspace} from '../scripts/cloud-shell.mjs';
 const owner='a'.repeat(64);
 function request(origin,key=owner,sample){const req=Readable.from([JSON.stringify(sample===undefined?{}:{sample})]);req.method='POST';req.headers={origin,host:new URL(origin).host,'x-virtufold-key':key,'x-virtufold-token':key};return req;}
 test('shell requires owner access, copies samples without overwriting and consumes tickets once',{timeout:5000},async()=>{
@@ -32,4 +32,12 @@ test('native PTY starts an ordinary-user shell and returns command output',{time
  try{
   await new Promise((resolve,reject)=>{let output='';terminal.onData(data=>{output+=data;if(output.includes('VF_PTY_OK'))resolve();});terminal.onExit(({exitCode})=>reject(Error('Shell exited early: '+exitCode)));terminal.write(process.platform==='win32'?"[Console]::WriteLine(('VF_' + 'PTY_OK'))\r":"printf '\\126\\106_PTY_OK\\n'\r");});
  }finally{terminal.kill();}
+});
+
+test('new terminal workspaces use Terminal and existing workspace locations remain available',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'virtufold-terminal-path-'));
+ try{
+  const current=path.join(root,'VirtuFold','Terminal'),legacy=path.join(root,'VirtuFold','CloudShell');
+  assert.equal(defaultWorkspace(root),current);await mkdir(legacy,{recursive:true});await writeFile(path.join(legacy,'state-marker'),'retained');assert.equal(defaultWorkspace(root),legacy);await mkdir(current);assert.equal(defaultWorkspace(root),current);assert.equal(await readFile(path.join(legacy,'state-marker'),'utf8'),'retained');
+ }finally{await rm(root,{recursive:true,force:true});}
 });
