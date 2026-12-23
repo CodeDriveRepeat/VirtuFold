@@ -2,6 +2,16 @@
 
 [Download installers](https://github.com/CodeDriveRepeat/VirtuFold/releases)
 
+## 0.3.8-beta.3+installers.1 — complete installer set
+
+[Download the complete installer release](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.8-beta.3%2Binstallers.1).
+
+- Adds the Intel Mac installer alongside Windows x64, Linux x64 and Apple Silicon packages.
+- Application version remains **0.3.8-beta.3**, using the same application source. The Windows, Linux and Apple Silicon installers are unchanged.
+- Includes the illustrated guides, runnable examples, updated checksums and build records for all four platforms.
+
+The original release is immutable, so the complete download set is published as an installer update. Installers are unsigned and macOS packages are not notarized.
+
 ## 0.3.8-beta.3 — automated labs and host reserves
 
 - Updated dashboard and resource workflows, with VM import from supported VirtualBox, Hyper-V and VMware files and powered-off snapshot creation, restore and deletion.
