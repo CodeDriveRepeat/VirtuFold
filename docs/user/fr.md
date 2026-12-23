@@ -6,6 +6,8 @@ Les noms des boutons correspondent à l’interface anglaise. Certaines options 
 
 Sous Linux, choisissez **VirtuFold (QEMU)** pour les écrans de matériel et réseau présentés ici. Le lanceur **VirtuFold** habituel conserve vos VM libvirt existantes.
 
+Les captures montrent l’interface anglaise actuelle avec des ressources fictives sur le moteur QEMU direct. Elles ne montrent pas un invité en cours d’exécution et ne prouvent pas la qualification native des migrations ou restaurations. Les contrôles peuvent varier selon l’hôte.
+
 ## 1. Ouvrir VirtuFold
 
 Ouvrez VirtuFold depuis le menu Démarrer Windows, le menu des applications Linux ou Applications sur macOS. **Lab Overview** affiche vos ressources. **Refresh host** actualise l’affichage.
@@ -60,7 +62,29 @@ Vérifiez nom, disque, réseau et ISO, puis **Create and start installation**. T
 
 ![Vérifier et démarrer l’installation](images/workflows/create-review.png)
 
-## 10. Afficher et contrôler une VM
+## 10. Importer : choisir la source
+
+Ouvrez **Virtual Machines → Import**. Dans **Source**, indiquez le chemin absolu **Source file on host** sur l’ordinateur exécutant VirtuFold et un **Imported VM name**. Arrêtez complètement la VM source et laissez-la arrêtée jusqu’à la fin. Une suspension ou un état sauvegardé ne suffit pas.
+
+![Importer : choisir la source](images/workflows/import-source.png)
+
+## 11. Importer : configurer la destination
+
+Choisissez **Next → Destination**. Un fichier `.vbox` fournit processeurs, mémoire, BIOS et contrôleur IDE/SATA. Pour un disque seul, choisissez processeurs, mémoire, firmware et contrôleur compatibles avec l’invité. Avec QEMU direct, choisissez un **Accelerator** disponible ; la VM importée est déconnectée du réseau. Avec libvirt, choisissez **Virtual network** ; les disques seuls utilisent BIOS et SATA/VirtIO, et IDE nécessite QEMU direct.
+
+![Importer : configurer la destination](images/workflows/import-destination.png)
+
+## 12. Importer : vérifier et copier
+
+Choisissez **Next → Review + import**. Vérifiez les paramètres, confirmez l’arrêt de la source et sélectionnez **Import a copy**. Laissez VirtuFold ouvert pendant la conversion. L’original reste en place ; la copie s’ouvre dans **Overview**. Vérifiez **Configuration**, configurez le réseau puis démarrez. En cas d’échec, lisez l’erreur et corrigez la configuration ; les saisies valides restent disponibles.
+
+Sources acceptées : VirtualBox `.vbox` ou `.vdi` autonome, Hyper-V `.vhd`/`.vhdx`, VMware `.vmdk` monolithique autonome. Un `.vbox` exige BIOS, un seul VDI autonome référencé par un chemin relatif dans son dossier, IDE/SATA et aucun TPM. Les configurations `.vmx`, `.vmcx`, OVA/OVF, états sauvegardés, chaînes de snapshots/checkpoints, VMDK répartis et conteneurs chiffrés ne sont pas pris en charge. Consolidez ou déchiffrez d’abord dans l’application source.
+
+L’historique des snapshots, le TPM, les variables du firmware, Secure Boot, les identifiants matériels et le réseau source ne sont pas migrés. Les disques importés avec QEMU direct peuvent utiliser de nouvelles variables UEFI sans TPM. Gardez les clés de récupération et des sauvegardes indépendantes : des pilotes ou le démarrage peuvent nécessiter une réparation.
+
+![Importer : vérifier et copier](images/workflows/import-review.png)
+
+## 13. Afficher et contrôler une VM
 
 Ouvrez la VM puis **Connect**. Cliquez sur l’écran pour envoyer clavier et souris. **Open console** ou **Open desktop** ouvre le visualiseur séparé. Le firmware, l’installation et la connexion restent accessibles sans réseau invité.
 
@@ -70,55 +94,81 @@ Si la souris est imprécise dans une VM libvirt Linux existante, arrêtez la VM,
 
 ![Afficher et contrôler une VM](images/workflows/connect.png)
 
-## 11. Afficher depuis un autre ordinateur
+## 14. Afficher depuis un autre ordinateur
 
 Laissez VirtuFold ouvert sur l’hôte. Activez SSH : **Enable remote viewing** dans l’installation Windows, **Remote Login** sur macOS, ou un serveur SSH sous Linux. Sur l’autre ordinateur, exécutez la commande de **Connect from another computer** avec le compte et l’adresse de l’hôte et laissez-la ouverte. Choisissez **Generate viewing link** puis ouvrez ce lien privé dans le navigateur distant. Il expire après 15 minutes. **Revoke viewing links** déconnecte les invités. Ne publiez pas ces liens.
 
 ![Afficher depuis un autre ordinateur](images/workflows/remote-viewing.png)
 
-## 12. Démarrer le système installé
+## 15. Démarrer le système installé
 
 Arrêtez l’invité. Ouvrez **Installation media → Eject ISO**, puis **Start VM**. **Continue setup** reprend une installation inachevée. Pour remettre le support, utilisez **Mount ISO** ou **Mount installer copy**, selon l’option proposée.
 
 ![Démarrer le système installé](images/workflows/installation-media.png)
 
-## 13. Modifier processeurs, mémoire ou périphériques
+## 16. Modifier processeurs, mémoire ou périphériques
 
 Arrêtez la VM, puis **Configuration → Edit hardware** ou **Edit CPU and memory**. Modifiez, enregistrez puis redémarrez. Sauvegardez ensemble disques, variables du firmware et état TPM ; ne supprimez jamais le TPM pour réparer un démarrage.
 
 ![Modifier processeurs, mémoire ou périphériques](images/workflows/hardware.png)
 
-## 14. Créer un réseau virtuel
+## 17. Créer un snapshot
+
+Arrêtez complètement l’invité puis ouvrez **Snapshots** dans sa fiche VM. Saisissez **Snapshot name** (1 à 100 caractères), par exemple « Avant mise à jour », puis **Create snapshot**. Attendez **Snapshot created.** et le point de récupération dans le tableau ; **Refresh snapshots** recharge la liste après une erreur. Laissez VirtuFold ouvert pendant toute opération.
+
+Les snapshots capturent l’état arrêté, sans RAM. QEMU direct copie tous les fichiers appartenant à la VM, dont paramètres, disques, variables du firmware et TPM. Détachez d’abord les disques et interfaces réseau indépendants, gérés séparément. Libvirt exige actuellement un seul disque BIOS géré, sans TPM/NVRAM. Les snapshots occupent du stockage local et ne remplacent pas une sauvegarde hors hôte.
+
+![Créer un snapshot](images/workflows/snapshots-create.png)
+
+![Snapshots](images/workflows/snapshots-list.png)
+
+## 18. Restaurer un snapshot
+
+VM arrêtée, choisissez **Restore** sur le point voulu et confirmez. Les changements ultérieurs sont perdus : disques, paramètres, firmware et TPM appartenant à la VM sont remplacés ensemble. Attendez **Snapshot restored. Review the VM configuration before starting.**, vérifiez **Configuration** puis démarrez. Ne supprimez ni ne régénérez jamais le TPM pour réparer le démarrage.
+
+En cas d’échec, laissez la VM arrêtée, lisez l’erreur et utilisez **Refresh snapshots**. Préservez les fichiers existants et les sauvegardes indépendantes avant toute récupération.
+
+![Restaurer un snapshot](images/workflows/snapshots-restore.png)
+
+## 19. Supprimer un snapshot
+
+Arrêtez la VM, choisissez **Delete** sur le point inutile et confirmez la suppression définitive. Attendez **Snapshot deleted. Your current VM is retained.** La VM actuelle est conservée ; le point supprimé ne peut plus être restauré.
+
+![Supprimer un snapshot](images/workflows/snapshots-delete.png)
+
+## 20. Créer un réseau virtuel
 
 Ouvrez **Virtual Networks → Create**. Saisissez un nom et une plage privée, par exemple `10.40.0.0/16`. Cliquez **Create VNet**. Évitez les plages du réseau local ou du VPN.
 
 ![Créer un réseau virtuel](images/workflows/create-vnet.png)
 
-## 15. Créer un sous-réseau
+## 21. Créer un sous-réseau
 
 Ouvrez **Subnets → Create**. Choisissez le VNet parent, un nom et une plage incluse, par exemple `10.40.1.0/24`. **Internet · shared NAT / DHCP** donne accès à Internet ; **Isolated** crée un réseau privé. Les réseaux isolés QEMU directs demandent des adresses statiques. Cliquez **Create subnet**.
 
 ![Créer un sous-réseau](images/workflows/create-subnet.png)
 
-## 16. Ajouter une carte réseau
+## 22. Ajouter une carte réseau
 
 Si disponible, ouvrez **Network interfaces**, indiquez nom, modèle et réseau, puis **Create network interface**. Attachez-la à une VM arrêtée. Détachez-la avant modification ou suppression. Pour les cartes propres à une VM, utilisez **Configuration**.
 
 ![Ajouter une carte réseau](images/workflows/network-interfaces.png)
 
-## 17. Ajouter un disque de données
+## 23. Ajouter un disque de données
 
 Ouvrez **Disks → Create**, choisissez la capacité puis **Create data disk**. Ouvrez le disque, choisissez une VM arrêtée dans **Target VM** et **Attach disk**. Démarrez l’invité et initialisez le disque dans son système. Détacher conserve les données ; **Delete disk** supprime définitivement un disque détaché.
 
 ![Ajouter un disque de données](images/workflows/create-data-disk.png)
 
-## 18. Démarrer, arrêter ou supprimer une VM
+## 24. Démarrer, arrêter ou supprimer une VM
 
 Ouvrez la VM. Utilisez **Start VM**, **Shut down** ou **Reboot VM**. **Reset VM** est immédiat et peut perdre le travail non enregistré. Pour supprimer, arrêtez la VM puis **Remove VM** : ses disques propres, firmware et TPM sont supprimés. Les disques indépendants et l’ISO originale restent.
 
+Supprimer une VM QEMU directe supprime aussi ses snapshots locaux. Avec libvirt, les références aux snapshots peuvent bloquer la suppression du stockage ; supprimez uniquement les points devenus inutiles avant de réessayer.
+
 ![Démarrer, arrêter ou supprimer une VM](images/workflows/vm-overview.png)
 
-## 19. Changer l’apparence
+## 25. Changer l’apparence
 
 Ouvrez **Settings** et choisissez **Dark**, **Light** ou **High contrast**, ou utilisez le bouton de thème en haut.
 

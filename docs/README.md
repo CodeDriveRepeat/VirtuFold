@@ -10,7 +10,7 @@
 - [Italiano](user/it.md)
 - [Deutsch](user/de.md)
 
-Each guide covers creating a VM, installing its OS, connecting locally or remotely, changing hardware, and managing networks and storage.
+Each guide covers creating and importing VMs, creating/restoring/deleting powered-off snapshots, installing an OS, connecting locally or remotely, changing hardware, and managing networks and storage.
 
 ## More information
 

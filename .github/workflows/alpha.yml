@@ -8,7 +8,7 @@ on:
         options: [all, posix]
         default: all
   pull_request:
-    paths: ['apps/desktop/**', '.github/workflows/alpha.yml']
+    paths: ['apps/desktop/**', 'docs/user/**', '.github/workflows/alpha.yml']
   push:
     branches: [alpha/installer-docs, 'beta/**']
 concurrency:
@@ -126,6 +126,9 @@ jobs:
         run: ./tests/inspect-windows-documentation.ps1
       - if: runner.os == 'macOS'
         run: bash packaging/macos.sh
+      - if: runner.os != 'Windows'
+        name: Inspect documentation from the exact POSIX package
+        run: node tests/inspect-packaged-documentation.mjs
       - name: Record candidate digests and scoped dependency evidence
         run: node scripts/build-evidence.mjs installers
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
