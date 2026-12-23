@@ -1,13 +1,13 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {Boxes,Monitor,X} from 'lucide-react';
 
-export function ResourcePage({title,trail,back,commands,menu,children,testId,kind='Local workstation resource'}:{title:string;trail:string;back:()=>void;commands?:ReactNode;menu?:ReactNode;children:ReactNode;testId?:string;kind?:string}){
+export function ResourcePage({title,trail,back,commands,menu,children,testId,kind='Local workstation resource',busy=false}:{title:string;trail:string;back:()=>void;commands?:ReactNode;menu?:ReactNode;children:ReactNode;testId?:string;kind?:string;busy?:boolean}){
  const Icon=kind==='Virtual machine'?Monitor:Boxes;
  const heading=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{heading.current?.focus();},[title]);
  return <section className="resource-page" data-testid={testId}>
-  <div className="resource-crumb"><button onClick={back}>{trail}</button><span aria-hidden="true"> / </span><span>{title}</span></div>
-  <header className="blade-heading"><Icon aria-hidden="true" size={30}/><div><h1 ref={heading} tabIndex={-1}>{title}</h1><small>{kind}</small></div><button aria-label="Close resource blade" onClick={back}><X aria-hidden="true" size={18}/></button></header>
+  <nav aria-label="Resource breadcrumb" className="resource-crumb"><button disabled={busy} onClick={back}>{trail}</button><span aria-hidden="true"> / </span><span aria-current="page">{title}</span></nav>
+  <header className="blade-heading"><Icon aria-hidden="true" size={30}/><div><h1 ref={heading} tabIndex={-1}>{title}</h1><small>{kind}</small></div><button aria-label="Close resource blade" disabled={busy} onClick={back}><X aria-hidden="true" size={18}/></button></header>
   {commands&&<div className="command-bar" aria-label={`${title} commands`}>{commands}</div>}
   <div className={menu?'resource-body':'resource-content'}>{menu&&<nav className="resource-menu" aria-label={`${title} sections`}>{menu}</nav>}<div className="resource-content">{children}</div></div>
  </section>;
