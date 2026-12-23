@@ -47,6 +47,6 @@ separate backups. See [scope, licensing and validation](research/import-snapshot
 
 See the illustrated [import](user/en.md#10-import-choose-the-source) and [snapshot](user/en.md#17-create-a-snapshot) workflows, also available in French, Spanish, Italian and German from the [guide index](user/README.md).
 
-## Cloud Shell and OpenTofu (0.3.7 preview)
+## Terminal and OpenTofu (0.3.7 preview)
 
 The portal header opens an owner-only host terminal using the desktop account. Persistent sample workspaces use a bundled provider mirror with `virtufold_vm`, `virtufold_vnet` and `virtufold_subnet`. Definition changes require replacement; VMs are created stopped. OpenTofu is a host prerequisite. See the [executable samples, commands and limits](user/examples/README.md). Guest viewing links do not grant shell access.

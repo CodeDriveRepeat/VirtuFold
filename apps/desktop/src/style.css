@@ -482,3 +482,7 @@ button.resource-link { color:var(--blue) !important; text-align:left; text-decor
 .cloud-shell button:focus-visible,.cloud-shell select:focus-visible {outline:2px solid var(--blue);outline-offset:2px;}
 .cloud-shell button.primary {background:var(--blue-strong);color:#fff;border-color:var(--blue-strong);}
 .cloud-shell button:disabled {opacity:.6;cursor:wait;}.cloud-shell p {line-height:1.5;}
+
+.top-actions .terminal-trigger { width:40px; height:40px; flex:none; }
+.terminal-trigger[aria-expanded=true] { background:var(--surface-selected); border-color:var(--blue); color:var(--blue); }
+.terminal-trigger:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }

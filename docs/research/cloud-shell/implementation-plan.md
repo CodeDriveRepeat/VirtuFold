@@ -1,4 +1,4 @@
-# Cloud Shell and infrastructure as code
+# Terminal and infrastructure as code
 
 Status: OpenTofu-first implementation approved by the product owner. Initial implementation uses a real host terminal and framework-based VirtuFold provider; verification and platform limits are recorded in `verification.md`.
 
