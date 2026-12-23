@@ -1,26 +1,138 @@
 {
+  "scope": "Synthetic rendered UI documentation; not native guest or API acceptance evidence",
+  "apiMocked": true,
+  "realHostMutations": false,
+  "guestOsBooted": false,
+  "credentialsCaptured": false,
+  "created": "2026-12-23T03:03:25.751Z",
+  "sourceRevision": "7e1d118f8688a784d90520de316d5caa9538bc0b776f81f49bbb72d28a629dd3",
+  "sourceFiles": {
+    "apps/desktop/src/main.tsx": "7c9b5cad64efcc4313f196f4e982591d1e8cd9155ee42b35a74fecf79f6df7f2",
+    "apps/desktop/src/style.css": "3bb734d5b7ecb9f312583ce12de71dc0c3204b9c1a7a3a5062c7ae5011ba5c23",
+    "apps/desktop/src/VmImport.tsx": "ca994f4f1eb4af54aeec57e3d286d5a5466f6829c055b233167dbd44bb0374ce",
+    "apps/desktop/src/VmSnapshots.tsx": "0ea45e16f2d6faf0b2f9bd5863b07ad0ba6f77bcd75660dd4b9ab335f2317b4a",
+    "apps/desktop/tests/capture-user-guides.mjs": "9e3cdd9a49d42b41add1c4369e9c79183b71081624a8b25419be280df5a61491"
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
   "images": [
-    "appearance.png",
-    "connect.png",
-    "create-basics.png",
-    "create-console.png",
-    "create-data-disk.png",
-    "create-disks.png",
-    "create-firmware.png",
-    "create-hardware.png",
-    "create-installation.png",
-    "create-networking.png",
-    "create-review.png",
-    "create-subnet.png",
-    "create-vnet.png",
-    "hardware.png",
-    "images.png",
-    "installation-media.png",
-    "lab-overview.png",
-    "network-interfaces.png",
-    "remote-viewing.png",
-    "vm-inventory.png",
-    "vm-overview.png",
-    "vm-topology.png"
+    {
+      "file": "appearance.png",
+      "sha256": "907473312e148be8fcc809f873b37f8b7ad1804ebb47664d0dce1cd0b78b9095"
+    },
+    {
+      "file": "connect.png",
+      "sha256": "907cf87f2ca167ff540fff6c982f10398a497db9fd177625db0cc3f150c05b22"
+    },
+    {
+      "file": "create-basics.png",
+      "sha256": "7e0b8663214c1b59e0cda959d05f179211dc6259bbab3511f39b13b25ac9de89"
+    },
+    {
+      "file": "create-console.png",
+      "sha256": "da6f2d21e20b69bec3e8bca53313f1baf4f72346c9d208c0aedc728a48530094"
+    },
+    {
+      "file": "create-data-disk.png",
+      "sha256": "763eb4b90c291a956a90dfefb9ea5b526496344485909c80d06f619145ba3a1d"
+    },
+    {
+      "file": "create-disks.png",
+      "sha256": "2c3c15759cc8174366365695730e66080852b372a6315317c1e64706b178d088"
+    },
+    {
+      "file": "create-firmware.png",
+      "sha256": "1dcdda88df32a746089740ad7259f442616f0c72427f3bb25b96c56c8f4d6b85"
+    },
+    {
+      "file": "create-hardware.png",
+      "sha256": "3e66d5d0e589135ffcc81dd33afae913ade62d197bdcce51561d722d5b782cf6"
+    },
+    {
+      "file": "create-installation.png",
+      "sha256": "16b85cf513fac9405935f2dceedc26f712874c91cf2508cf0a825e52492bc710"
+    },
+    {
+      "file": "create-networking.png",
+      "sha256": "cad7345d68581718c17a1c57cdc7840af0c2837ae9436329dd7aba173e4522a8"
+    },
+    {
+      "file": "create-review.png",
+      "sha256": "937a6ac1d75f5d665a2a558f809c12367d7f098a8782352ddf6577348143b922"
+    },
+    {
+      "file": "create-subnet.png",
+      "sha256": "87953138d995be0cd4650a5c277c384f91901dcfe6c2beb6c22c7e72336952a5"
+    },
+    {
+      "file": "create-vnet.png",
+      "sha256": "65ccf11a7426bf90ce5d858ab7a6e63cc5e0c769b426c329d6c226d4bbb00d1a"
+    },
+    {
+      "file": "hardware.png",
+      "sha256": "bba55f6206cb7a70de2dfe4e0b4b58a1a1e4af35f6f806d23f98556cfaeca7ef"
+    },
+    {
+      "file": "images.png",
+      "sha256": "a8403fabbeba8af75d7327af306b631da5567e1198e913a39d8c8325d9721b9c"
+    },
+    {
+      "file": "import-destination.png",
+      "sha256": "13145535a1a1b11c0e6f6bb11e128cdad0816974fb755084e137ed6bab4416c0"
+    },
+    {
+      "file": "import-review.png",
+      "sha256": "182dfeb2259fbf3ca04b5c424e57edd7eacb553aa6f7789ba9136f32c06b0de0"
+    },
+    {
+      "file": "import-source.png",
+      "sha256": "cc3108e03b057cfaf27ab0664e4c3007a9dd3beeed08e460746ccb8cb633ae7f"
+    },
+    {
+      "file": "installation-media.png",
+      "sha256": "0e907a94af167dc3d094f0174d4b04e9b04ff70effd500282b279ea046a8c388"
+    },
+    {
+      "file": "lab-overview.png",
+      "sha256": "926a98ba59189596e9811332b22dfb9659a8093b5039a486cfa3d125ef4bb392"
+    },
+    {
+      "file": "network-interfaces.png",
+      "sha256": "3b03506a098b591d71e700f83e495773326bd67613ac3165d2163102ba1d8c79"
+    },
+    {
+      "file": "remote-viewing.png",
+      "sha256": "fed627ae3e3ec133ca861f38b3654bb0196a278bb56d1f4ac5b551a2b3f3232f"
+    },
+    {
+      "file": "snapshots-create.png",
+      "sha256": "aab562d8a0afc0479279607581eb1e81c77731967e563f8797a3d3265fb38a1b"
+    },
+    {
+      "file": "snapshots-delete.png",
+      "sha256": "2ec32dee819f1421e2875cdcae1f14b7042096a5940be81cbfd1498c69a99b90"
+    },
+    {
+      "file": "snapshots-list.png",
+      "sha256": "9602762e920584c3807e452590403ee995efcf7ba1ad0e8830bcccf99570a65e"
+    },
+    {
+      "file": "snapshots-restore.png",
+      "sha256": "ff8c7febc7a3a1b28b656aab2ab21299eca4a06a40215eaf05343510e84cd8fb"
+    },
+    {
+      "file": "vm-inventory.png",
+      "sha256": "7657ccd8676f3654f82f367e9272de853496df4a875d3695f796ab57d0527b8a"
+    },
+    {
+      "file": "vm-overview.png",
+      "sha256": "175b651cfd054c38c727bbb6e185a1f7d45067a9650fa21e0fb7d9a4876327b3"
+    },
+    {
+      "file": "vm-topology.png",
+      "sha256": "8d58b5d416e298701e61f11a486715e4a61fea8853ed5866d985d3e2f33b12bf"
+    }
   ]
 }
