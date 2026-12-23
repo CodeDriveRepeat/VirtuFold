@@ -37,11 +37,10 @@ tokens and icons. It remains a local workstation manager.
   not establish real guest migration, snapshot restore, native installer or
   screen-reader acceptance. Existing runtime qualification limits still apply.
 
-## Google Cloud / Azure hybrid refinement
+## Cloud provider portal refinement
 
-The subsequent owner request uses Google Cloud's dashboard spacing and separate
-cards with Azure's existing resource blades and command bars. Independent topology
+The subsequent owner request uses cloud provider dashboard spacing and separate
+cards with resource pages and command bars. Independent topology
 and inventory cards, blue icon tiles and calmer light-theme surfaces provide that
 blend without adding simulated cloud accounts, billing, health or utilization.
-Reference material: [Google Cloud Console](https://docs.cloud.google.com/compute/docs/console)
-and [Azure portal anatomy](https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-overview).
+Reference material: [Google Cloud Console](https://docs.cloud.google.com/compute/docs/console).
