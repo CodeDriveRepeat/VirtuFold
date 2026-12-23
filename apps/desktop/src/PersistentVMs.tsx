@@ -119,7 +119,7 @@ export function PersistentVMs({
           rows = await getRows();
         }
     };
-    let sessionToken="";
+    let sessionToken="",createdId="";
     try {
       if (action) {
         const session = await apiFetch("/api/session", {signal});
@@ -133,7 +133,7 @@ export function PersistentVMs({
         });
         const result = await response.json();
         if (!response.ok) throw Error(result.error);
-        if(action==='create'&&result.id){setView(result.id);setSelected(result.id);setSection('Overview');setDirty(false);await getRows();}
+        if(action==='create'&&result.id){createdId=result.id;setView(result.id);setSelected(result.id);setSection('Overview');setDirty(false);await getRows();}
         if (action === "create" && install) {
           if (!result.id) throw Error("Creation did not return a VM identity. Refresh VMs before retrying creation.");
           const start = await apiFetch(endpoint + "/" + result.id + "/start", {
@@ -161,7 +161,7 @@ export function PersistentVMs({
       else setNotice("");
       if (action && !signal.aborted) refresh();
     } catch (e) {
-      if (!signal.aborted) {setError(String(e)); setNotice("");if(action==='create')await getRows().catch(()=>{});}
+      if (!signal.aborted) {setError((createdId?'VM created and preserved. Refresh VMs and continue setup from this VM. ':'')+String(e)); setNotice("");if(action==='create')await getRows().catch(()=>{});}
     } finally {
       active.current.delete(key);
       if (!signal.aborted) setPending(previous=>previous.filter(item=>item!==key));
