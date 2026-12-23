@@ -30,6 +30,7 @@ test("ISO provisioning rolls back its volumes after failed definition and preser
   await writeFile(iso, data);
   const volumes = new Set(["foreign.qcow2"]);
   async function vir(cmd, arg, extra) {
+    if (cmd === "pool-info") return "Capacity: 1099511627776\nAvailable: 1099511627776";
     if (cmd === "net-list") return "default";
     if (cmd === "vol-create-as") volumes.add(extra);
     if (cmd === "vol-path") return "/pool/" + arg;
@@ -85,6 +86,7 @@ test('network connectivity is explicit and stable IDs must be active before allo
  const calls=[];
  const vir=async(cmd,...args)=>{
   calls.push([cmd,...args]);
+  if(cmd==='pool-info')return 'Capacity: 1099511627776\nAvailable: 1099511627776';
   if(cmd==='net-list')return args.includes('--uuid')?'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa':'lab-net';
   if(cmd==='net-name')return 'lab-net';
   if(cmd==='vol-path')return '/pool/'+args[0];
@@ -105,7 +107,7 @@ test('Linux settings expose observed resources and route stopped-only configurat
  const id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',row={id,name:'owned',disk:'/pool/system.qcow2',iso:'/pool/installer.iso',phase:'ready'};
  await writeFile(path.join(registry,id+'.json'),JSON.stringify(row));
  let state='shut off';const calls=[];
- const vir=async command=>command==='domname'?row.name:command==='domstate'?state:command==='dominfo'?'CPU(s):         4\nMax memory:     4194304 KiB':'';
+ const vir=async command=>command==='pool-info'?'Capacity: 1099511627776\nAvailable: 1099511627776':command==='domname'?row.name:command==='domstate'?state:command==='dominfo'?'CPU(s):         4\nMax memory:     4194304 KiB':'';
  const options={registry,vmSettings:async data=>{calls.push(data);return {accepted:true};}};
  const [observed]=await persistentVMs('list',null,null,vir,options);assert.equal(observed.cpu,4);assert.equal(observed.ram,4096);assert.equal(observed.media,false);
  await persistentVMs('configure',id,{cpu:2,ram:2048},vir,options);
@@ -128,4 +130,13 @@ test('Linux console pointer detection accepts absolute tablets without depending
  assert.equal(consolePointerConfigured("<input bus='usb' type='tablet'/>"),true);
  assert.equal(consolePointerConfigured('<input type="tablet" bus="virtio"/>'),true);
  assert.equal(consolePointerConfigured("<input type='mouse' bus='ps2'/>"),false);
+});
+
+
+test('missing libvirt resource measurements block start before host mutation',async t=>{
+ const registry=await mkdtemp(path.join(tmpdir(),'virtufold-missing-usage-'));t.after(()=>rm(registry,{recursive:true,force:true}));
+ const {persistentVMs}=await import('../scripts/persistent-vms.mjs');const id='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+ await writeFile(path.join(registry,id+'.json'),JSON.stringify({id,name:'owned',disk:'/pool/system.qcow2',phase:'ready'}));
+ const calls=[];const vir=async command=>{calls.push(command);return command==='domname'?'owned':command==='domstate'?'shut off':'';};
+ await assert.rejects(persistentVMs('start',id,{},vir,{registry}),/measurements are unavailable/);assert.equal(calls.includes('start'),false);
 });

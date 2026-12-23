@@ -1,3 +1,4 @@
+import {requireCapacity} from './host-capacity.mjs';
 import { mkdtemp, writeFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -15,6 +16,7 @@ export function createResources(deps = {}) {
  validateKind(kind);
  if (method === 'GET') return [...owned.values()].filter(r => r.kind === kind);
  if (method === 'POST') {
+  if(kind==='disk')await requireCapacity({storagePath:tmpdir(),machines:[]},{extraBytes:64*1024**2});
   const id = randomUUID(), name = `virtufold-test-${id}`, dir = await makeTemp(path.join(tmpdir(), 'virtufold-resource-'));
   try {
    let resource;

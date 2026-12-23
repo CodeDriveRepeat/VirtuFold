@@ -1,3 +1,4 @@
+import {hostCapacity,assessCapacity,saveReserve,requireCapacity,libvirtMachines} from './host-capacity.mjs';
 import {CloudShell} from './cloud-shell.mjs';
 import {describeLibvirtConsole,connectLibvirtConsole} from './libvirt-console.mjs';
 import {sshServerPrerequisite} from './console.mjs';
@@ -74,6 +75,19 @@ const server = http.createServer(async (req, res) => {
         return json(403,{error:'Open VirtuFold directly.'});
       if (req.method !== 'GET' && req.headers.origin !== origin)
         return json(403,{error:'Invalid request origin'});
+    }
+    if(req.url==='/api/host/reserve'||req.url==='/api/host/preflight'){
+      if(req.method!=='POST')return json(405,{error:'Unsupported method'});
+      if(req.headers['x-virtufold-token']!==token)return json(403,{error:'Invalid owner session'});
+      let body='';req.setEncoding('utf8');for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>16384)return json(413,{error:'Request too large'});}
+      const data=JSON.parse(body||'{}');
+      if(req.url.endsWith('/reserve'))return json(200,await mutate(()=>saveReserve(data),'resources'));
+      const inventory=native?await direct('inventory'):{machines:await libvirtMachines(virsh)};
+      const snapshot=native?inventory.capacity:await hostCapacity({vir:virsh,machines:inventory.machines});
+      // Names only avoid counting an already-present plan item twice; mutation admission independently checks actual VM IDs.
+      assessCapacity(snapshot,data.requests);
+      const requests=data.requests.map(request=>{const existing=inventory.machines.find(vm=>vm.name===request.name);return existing?{cpu:existing.state==='shut off'?(request.cpu??0):Math.max(0,(request.cpu??0)-existing.cpu),ram:existing.state==='shut off'?(request.ram??0):Math.max(0,(request.ram??0)-existing.ram),size:0}:{...request}});
+      return json(200,assessCapacity(snapshot,requests));
     }
     if(req.url==='/api/shell/open')return json(200,await cloudShell.open(req));
     if(req.url?.startsWith('/api/console/')){const result=await consoles.request(req);if(result)return json(200,result);return json(404,{error:'Unknown console operation'});}
@@ -165,8 +179,9 @@ const server = http.createServer(async (req, res) => {
         if (body.length > 8192)
           return json(413, { error: "Request too large" });
       }
-      const operation = async () =>
-        JSON.parse(
+      const operation = async () => {
+        if(host[1]==='disk'){const data=JSON.parse(body||'{}');if(!Number.isInteger(data.size)||data.size<1||data.size>512)throw Error('Disk size must be 1 to 512 GiB.');await requireCapacity({vir:virsh,machines:await libvirtMachines(virsh)},{size:data.size});}
+        return JSON.parse(
           (
             await exec(
               "/usr/bin/python3",
@@ -179,9 +194,12 @@ const server = http.createServer(async (req, res) => {
             )
           ).stdout,
         );
+      };
       const data=JSON.parse(body||'{}');
-      return json(200, await (read ? operation() : mutate(operation,'resources',
-        ['attach','detach'].includes(host[1]) && 'vm:'+data.id)));
+      const result=await (read ? operation() : mutate(operation,'resources',
+        ['attach','detach'].includes(host[1]) && 'vm:'+data.id));
+      if(read)result.capacity=await hostCapacity({vir:virsh,machines:result.machines});
+      return json(200,result);
     }
     const persistent = req.url?.match(
       /^\/api\/persistent-vms(?:\/([a-f0-9-]{36})\/(start|shutdown|reboot|console|configure|configure-console|rdp|mount|eject|remove))?$/,
@@ -284,7 +302,7 @@ const server = http.createServer(async (req, res) => {
         return json(403, { error: "Invalid session" });
       requireOperation(capabilities,"vm",match[2]);
       await mutate(async()=>{
-        if(match[2]!=='console')return virsh(match[2],match[1]);
+        if(match[2]!=='console'){if(match[2]==='start'){const machines=await libvirtMachines(virsh),vm=machines.find(vm=>vm.id===match[1]);if(!vm)throw Error('VM unavailable');await requireCapacity({vir:virsh,machines},{cpu:vm.cpu,ram:vm.ram})}return virsh(match[2],match[1]);}
         const state=await virsh('domstate',match[1]);if(state!=='running')throw Error('Start the VM before opening its console.');
         const viewer=spawn('/usr/bin/virt-viewer',['--connect','qemu:///system',match[1]],{stdio:'ignore',detached:true});
         await new Promise((resolve,reject)=>{viewer.once('spawn',resolve);viewer.once('error',reject);});viewer.unref();

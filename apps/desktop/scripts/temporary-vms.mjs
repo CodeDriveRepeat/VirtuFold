@@ -1,3 +1,4 @@
+import {requireCapacity,libvirtMachines} from './host-capacity.mjs';
 import { mkdtemp, copyFile, writeFile, rm, chmod, stat } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -14,6 +15,8 @@ export async function temporaryVMs(method, id, data, virsh, resources) {
   const disk = (await resources('GET','disk',null,virsh)).find(r=>r.id===data.disk);
   if (!network || !disk) throw Error('Select owned network and disk');
   if ([...owned.values()].some(r=>r.disk===disk.id)) throw Error('Disk is already attached');
+  await requireCapacity({storagePath:tmpdir(),machines:[]},{extraBytes:(await stat(data.kernel)).size+(await stat(data.initrd)).size});
+  await requireCapacity({vir:virsh,machines:await libvirtMachines(virsh)},{cpu:1,ram:256});
   const id=randomUUID(), name=`virtufold-vm-${id}`, dir=await mkdtemp(path.join(tmpdir(),'virtufold-vm-')); await chmod(dir,0o755);
   try {
    await copyFile(data.kernel,path.join(dir,'kernel')); await copyFile(data.initrd,path.join(dir,'initrd'));
