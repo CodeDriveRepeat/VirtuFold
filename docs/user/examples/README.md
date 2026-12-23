@@ -6,7 +6,7 @@ These configurations use the bundled **VirtuFold provider 0.2.0**, not the publi
 - **two-vm-lab**: two running Ubuntu servers with automatic OS setup, static lab addresses, pinned SSH readiness and an HTTP peer check. Requires direct QEMU; Linux users select **VirtuFold (QEMU)** or start `virtufold --backend=direct`.
 - **network-vm**: the same network plus a stopped BIOS VM. No guest OS is installed automatically. Adjust names and CIDRs before applying another sample so they do not conflict with existing resources.
 
-Each sample workspace includes this README. Use your preferred editor (for example `notepad terraform.tfvars` on Windows, or `nano terraform.tfvars` where installed). In the VM workspace, create `terraform.tfvars` containing a host path, for example:
+Each sample workspace includes this README. Use your preferred editor (for example `notepad terraform.tfvars` on Windows, or `nano terraform.tfvars` where installed). In the **network-vm** ISO workspace, create `terraform.tfvars` containing a host path, for example:
 
 ```hcl
 iso_path    = "/home/you/Downloads/linux.iso"
@@ -26,7 +26,7 @@ tofu plan -detailed-exitcode
 
 `plan -detailed-exitcode` returns 0 when configuration already matches, 2 for proposed changes and 1 for errors. Review the plan before applying; saved plans and state may contain private configuration. Keep state and `.terraform.lock.hcl` between runs. Never use concurrent workspaces to manage the same resource. Keep each state on its original host and backend; switching between libvirt and direct QEMU is blocked for existing state and requires a separate workspace.
 
-Start the created VM from the portal and complete its OS installation in **Connect**. **Refresh resources** reloads the portal; inventories also refresh while the shell is connected. NAT supplies outbound access; it does not route between subnets. Changing `mode` to `isolated` creates a network requiring static guest addresses with direct QEMU. This provider initially manages BIOS VM definitions, VNets and subnets; snapshots, imports, UEFI/TPM, independent disks/NICs are not provider resources yet.
+For **network-vm**, start the created VM from the portal and complete its OS installation in **Connect**. **Refresh resources** reloads the portal; inventories also refresh while the shell is connected. NAT supplies outbound access; it does not route between subnets. Changing `mode` to `isolated` creates a network requiring static guest addresses with direct QEMU. This provider initially manages BIOS VM definitions, VNets and subnets; snapshots, imports, UEFI/TPM, independent disks/NICs are not provider resources yet.
 
 All definition changes require replacement. The VM sample sets `prevent_destroy = true` to block accidental replacement/deletion. To remove a disposable lab, shut down its VM in the portal, explicitly remove that lifecycle protection, review `tofu plan -destroy -out=destroy.plan`, then run `tofu apply destroy.plan`. This permanently deletes VM-owned disks, firmware and local snapshots. Dependent VMs must be removed before subnets, then VNets; OpenTofu uses the references above to order this.
 
@@ -34,7 +34,7 @@ If a command fails or the shell disconnects, keep state and refresh the portal b
 
 The shell runs as your desktop user with access to host files/programs. A workspace is not a sandbox. Guest viewing links cannot authorize terminal access. OpenTofu is a host prerequisite and is not bundled or silently downloaded by VirtuFold. Source development additionally requires `npm run build:provider`; installer builds bundle the compiled provider and these samples.
 
-If you used the preview provider 0.1.0, change `required_providers.virtufold.version` to `0.2.0` and run `tofu init -upgrade` in the same workspace. Keep the state and lock file; do not remove state or recreate the lab to upgrade the provider. Version 0.2.0 adds optional cloud-image OS setup, desired power state and the guest-readiness data source while preserving existing ISO configurations.
+If you used the preview provider 0.1.0 or 0.1.1, change `required_providers.virtufold.version` to `0.2.0` and run `tofu init -upgrade` in the same workspace. Keep the state and lock file; do not remove state or recreate the lab to upgrade the provider. Version 0.2.0 adds optional cloud-image OS setup, desired power state and the guest-readiness data source while preserving existing ISO configurations.
 
 ## Fully automated two-VM lab
 
