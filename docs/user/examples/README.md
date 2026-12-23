@@ -1,6 +1,6 @@
 # OpenTofu samples
 
-These configurations use the bundled **VirtuFold provider 0.1.0**, not the public provider registry. Install OpenTofu on your host, restart VirtuFold so its PATH includes `tofu`, then choose **Open terminal → Sample configuration → Start terminal**. The app copies the selected sample into a new persistent workspace and supplies the provider mirror and owner session through environment variables. Do not put that session in `.tf` or `.tfvars` files, logs, version control or shared terminal output.
+These configurations use the bundled **VirtuFold provider 0.1.1**, not the public provider registry. Install OpenTofu on your host, restart VirtuFold so its PATH includes `tofu`, then choose **Open terminal → Sample configuration → Start terminal**. The app copies the selected sample into a new persistent workspace and supplies the provider mirror and owner session through environment variables. Do not put that session in `.tf` or `.tfvars` files, logs, version control or shared terminal output.
 
 - **network-only**: a VNet and NAT subnet, usable with direct QEMU or Linux libvirt.
 - **network-vm**: the same network plus a stopped BIOS VM. No guest OS is installed automatically. Adjust names and CIDRs before applying another sample so they do not conflict with existing resources.
@@ -32,3 +32,5 @@ All definition changes require replacement. The VM sample sets `prevent_destroy 
 If a command fails or the shell disconnects, keep state and refresh the portal before retrying. A failed create can have retained a resource if the response was lost. There is no automatic retry or name-based adoption. Resolve retained resources explicitly in the portal; do not delete unrelated VMs or state files to silence errors. Do not treat local snapshots or state files as off-host VM backups.
 
 The shell runs as your desktop user with access to host files/programs. A workspace is not a sandbox. Guest viewing links cannot authorize terminal access. OpenTofu is a host prerequisite and is not bundled or silently downloaded by VirtuFold. Source development additionally requires `npm run build:provider`; installer builds bundle the compiled provider and these samples.
+
+If you used the preview provider 0.1.0, change `required_providers.virtufold.version` to `0.1.1` and run `tofu init -upgrade` in the same workspace. Keep the state and lock file; do not remove state or recreate the lab to upgrade the provider. Version 0.1.1 includes patched transport/network dependencies and retains the resource schema.
