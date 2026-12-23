@@ -1,3 +1,4 @@
+param([switch]$VerifyRuntime)
 $ErrorActionPreference = 'Stop'
 Set-Location "$PSScriptRoot/.."
 $installers = @(Get-ChildItem installers -Recurse -File -Filter 'VirtuFold-*-Windows-x64.exe')
@@ -19,6 +20,12 @@ try {
   }
   $installed = @(Get-ChildItem "$inspection/user" -Recurse -File)
   if ($installed.Count -ne $records.Count) { throw 'Unexpected installed documentation files' }
+  if ($VerifyRuntime) {
+    & "$inspection/node.exe" tests/packaged-shell.mjs $inspection
+    if ($LASTEXITCODE -ne 0) { throw 'Signed package terminal/OpenTofu smoke test failed' }
+    & "$inspection/node.exe" tests/packaged-qemu.mjs "$inspection/qemu"
+    if ($LASTEXITCODE -ne 0) { throw 'Signed package QEMU smoke test failed' }
+  }
   $report = @{ scope = 'Native installer execution and exact installed documentation comparison; not full platform qualification'; sourceRevision = $env:GITHUB_SHA; installer = $installer.Name; installerSha256 = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant(); files = $records }
   $report | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $installer.DirectoryName 'packaged-documentation.json')
 } finally {

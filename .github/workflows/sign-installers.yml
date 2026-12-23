@@ -1,0 +1,209 @@
+name: Publisher signing and notarization
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_run_id:
+        description: Successful all-platform candidate run from this same main commit
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - '.github/workflows/sign-installers.yml'
+      - 'apps/desktop/packaging/signing/**'
+      - 'apps/desktop/tests/release_signing_test.py'
+      - 'apps/desktop/tests/signing-windows-fixture.ps1'
+      - 'apps/desktop/tests/inspect-windows-documentation.ps1'
+      - 'docs/release/signing.md'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: publisher-signing-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Require main for publisher signing and extract trusted workflow source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_RUN_ID: ${{ inputs.candidate_run_id }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main && "$CANDIDATE_RUN_ID" =~ ^[1-9][0-9]*$ ]] || { echo 'Sign only from main with a numeric candidate run ID.' >&2; exit 1; }
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > "$RUNNER_TEMP/trusted-source.tar.gz"
+          tar xzf "$RUNNER_TEMP/trusted-source.tar.gz" --strip-components=1
+      - name: Credential-free signing regression checks
+        run: |
+          set -euo pipefail
+          for tool in cc gpg gpgconf pwsh; do command -v "$tool" >/dev/null; done
+          python3 -m unittest discover -s apps/desktop/tests -p release_signing_test.py -v
+          pwsh -NoProfile -File apps/desktop/tests/signing-windows-fixture.ps1
+          bash -n apps/desktop/packaging/signing/macos.sh apps/desktop/packaging/signing/checksums.sh
+      - name: Verify candidate run origin and complete native artifact set
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_RUN_ID: ${{ inputs.candidate_run_id }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANDIDATE_RUN_ID" > run.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANDIDATE_RUN_ID/artifacts?per_page=100" > artifacts.json
+          python3 - <<'PY'
+          import importlib.util,json,os
+          spec=importlib.util.spec_from_file_location('signing','apps/desktop/packaging/signing/artifacts.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+          module.validate_run(json.load(open('run.json')),json.load(open('artifacts.json'))['artifacts'],os.environ['GITHUB_SHA'],os.environ['GITHUB_REPOSITORY'])
+          PY
+  macos:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: verify
+    environment: release-signing
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - name: Extract trusted signing code and retrieve candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_RUN_ID: ${{ inputs.candidate_run_id }}
+          CANDIDATE_OS: ${{ matrix.os }}
+          CANDIDATE_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > "$RUNNER_TEMP/trusted-source.tar.gz"
+          tar xzf "$RUNNER_TEMP/trusted-source.tar.gz" --strip-components=1
+          gh run download "$CANDIDATE_RUN_ID" --name "VirtuFold-beta-candidate-$CANDIDATE_OS-$GITHUB_SHA" --dir "$RUNNER_TEMP/input"
+          python3 apps/desktop/packaging/signing/artifacts.py prepare "$RUNNER_TEMP/input" "$RUNNER_TEMP/signed" "$GITHUB_SHA" darwin "$CANDIDATE_ARCH" "$RUNNER_TEMP/trusted-source.tar.gz"
+      - name: Developer ID signing, hardened runtime probes and notarization
+        env:
+          MACOS_CERTIFICATES_P12_BASE64: ${{ secrets.MACOS_CERTIFICATES_P12_BASE64 }}
+          MACOS_CERTIFICATES_PASSWORD: ${{ secrets.MACOS_CERTIFICATES_PASSWORD }}
+          MACOS_APPLICATION_IDENTITY: ${{ vars.MACOS_APPLICATION_IDENTITY }}
+          MACOS_INSTALLER_IDENTITY: ${{ vars.MACOS_INSTALLER_IDENTITY }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APPLE_NOTARY_KEY_P8_BASE64: ${{ secrets.APPLE_NOTARY_KEY_P8_BASE64 }}
+          APPLE_NOTARY_KEY_ID: ${{ vars.APPLE_NOTARY_KEY_ID }}
+          APPLE_NOTARY_ISSUER_ID: ${{ vars.APPLE_NOTARY_ISSUER_ID }}
+        run: bash apps/desktop/packaging/signing/macos.sh "$RUNNER_TEMP/signed"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: VirtuFold-publisher-darwin-${{ matrix.arch }}-${{ github.sha }}
+          path: ${{ runner.temp }}/signed/**
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain Apple rejection diagnostics without credentials
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: VirtuFold-notary-diagnostics-${{ matrix.arch }}-${{ github.sha }}
+          path: ${{ runner.temp }}/signed/evidence/notary-*.json
+          if-no-files-found: ignore
+          retention-days: 7
+  windows:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: verify
+    environment: release-signing
+    runs-on: windows-2025
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - name: Extract trusted signing code and retrieve candidate
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_RUN_ID: ${{ inputs.candidate_run_id }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > "$RUNNER_TEMP/trusted-source.tar.gz"
+          tar xzf "$RUNNER_TEMP/trusted-source.tar.gz" --strip-components=1
+          gh run download "$CANDIDATE_RUN_ID" --name "VirtuFold-beta-candidate-windows-2025-$GITHUB_SHA" --dir "$RUNNER_TEMP/input"
+          python apps/desktop/packaging/signing/artifacts.py prepare "$RUNNER_TEMP/input" apps/desktop/installers "$GITHUB_SHA" win32 x64 "$RUNNER_TEMP/trusted-source.tar.gz"
+      - name: Authenticate signing identity using OIDC
+        uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2
+        with:
+          client-id: ${{ vars.WINDOWS_SIGNING_CLIENT_ID }}
+          tenant-id: ${{ vars.WINDOWS_SIGNING_TENANT_ID }}
+          subscription-id: ${{ vars.WINDOWS_SIGNING_SUBSCRIPTION_ID }}
+      - name: Sign final Windows installer with RFC 3161 timestamp
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2
+        with:
+          endpoint: ${{ vars.WINDOWS_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.WINDOWS_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.WINDOWS_SIGNING_PROFILE }}
+          files-folder: ${{ github.workspace }}/apps/desktop/installers/payload
+          files-folder-filter: exe
+          files-folder-recurse: false
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          exclude-environment-credential: true
+          exclude-workload-identity-credential: true
+          exclude-managed-identity-credential: true
+          exclude-shared-token-cache-credential: true
+          exclude-visual-studio-credential: true
+          exclude-visual-studio-code-credential: true
+          exclude-azure-cli-credential: false
+          exclude-azure-powershell-credential: true
+          exclude-azure-developer-cli-credential: true
+          exclude-interactive-browser-credential: true
+      - name: Verify expected publisher, trust chain and timestamp
+        env:
+          WINDOWS_PUBLISHER_SUBJECT: ${{ vars.WINDOWS_PUBLISHER_SUBJECT }}
+        run: ./apps/desktop/packaging/signing/windows.ps1 apps/desktop/installers
+      - name: Exercise signed installer, bundled runtime and installed documentation
+        run: ./apps/desktop/tests/inspect-windows-documentation.ps1 -VerifyRuntime
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: VirtuFold-publisher-win32-x64-${{ github.sha }}
+          path: apps/desktop/installers/**
+          if-no-files-found: error
+          retention-days: 30
+  release-bundle:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: [verify, macos, windows]
+    runs-on: ubuntu-24.04
+    environment: release-signing
+    timeout-minutes: 15
+    steps:
+      - name: Verify all final artifacts and build complete release bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_RUN_ID: ${{ inputs.candidate_run_id }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          WINDOWS_PUBLISHER_SUBJECT: ${{ vars.WINDOWS_PUBLISHER_SUBJECT }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > "$RUNNER_TEMP/trusted-source.tar.gz"
+          tar xzf "$RUNNER_TEMP/trusted-source.tar.gz" --strip-components=1
+          mkdir downloads
+          for platform in darwin-arm64 darwin-x64 win32-x64; do
+            gh run download "$GITHUB_RUN_ID" --name "VirtuFold-publisher-$platform-$GITHUB_SHA" --dir "downloads/$platform"
+          done
+          gh run download "$CANDIDATE_RUN_ID" --name "VirtuFold-beta-candidate-ubuntu-24.04-$GITHUB_SHA" --dir "$RUNNER_TEMP/linux-input"
+          python3 apps/desktop/packaging/signing/artifacts.py prepare "$RUNNER_TEMP/linux-input" downloads/linux-x64 "$GITHUB_SHA" linux x64 "$RUNNER_TEMP/trusted-source.tar.gz"
+          python3 apps/desktop/packaging/signing/artifacts.py collect downloads release "$GITHUB_SHA"
+      - name: Sign and verify final checksum manifest
+        env:
+          RELEASE_GPG_PRIVATE_KEY_ASC: ${{ secrets.RELEASE_GPG_PRIVATE_KEY_ASC }}
+          RELEASE_GPG_PASSPHRASE: ${{ secrets.RELEASE_GPG_PASSPHRASE }}
+          RELEASE_GPG_FINGERPRINT: ${{ vars.RELEASE_GPG_FINGERPRINT }}
+        run: bash apps/desktop/packaging/signing/checksums.sh release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: VirtuFold-publisher-release-${{ github.sha }}
+          path: release/**
+          if-no-files-found: error
+          retention-days: 90
