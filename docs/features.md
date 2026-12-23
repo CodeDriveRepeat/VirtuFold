@@ -31,7 +31,7 @@ Find and download available stable Ubuntu, Linux Mint, Fedora and FreeBSD instal
 
 Windows 11 creation is currently available only with its supported Windows x64 runtime and settings. Download a platform only when its installer is listed in the release assets. Host SSH access on Linux and macOS is configured separately. The app shows available options and missing prerequisites.
 
-## Import and snapshots (development branch)
+## Import and snapshots (0.3.6 test candidates)
 
 Virtual Machines → Import copies VirtualBox .vbox/VDI, Hyper-V VHD/VHDX and
 self-contained VMware VMDK disks. Keep the source fully shut down. This first
@@ -44,3 +44,5 @@ Direct snapshots include all VM-owned files, firmware and TPM state; independent
 disks/NIC resources must be detached first. Libvirt snapshots currently require
 one owned BIOS disk without TPM/NVRAM. Restore replaces current VM state; keep
 separate backups. See [scope, licensing and validation](research/import-snapshots/implementation.md).
+
+See the illustrated [import](user/en.md#10-import-choose-the-source) and [snapshot](user/en.md#17-create-a-snapshot) workflows, also available in French, Spanish, Italian and German from the [guide index](user/README.md).
