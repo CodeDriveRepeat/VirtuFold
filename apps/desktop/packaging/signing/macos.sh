@@ -52,9 +52,11 @@ cat > "$work/hypervisor.plist" <<'PLIST'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict><key>com.apple.security.cs.allow-jit</key><true/><key>com.apple.security.hypervisor</key><true/></dict></plist>
 PLIST
-# Sign each Mach-O explicitly; resources and source archives are not executable code.
+# Link-time objects/debug symbols in native addon build trees are not loadable code.
 while IFS= read -r -d '' binary; do
-  if file -b "$binary" | grep -q 'Mach-O'; then
+  description=$(file -b "$binary")
+  case "$description" in *Mach-O*' object '*|*Mach-O*'dSYM companion'*) continue ;; esac
+  if [[ $description == *Mach-O* ]]; then
     flags=(--force --timestamp --options runtime --keychain "$keychain" --sign "$MACOS_APPLICATION_IDENTITY")
     if [[ $binary == "$resources/node" ]]; then flags+=(--entitlements "$work/jit.plist"); fi
     if [[ $binary == "$resources/qemu/qemu-system-x86_64" ]]; then flags+=(--entitlements "$work/hypervisor.plist"); fi
