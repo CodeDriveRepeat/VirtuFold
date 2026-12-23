@@ -1,3 +1,4 @@
+import {requireCapacity} from './host-capacity.mjs';
 import {mkdir,readdir,readFile,writeFile,lstat,cp,rename,rm} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {constants} from 'node:fs';
@@ -6,17 +7,20 @@ import {operationError} from './capabilities.mjs';
 const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 async function exists(file){return lstat(file).catch(e=>{if(e.code!=='ENOENT')throw e;});}
 async function safeTree(dir){
+ let bytes=0;
  for(const entry of await readdir(dir,{withFileTypes:true})){
   if(entry.name==='running.lock')continue;
-  if(entry.isDirectory())await safeTree(path.join(dir,entry.name));
+  if(entry.isDirectory())bytes+=await safeTree(path.join(dir,entry.name));
   else if(!entry.isFile())throw Error('Snapshot contains a link or special file: '+entry.name);
+  else bytes+=(await lstat(path.join(dir,entry.name))).size;
  }
+ return bytes;
 }
-async function copyState(from,to){
- await safeTree(from);
+async function copyState(from,to,home,machines){
+ await requireCapacity({storagePath:home,machines},{extraBytes:await safeTree(from)});
  await cp(from,to,{recursive:true,errorOnExist:true,force:false,mode:constants.COPYFILE_FICLONE,filter:file=>path.basename(file)!=='running.lock'});
 }
-export async function directSnapshots(home,row,action,data={}){
+export async function directSnapshots(home,row,action,data={},machines=[]){
  if(!uuid.test(row.id))throw Error('Invalid VM identity');
  const root=path.join(home,'snapshots',row.id),dir=path.join(home,row.id),journal=path.join(home,'.restore-'+row.id+'.json');
  if(await exists(journal))throw operationError('conflict','An interrupted restore requires recovery. Preserve the restore journal and recovery directory.');
@@ -36,7 +40,7 @@ export async function directSnapshots(home,row,action,data={}){
    if(typeof data.name!=='string'||!data.name.trim()||data.name.length>100)throw Error('Enter a snapshot name of 1–100 characters.');
    const id=randomUUID(),staging=path.join(root,'.creating-'+id),record={version:1,id,vmId:row.id,name:data.name.trim(),createdAt:new Date().toISOString()};
    try{
-    await mkdir(staging,{mode:0o700});await copyState(dir,path.join(staging,'state'));
+    await mkdir(staging,{mode:0o700});await copyState(dir,path.join(staging,'state'),home,machines);
     await writeFile(path.join(staging,'snapshot.json'),JSON.stringify(record),{mode:0o600});await rename(staging,path.join(root,id));return record;
    }catch(error){await rm(staging,{recursive:true,force:true});throw error;}
   }
@@ -48,7 +52,7 @@ export async function directSnapshots(home,row,action,data={}){
   const staging=path.join(home,'.restoring-'+randomUUID()),recovery=path.join(home,'.before-restore-'+randomUUID());
   let moved=false,journaled=false;
   try{
-   await copyState(saved,staging);await mkdir(path.join(staging,'running.lock'));
+   await copyState(saved,staging,home,machines);await mkdir(path.join(staging,'running.lock'));
    await writeFile(journal,JSON.stringify({version:1,id:row.id,staging,recovery}),{flag:'wx',mode:0o600});journaled=true;
    await rename(dir,recovery);moved=true;
    try{await rename(staging,dir);}catch(error){await rename(recovery,dir);moved=false;throw error;}

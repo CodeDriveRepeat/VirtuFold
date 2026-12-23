@@ -3,7 +3,7 @@ terraform {
   required_providers {
     virtufold = {
       source  = "codedriverepeat/virtufold"
-      version = "0.2.0"
+      version = "0.3.0"
     }
   }
 }
@@ -17,18 +17,21 @@ variable "accelerator" {
   default = "tcg"
 }
 variable "image_url" {
-  type = string
-  default = "https://cloud-images.ubuntu.com/minimal/releases/noble/release-20261211/ubuntu-24.04-minimal-cloudimg-amd64.img"
+  type        = string
+  default     = "https://cloud-images.ubuntu.com/minimal/releases/noble/release-20261211/ubuntu-24.04-minimal-cloudimg-amd64.img"
   description = "New terminal workspaces pin the latest supported Ubuntu LTS here through an auto.tfvars file."
 }
 variable "image_sha256" {
-  type = string
+  type    = string
   default = "998917f30f02a11770923b651ee0b8526b54096b375981b4b3d1fbf232e59b60"
 }
 locals {
+  lab_cpu      = 2
+  lab_ram_mib  = 1024
+  lab_disk_gib = 8
   image_url    = var.image_url
   image_sha256 = var.image_sha256
-  server = <<-PYTHON
+  server       = <<-PYTHON
     from http.server import BaseHTTPRequestHandler, HTTPServer
     import urllib.request
     class Health(BaseHTTPRequestHandler):
@@ -45,7 +48,7 @@ locals {
     server.server_name = __import__('socket').gethostname()
     server.serve_forever()
   PYTHON
-  service = <<-UNIT
+  service      = <<-UNIT
     [Unit]
     Description=VirtuFold lab health service
     After=network-online.target
@@ -58,9 +61,18 @@ locals {
     WantedBy=multi-user.target
   UNIT
 }
+data "virtufold_host" "lab" {
+  vms = [for name in ["web", "worker"] : {
+    name     = name
+    cpu      = local.lab_cpu
+    ram_mib  = local.lab_ram_mib
+    disk_gib = local.lab_disk_gib * 2
+  }]
+}
 resource "virtufold_vnet" "lab" {
-  name = "AutomatedLab"
-  cidr = "10.70.0.0/16"
+  depends_on = [data.virtufold_host.lab]
+  name       = "AutomatedLab"
+  cidr       = "10.70.0.0/16"
 }
 resource "virtufold_subnet" "lab" {
   name    = "LabSubnet"
@@ -70,9 +82,9 @@ resource "virtufold_subnet" "lab" {
 }
 resource "virtufold_vm" "web" {
   name         = "web"
-  cpu          = 2
-  ram_mib      = 1024
-  disk_gib     = 8
+  cpu          = local.lab_cpu
+  ram_mib      = local.lab_ram_mib
+  disk_gib     = local.lab_disk_gib
   network_id   = virtufold_subnet.lab.network_id
   accelerator  = var.accelerator
   image_url    = local.image_url
@@ -83,7 +95,7 @@ resource "virtufold_vm" "web" {
     hostname       = "web"
     ssh_public_key = var.ssh_public_key
     files = {
-      "/opt/virtufold-lab.py"                  = local.server
+      "/opt/virtufold-lab.py"                     = local.server
       "/etc/systemd/system/virtufold-lab.service" = local.service
     }
     commands = ["systemctl daemon-reload", "systemctl enable --now virtufold-lab.service"]
@@ -98,9 +110,9 @@ data "virtufold_guest" "web" {
 resource "virtufold_vm" "worker" {
   depends_on   = [data.virtufold_guest.web]
   name         = "worker"
-  cpu          = 2
-  ram_mib      = 1024
-  disk_gib     = 8
+  cpu          = local.lab_cpu
+  ram_mib      = local.lab_ram_mib
+  disk_gib     = local.lab_disk_gib
   network_id   = virtufold_subnet.lab.network_id
   accelerator  = var.accelerator
   image_url    = local.image_url
@@ -111,7 +123,7 @@ resource "virtufold_vm" "worker" {
     hostname       = "worker"
     ssh_public_key = var.ssh_public_key
     files = {
-      "/opt/virtufold-lab.py"                  = local.server
+      "/opt/virtufold-lab.py"                     = local.server
       "/etc/systemd/system/virtufold-lab.service" = local.service
     }
     commands = ["systemctl daemon-reload", "systemctl enable --now virtufold-lab.service"]

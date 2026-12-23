@@ -93,7 +93,7 @@ type vfProvider struct{}
 
 func (*vfProvider) Metadata(_ context.Context, _ provider.MetadataRequest, r *provider.MetadataResponse) {
 	r.TypeName = "virtufold"
-	r.Version = "0.2.0"
+	r.Version = "0.3.0"
 }
 func (*vfProvider) Schema(_ context.Context, _ provider.SchemaRequest, r *provider.SchemaResponse) {
 	r.Schema = ps.Schema{Description: "Local VirtuFold resources. Connection credentials are inherited from the owner-only terminal environment.", Attributes: map[string]ps.Attribute{}}
@@ -108,7 +108,7 @@ func (*vfProvider) Configure(_ context.Context, _ provider.ConfigureRequest, r *
 	r.DataSourceData = c
 }
 func (*vfProvider) DataSources(context.Context) []func() datasource.DataSource {
-	return []func() datasource.DataSource{func() datasource.DataSource { return &guestSource{} }}
+	return []func() datasource.DataSource{func() datasource.DataSource { return &guestSource{} }, func() datasource.DataSource { return &hostSource{} }}
 }
 func (*vfProvider) Resources(context.Context) []func() resource.Resource {
 	return []func() resource.Resource{func() resource.Resource { return &vfResource{kind: "vm"} }, func() resource.Resource { return &vfResource{kind: "vnet"} }, func() resource.Resource { return &vfResource{kind: "subnet"} }}

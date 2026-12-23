@@ -20,14 +20,19 @@ test('Linux HTTP shutdown completes while an ISO upload is held; resource mutati
  const base='http://127.0.0.1:1446';
  const {token}=await fetch(base+'/api/session').then(r=>r.json());
  const post=(url,body={})=>fetch(base+url,{method:'POST',headers:{Origin:base,'X-VirtuFold-Token':token,'Content-Type':'application/json'},body:JSON.stringify(body)});
- for(const route of ['/api/persistent-vms/import','/api/persistent-vms/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/snapshot-create','/api/persistent-vms/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/snapshot-restore','/api/persistent-vms/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/snapshot-delete']){
+ for(const route of ['/api/host/reserve','/api/host/preflight','/api/persistent-vms/import','/api/persistent-vms/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/snapshot-create','/api/persistent-vms/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/snapshot-restore','/api/persistent-vms/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/snapshot-delete']){
   const rejected=await fetch(base+route,{method:'POST',headers:{Origin:base,'Content-Type':'application/json'},body:'{}'});
   assert.equal(rejected.status,403,'new mutations require the local session token');
  }
  const oversized=await post('/api/persistent-vms/import',{padding:'x'.repeat(8193)});assert.equal(oversized.status,413);
  const unsupported=await post('/api/persistent-vms',{guestProfile:'windows11'});
  assert.equal(unsupported.status,405);assert.equal((await unsupported.json()).outcome,'unsupported');
+ const reserve={memoryMiB:1048576,cpuThreads:0,diskGiB:5};
+ assert.equal((await post('/api/host/reserve',reserve)).status,200);
+ const preflight=await post('/api/host/preflight',{requests:[{name:'new',cpu:1,ram:512,size:1}]});assert.equal((await preflight.json()).ready,false);
  const iso=path.join(root,'installer.iso'),media=Buffer.alloc(33000);media.write('CD001',32769);await writeFile(iso,media);
+ const refused=await post('/api/persistent-vms',{name:'blocked',iso,cpu:1,ram:512,size:1,networkId:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'});assert.equal(refused.status,409);assert.equal((await refused.json()).preflight.ready,false);
+ assert.equal((await post('/api/host/reserve',{memoryMiB:2048,cpuThreads:0,diskGiB:5})).status,200);
  let imported=false;
  const importing=post('/api/persistent-vms',{name:'importing-a',iso,ram:512,cpu:1,size:1,networkId:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'})
   .then(async response=>{assert.equal(response.status,200);imported=true;return response.json()});

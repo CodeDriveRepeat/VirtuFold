@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {operationQueue,vmKeys} from '../scripts/operations.mjs';
 
-test('ISO imports do not block power operations; shared resources and each guest remain serialized',async()=>{
+test('shutdown stays responsive while resource admission and starts remain serialized',async()=>{
  const run=operationQueue(),events=[];
  let release;
  const importing=run(async()=>{events.push('import');await new Promise(r=>release=r)},...vmKeys('create'));
@@ -10,9 +10,9 @@ test('ISO imports do not block power operations; shared resources and each guest
  const removal=run(()=>events.push('remove-a'),...vmKeys('remove','a'));
  const start=run(()=>events.push('start-a'),...vmKeys('start','a'));
  const resource=run(()=>events.push('disk'));
- await run(()=>events.push('start-c'),...vmKeys('start','c'));
- assert.deepEqual(events,['import','shutdown-b','start-c']);
- release();await Promise.all([importing,removal,start,resource]);
+ const otherStart=run(()=>events.push('start-c'),...vmKeys('start','c'));
+ assert.deepEqual(events,['import','shutdown-b']);
+ release();await Promise.all([importing,removal,start,resource,otherStart]);
  assert.ok(events.indexOf('remove-a')<events.indexOf('start-a'));
  assert.ok(events.indexOf('remove-a')<events.indexOf('disk'));
  await assert.rejects(run(()=>{throw Error('failed')},'resources','vm:a'));

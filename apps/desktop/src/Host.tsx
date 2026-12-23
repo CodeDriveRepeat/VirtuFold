@@ -5,6 +5,7 @@ import contracts from "../scripts/capabilities.json";
 export type Capabilities = typeof contracts.libvirt;
 
 export type Host = {
+  capacity?: import("./HostCapacity").Capacity;
   networkInterfaces?: {id:string;name:string;model:string;network:string;mac:string;attachments:{id:string;name:string;state:string}[]}[];
   capabilities?: Capabilities;
   direct?: boolean;
