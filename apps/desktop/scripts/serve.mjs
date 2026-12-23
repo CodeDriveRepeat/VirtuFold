@@ -97,6 +97,16 @@ const server = http.createServer(async (req, res) => {
       let body='';req.setEncoding('utf8');for await(const chunk of req){body+=chunk;if(body.length>8192)return json(413,{error:'Request too large'});}
       return json(200,cancel?osLibrary.cancel(cancel[1]):await osLibrary.start(JSON.parse(body||'{}').id),'pending');
     }
+    const guestReady=req.url?.match(/^\/api\/persistent-vms\/([a-f0-9-]{36})\/cloud-ready$/);
+    if(req.url==='/api/persistent-vms/cloud'||guestReady){
+      if(req.method!=='POST')return json(405,{error:'Unsupported method'});
+      if(req.headers['x-virtufold-token']!==token)return json(403,{error:'Invalid session'});
+      const action=guestReady?'cloud-ready':'create-cloud';requireOperation(capabilities,'vm',action);
+      let body='';req.setEncoding('utf8');for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>65536)return json(413,{error:'Request too large'});}
+      const data=JSON.parse(body||'{}'),abort=new AbortController();res.once('close',()=>abort.abort());
+      const operation=()=>native?direct(action,guestReady?.[1],{...data,signal:abort.signal}):persistentVMs(action,guestReady?.[1],data,virsh);
+      return json(200,await (guestReady?operation():mutate(operation,'resources')));
+    }
     if(req.url==='/api/persistent-vms/import'){
       if(req.method!=='POST')return json(405,{error:'Unsupported method'});
       if(req.headers['x-virtufold-token']!==token)return json(403,{error:'Invalid session'});

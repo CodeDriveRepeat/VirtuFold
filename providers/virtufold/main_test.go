@@ -100,6 +100,11 @@ func TestLibvirtReadResolvesObservedInterfaceToNetworkUUID(t *testing.T) {
 	r.Schema(ctx, resource.SchemaRequest{}, &schema)
 	state := tfsdk.State{Schema: schema.Schema}
 	values := map[string]attr.Value{"id": types.StringValue(id), "backend": types.StringValue("libvirt"), "name": types.StringValue("Guest"), "cpu": types.Int64Value(2), "ram_mib": types.Int64Value(2048), "disk_gib": types.Int64Value(16), "iso": types.StringValue("/test/install.iso"), "network_id": types.StringValue(network), "accelerator": types.StringValue("tcg"), "power_state": types.StringValue("shut off")}
+	for _, name := range []string{"image_url", "image_sha256", "ipv4_address"} {
+		values[name] = types.StringNull()
+	}
+	values["running"] = types.BoolValue(false)
+	values["cloud_init"] = types.ObjectNull(map[string]attr.Type{"hostname": types.StringType, "username": types.StringType, "ssh_public_key": types.StringType, "packages": types.ListType{ElemType: types.StringType}, "commands": types.ListType{ElemType: types.StringType}, "files": types.MapType{ElemType: types.StringType}})
 	kinds := map[string]attr.Type{}
 	for key, value := range values {
 		kinds[key] = value.Type(ctx)

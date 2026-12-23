@@ -1,6 +1,6 @@
 // Curated release discovery. URLs and filenames never come from API callers.
 export const distributions=['ubuntu','mint','fedora','freebsd'];
-const hosts=new Set(['releases.ubuntu.com','mirrors.kernel.org','mirrors.edge.kernel.org','fedoraproject.org','dl.fedoraproject.org','download.freebsd.org']);
+const hosts=new Set(['cloud-images.ubuntu.com','releases.ubuntu.com','mirrors.kernel.org','mirrors.edge.kernel.org','fedoraproject.org','dl.fedoraproject.org','download.freebsd.org']);
 export function trustedUrl(value){
  const url=new URL(value);
  if(url.protocol!=='https:'||url.username||url.password||url.port||!hosts.has(url.hostname))throw Error('The release source redirected outside the supported HTTPS mirrors.');

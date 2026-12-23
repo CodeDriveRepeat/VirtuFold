@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {stageRuntime} from '../scripts/stage-runtime.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,cp,writeFile,readdir,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -13,10 +14,9 @@ test('Linux packages use beta metadata and reproduce bytes; failed preflight pre
   for(const name of ['packaging','dist','scripts'])await cp(resolve(name),join(app,name),{recursive:true});
   await mkdir(join(app,'tests'));await cp(resolve('tests/packaged-shell.mjs'),join(app,'tests/packaged-shell.mjs'));
   await mkdir(join(app,'tools'),{recursive:true});await writeFile(join(app,'tools/PROVIDER_NOTICES.txt'),'fixture provider notices');
-  for(const file of ['examples/README.md','examples/network-only/main.tf','examples/network-vm/main.tf','providers/registry.opentofu.org/codedriverepeat/virtufold/0.1.1/linux_amd64/terraform-provider-virtufold_v0.1.1']){const target=join(app,'tools',file);await mkdir(join(target,'..'),{recursive:true});await writeFile(target,'fixture');}
-  await mkdir(join(app,'node_modules'),{recursive:true});await cp(resolve('node_modules/ws'),join(app,'node_modules/ws'),{recursive:true});
-  await cp(resolve('node_modules/node-pty'),join(app,'node_modules/node-pty'),{recursive:true});
-  await cp(resolve('node_modules/@xmldom'),join(app,'node_modules/@xmldom'),{recursive:true});
+  for(const file of ['examples/README.md','examples/network-only/main.tf','examples/network-vm/main.tf','examples/two-vm-lab/main.tf','providers/registry.opentofu.org/codedriverepeat/virtufold/0.2.0/linux_amd64/terraform-provider-virtufold_v0.2.0']){const target=join(app,'tools',file);await mkdir(join(target,'..'),{recursive:true});await writeFile(target,'fixture');}
+  await stageRuntime(process.cwd(),app);
+  await cp(resolve('tools/virtufold-seed'),join(app,'tools/virtufold-seed'));
   await mkdir(join(root,'docs/user'),{recursive:true});await writeFile(join(root,'docs/user/en.md'),'fixture docs');
   await writeFile(join(app,'package.json'),JSON.stringify({version:'0.3.0-beta.1'}));
   const run=()=>spawnSync('bash',['packaging/linux.sh'],{cwd:app,env:{...process.env,SOURCE_DATE_EPOCH:'1700000000'},encoding:'utf8'});

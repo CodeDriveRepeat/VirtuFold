@@ -63,9 +63,7 @@ dir="$app/Resources"
 mkdir -p "$app/MacOS" "$dir/qemu/lib" installers
 cp -R dist scripts tools ../../docs/user "$dir/"
 mkdir -p "$dir/node_modules"
-cp -R node_modules/ws "$dir/node_modules/ws"
-cp -R node_modules/node-pty "$dir/node_modules/node-pty"
-cp -R node_modules/@xmldom "$dir/node_modules/@xmldom"
+node scripts/stage-runtime.mjs "$dir"
 cp "$(command -v node)" "$dir/node"
 cp -R "$prefix/share/qemu" "$dir/qemu/share"
 cp "$prefix/bin/qemu-system-x86_64" "$prefix/bin/qemu-img" "$dir/qemu/"
@@ -90,8 +88,8 @@ cat > "$stage/hypervisor.plist" <<'ENTITLEMENTS'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict><key>com.apple.security.hypervisor</key><true/></dict></plist>
 ENTITLEMENTS
-for binary in "$dir/qemu/lib/"* "$dir/qemu/qemu-img" "$dir/qemu/swtpm" "$dir/qemu/swtpm_setup" "$dir/node" "$dir/tools/providers/registry.opentofu.org/codedriverepeat/virtufold/0.1.1/darwin_$(uname -m | sed 's/x86_64/amd64/')/terraform-provider-virtufold_v0.1.1"; do codesign -fs - "$binary"; done
-for addon_dir in "$dir/node_modules/node-pty/prebuilds/darwin-$(uname -m | sed 's/x86_64/x64/')" "$dir/node_modules/node-pty/build/Release" "$dir/node_modules/node-pty/build/Debug"; do
+for binary in "$dir/qemu/lib/"* "$dir/qemu/qemu-img" "$dir/qemu/swtpm" "$dir/qemu/swtpm_setup" "$dir/node" "$dir/tools/virtufold-seed" "$dir/tools/providers/registry.opentofu.org/codedriverepeat/virtufold/0.2.0/darwin_$(uname -m | sed 's/x86_64/amd64/')/terraform-provider-virtufold_v0.2.0"; do codesign -fs - "$binary"; done
+for addon_dir in "$dir/node_modules/node-pty/prebuilds/darwin-$(uname -m | sed 's/x86_64/x64/')" "$dir/node_modules/node-pty/build/Release" "$dir/node_modules/node-pty/build/Debug" "$dir/node_modules/ssh2/lib/protocol/crypto/build"; do
   if [[ -d "$addon_dir" ]]; then
     while IFS= read -r -d '' addon; do codesign -fs - "$addon"; done < <(find "$addon_dir" -type f \( -name '*.node' -o -name 'spawn-helper' \) -print0)
   fi
