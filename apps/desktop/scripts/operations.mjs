@@ -14,5 +14,5 @@ export function operationQueue(){
  };
 }
 export function vmKeys(action,id){
- return [id && 'vm:'+id,...(['import','snapshot-create','snapshot-restore','snapshot-delete','create','eject','remove','configure','mount','network','remove-network','vnet','remove-vnet','subnet','remove-subnet','disk','attach','detach','remove-disk','nic','update-nic','remove-nic','attach-nic','detach-nic'].includes(action)?['resources']:[])];
+ return [id && 'vm:'+id,...(['start','create-cloud','import','snapshot-create','snapshot-restore','snapshot-delete','create','eject','remove','configure','mount','network','remove-network','vnet','remove-vnet','subnet','remove-subnet','disk','attach','detach','remove-disk','nic','update-nic','remove-nic','attach-nic','detach-nic'].includes(action)?['resources']:[])];
 }

@@ -14,6 +14,8 @@ Ouvrez VirtuFold depuis le menu Démarrer Windows, le menu des applications Linu
 
 ![Ouvrir VirtuFold](images/workflows/lab-overview.png)
 
+Consultez [la capacité et la réserve minimale de l’hôte](host-reserve.md) avant de créer d’autres VM (guide en anglais).
+
 ## 2. Choisir ou télécharger une ISO
 
 Ouvrez **Images → Find latest releases**, choisissez un système et **Download**. Attendez **Use ISO**. Vous pouvez aussi utiliser **Browse** ou **Use existing ISO** pendant la création. Sous Windows, le chemin proposé utilise votre dossier Downloads.

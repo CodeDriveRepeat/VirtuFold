@@ -30,6 +30,7 @@ import {
 import "./style.css";
 import { PersistentVMs } from "./PersistentVMs";
 import {OsLibrary} from './OsLibrary';
+import { HostCapacity } from "./HostCapacity";
 import { HostResources } from "./HostResources";
 
 type Theme = "dark" | "light" | "contrast";
@@ -165,6 +166,8 @@ function App() {
   }
   React.useEffect(() => {
     void refresh();
+    if(page!=="Lab Overview")return;
+    const timer=setInterval(()=>void refresh(),10000);return()=>clearInterval(timer);
   }, [page]);
   async function run(action: string, data: object) {
     const vm=action.startsWith("vms/")?action.split("/")[1]:null;
@@ -279,6 +282,7 @@ function App() {
                     ['Attached disks',host.disks.filter(d=>d.kind==='disk').length,HardDrive,'Disks'],
                   ] as const).map(([label,count,Icon,destination])=><button className="metric-card" key={label} onClick={()=>destination==='Virtual Machines'?openVM():go(destination)}><span><span className="metric-icon"><Icon size={18} aria-hidden="true"/></span>{label}<ArrowUpRight size={15} aria-hidden="true"/></span><strong>{capabilities?count:'—'}</strong><small>{capabilities?'View resources':'Waiting for host inventory'}</small></button>)}
                 </div>
+                <HostCapacity capacity={host.capacity} refresh={refresh}/>
                 <section className="lab-overview dashboard-grid">
 
                   <section className="dashboard-card" aria-labelledby="topology-title">
@@ -454,6 +458,7 @@ function App() {
             {page === "Disks" && capabilities?.operations.resource.includes("POST") && <HostResources kind="disk" />}
             {page === "Settings" && (
               <section className="settings-panel">
+                <HostCapacity capacity={host.capacity} edit refresh={refresh}/>
                 <h1>Appearance</h1>
                 <div className="theme-picker">
                   {(["dark", "light", "contrast"] as const).map((t) => (
