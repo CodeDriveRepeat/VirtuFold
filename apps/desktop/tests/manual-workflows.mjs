@@ -45,7 +45,16 @@ try{
   await shot(file);
  }
  owner.once('dialog',dialog=>dialog.accept());await owner.getByRole('button',{name:'Cancel',exact:true}).click();
- for(const [name,file] of [['Lab Overview','lab-overview'],['Images','images'],['Settings','appearance']]){await nav(name);await shot(file);}
+ for(const [name,file] of [['Lab Overview','lab-overview'],['Images','images'],['Settings','appearance']]){
+  await nav(name);
+  if(name==='Images'){
+   const installer=owner.getByLabel('Installer ISO',{exact:true});
+   await installer.fill('C:\\Users\\Example\\Downloads\\installer.iso');
+   await installer.evaluate(input=>{input.blur();input.scrollLeft=0;});
+   await owner.getByText('Checking host file-dialog capability...', {exact:false}).waitFor({state:'hidden'});
+  }
+  await shot(file);
+ }
  await nav('Virtual Networks');await owner.getByRole('button',{name:'Create',exact:true}).click();await owner.getByLabel('VNet name',{exact:true}).fill('MyLab');await owner.getByLabel('VNet address space (CIDR)',{exact:true}).fill('10.40.0.0/16');await shot('create-vnet');
  await owner.getByRole('button',{name:'Create VNet',exact:true}).click();await owner.getByRole('heading',{name:'MyLab',exact:true}).waitFor();
  await nav('Subnets');await owner.getByRole('button',{name:'Create',exact:true}).click();const createdVnet=(await api('/api/host/inventory')).vnets.find(v=>v.name==='MyLab');assert.ok(createdVnet);await owner.getByLabel('Parent VNet',{exact:true}).selectOption(createdVnet.id);await owner.getByLabel('Subnet name',{exact:true}).fill('Workstations');await owner.getByLabel('Subnet (CIDR)',{exact:true}).fill('10.40.1.0/24');await owner.getByLabel('Subnet mode',{exact:true}).selectOption('nat');await shot('create-subnet');
