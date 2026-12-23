@@ -1,4 +1,5 @@
 terraform {
+  required_version = ">= 1.13.13"
   required_providers {
     virtufold = {
       source  = "codedriverepeat/virtufold"
@@ -15,9 +16,18 @@ variable "accelerator" {
   type    = string
   default = "tcg"
 }
+variable "image_url" {
+  type = string
+  default = "https://cloud-images.ubuntu.com/minimal/releases/noble/release-20261211/ubuntu-24.04-minimal-cloudimg-amd64.img"
+  description = "New terminal workspaces pin the latest supported Ubuntu LTS here through an auto.tfvars file."
+}
+variable "image_sha256" {
+  type = string
+  default = "998917f30f02a11770923b651ee0b8526b54096b375981b4b3d1fbf232e59b60"
+}
 locals {
-  image_url    = "https://cloud-images.ubuntu.com/minimal/releases/noble/release-20261211/ubuntu-24.04-minimal-cloudimg-amd64.img"
-  image_sha256 = "998917f30f02a11770923b651ee0b8526b54096b375981b4b3d1fbf232e59b60"
+  image_url    = var.image_url
+  image_sha256 = var.image_sha256
   server = <<-PYTHON
     from http.server import BaseHTTPRequestHandler, HTTPServer
     import urllib.request

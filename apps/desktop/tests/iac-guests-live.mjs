@@ -10,8 +10,9 @@ import {fileURLToPath} from 'node:url';
 import {createServer} from 'node:net';
 import {once} from 'node:events';
 import ssh2 from 'ssh2';
-const app=fileURLToPath(new URL('../',import.meta.url)),scratch=await mkdtemp(path.join(tmpdir(),'virtufold-iac-guests-')),exec=promisify(execFile),tofu=process.env.VIRTUFOLD_TEST_TOFU||'tofu',workspace=path.join(scratch,'lab');
-let service,env,api,clean=false;const evidence={scope:'Ubuntu 24.04 guests, OpenTofu and direct QEMU; native Windows/macOS guest acceptance is separate',steps:[]};
+import {ubuntuLts} from '../scripts/ubuntu-lts.mjs';
+const app=fileURLToPath(new URL('../',import.meta.url)),scratch=await mkdtemp(path.join(tmpdir(),'virtufold-iac-guests-')),exec=promisify(execFile),tofu=process.env.VIRTUFOLD_TEST_TOFU||path.join(app,'tools/opentofu',process.platform==='win32'?'tofu.exe':'tofu'),workspace=path.join(scratch,'lab');
+let service,env,api,clean=false;const evidence={scope:'Ubuntu cloud-image guests, OpenTofu and direct QEMU; native Windows/macOS guest acceptance is separate',steps:[]};
 async function command(args,expected=0){try{const r=await exec(tofu,args,{cwd:workspace,env,timeout:1800000,maxBuffer:4*1024*1024});assert.equal(expected,0);return r.stdout}catch(error){if(error.code===expected)return error.stdout;throw Error((error.stderr||error.message).slice(-4096))}}
 try{
  const reservation=createServer().listen(0,'127.0.0.1');await once(reservation,'listening');const port=reservation.address().port;await new Promise(resolve=>reservation.close(resolve));
@@ -21,9 +22,11 @@ try{
  for(let i=0;i<100;i++){if(service.exitCode!==null)throw Error(log);try{const r=await fetch(origin+'/api/session');if(r.ok){token=(await r.json()).token;break}}catch{}await new Promise(resolve=>setTimeout(resolve,100))}assert(token,'Service did not start');
  api=async(route,data,success=true)=>{const r=await fetch(origin+route,{method:data?'POST':'GET',headers:{Origin:origin,'X-VirtuFold-Key':token,'X-VirtuFold-Token':token,'Content-Type':'application/json'},...(data?{body:JSON.stringify(data)}:{})});const body=await r.json();assert.equal(r.ok,success,JSON.stringify(body));return body};
  await mkdir(workspace);await cp(path.join(app,'tools/examples/two-vm-lab/main.tf'),path.join(workspace,'main.tf'));
+ let imageSha='998917f30f02a11770923b651ee0b8526b54096b375981b4b3d1fbf232e59b60';
+ if(process.env.VIRTUFOLD_TEST_LATEST_LTS==='1'){const image=await ubuntuLts();imageSha=image.sha256;evidence.image=image;await writeFile(path.join(workspace,'ubuntu-lts.auto.tfvars.json'),JSON.stringify({image_url:image.url,image_sha256:image.sha256}));}
  const accelerator=process.env.VIRTUFOLD_TEST_ACCELERATOR||((await access('/dev/kvm',constants.R_OK|constants.W_OK).then(()=>true,()=>false))?'kvm':'tcg');evidence.accelerator=accelerator;
  await writeFile(path.join(workspace,'terraform.tfvars'),`ssh_public_key = ${JSON.stringify(ssh2.utils.generateKeyPairSync('ed25519').public)}\naccelerator = ${JSON.stringify(accelerator)}\n`);
- if(process.env.VIRTUFOLD_TEST_IMAGE){const cache=path.join(scratch,'VMs/VirtuFold/.images');await mkdir(cache,{recursive:true});await cp(process.env.VIRTUFOLD_TEST_IMAGE,path.join(cache,'998917f30f02a11770923b651ee0b8526b54096b375981b4b3d1fbf232e59b60.qcow2'))}
+ if(process.env.VIRTUFOLD_TEST_IMAGE){const cache=path.join(scratch,'VMs/VirtuFold/.images');await mkdir(cache,{recursive:true});await cp(process.env.VIRTUFOLD_TEST_IMAGE,path.join(cache,imageSha+'.qcow2'))}
  const config=path.join(scratch,'tofurc');await writeFile(config,`provider_installation {\nfilesystem_mirror {\npath = ${JSON.stringify(path.join(app,'tools/providers'))}\ninclude = ["registry.opentofu.org/codedriverepeat/virtufold"]\n}\ndirect {\nexclude = ["registry.opentofu.org/codedriverepeat/virtufold"]\n}\n}`);
  env={...process.env,VIRTUFOLD_ENDPOINT:origin,VIRTUFOLD_TOKEN:token,TF_CLI_CONFIG_FILE:config,TF_IN_AUTOMATION:'1'};
  await command(['init','-no-color']);await command(['validate','-no-color']);await command(['plan','-no-color','-out=lab.plan']);assert.equal((await api('/api/host/inventory')).machines.length,0);evidence.steps.push('init, validate and plan without mutation');

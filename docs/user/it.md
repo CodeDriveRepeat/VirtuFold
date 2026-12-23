@@ -176,7 +176,7 @@ In **Settings** scegliere **Dark**, **Light** o **High contrast**, oppure usare 
 
 ## 26. Usare il terminale e OpenTofu
 
-Installare OpenTofu sull’host e riavviare VirtuFold affinché `tofu` sia nel PATH. Scegliere l’**icona del terminale** nell’intestazione (**Open terminal**), una **Sample configuration**, poi **Start terminal**. È una vera shell dell’host, eseguita con il proprio account e con accesso a file e programmi. Ogni esempio viene copiato in un nuovo spazio persistente senza sovrascrivere un laboratorio esistente.
+OpenTofu è incluso nel programma di installazione e disponibile nel terminale VirtuFold; non serve un’installazione separata. Scegliere l’**icona del terminale** nell’intestazione (**Open terminal**), una **Sample configuration**, poi **Start terminal**. È una vera shell dell’host, eseguita con il proprio account e con accesso a file e programmi. Ogni esempio viene copiato in un nuovo spazio persistente senza sovrascrivere un laboratorio esistente.
 
 Per una VM, creare `terraform.tfvars` con `iso_path` assoluto e un `accelerator` disponibile. Eseguire `tofu init`, `tofu validate`, `tofu plan -out=lab.plan`, controllare il piano e usare `tofu apply lab.plan`. **Refresh resources** aggiorna il portale, aggiornato anche periodicamente durante la connessione. Avviare la VM BIOS creata dal portale e installare il sistema.
 
@@ -193,5 +193,7 @@ Su Linux usare **VirtuFold (QEMU)**; su Windows/macOS usare il backend QEMU dire
 L’esempio scarica un’immagine Ubuntu con checksum fissato, crea `web` e `worker` e configura sistema operativo, utenti e indirizzi statici con cloud-init. I controlli richiedono SSH autenticato e HTTP; Worker verifica la connessione a Web sulla sottorete isolata. Ogni VM dispone anche di una propria connessione NAT in uscita. Un errore conserva VM e stato per l’ispezione. `tofu output lab` mostra disponibilità ed endpoint SSH locali.
 
 Esaminare e applicare un piano di distruzione; queste VM vengono arrestate correttamente prima della cancellazione. Conservare configurazione, stato e file di blocco. Consultare le [istruzioni e il ripristino](examples/README.md#fully-automated-two-vm-lab) e la [configurazione eseguibile](examples/two-vm-lab/main.tf). La configurazione automatica richiede attualmente QEMU diretto; l’esempio ISO resta disponibile con libvirt.
+
+I nuovi spazi di lavoro con due VM rilevano l’ultima Ubuntu LTS supportata e salvano URL datato e checksum in `ubuntu-lts.auto.tfvars.json`. Apply scarica e verifica automaticamente l’immagine. Gli spazi esistenti mantengono la versione fissata; riconnettersi non sostituisce i sistemi guest. Rilevamento e primo download richiedono Internet.
 
 ![OpenTofu two-VM lab](images/workflows/automated-lab.png)

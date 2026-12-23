@@ -1,3 +1,4 @@
+import {bundleTofu} from './bundle-tofu.mjs';
 import {prepareTerminal} from './prepare-terminal.mjs';
 import {execFileSync} from 'node:child_process';
 import {mkdir,cp,readFile,writeFile,readdir,rm} from 'node:fs/promises';
@@ -29,3 +30,5 @@ for(const line of modules.slice(1)){
 const goroot=execFileSync('go',['env','GOROOT'],{encoding:'utf8'}).trim();notices+='\n===== Go runtime =====\n'+await readFile(path.join(goroot,'LICENSE'),'utf8');
 await writeFile(path.join(tools,'PROVIDER_NOTICES.txt'),notices+'\n');
 console.log('Built VirtuFold provider 0.2.0 for '+goos+'_'+arch);
+
+await bundleTofu(tools,path.join(root,'.native-build/opentofu'));
