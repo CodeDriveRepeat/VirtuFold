@@ -4,20 +4,20 @@ Run and manage virtual machines on your own computer using an interface inspired
 
 ## Releases
 
-[**Download VirtuFold**](https://github.com/CodeDriveRepeat/VirtuFold/releases) · [What’s new](RELEASES.md)
+[**Download VirtuFold**](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.8-beta.3%2Binstallers.1) · [What’s new](RELEASES.md)
 
-Choose the installer for your computer from the release’s **Assets** list:
+The latest beta is **0.3.8-beta.3**. The [complete installer release](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.8-beta.3%2Binstallers.1) adds Intel Mac support to the download set. Its `+installers.1` tag identifies the installer update; the application version and source are unchanged.
 
-The latest beta is [VirtuFold 0.3.8-beta.3](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.8-beta.3).
-
-| Your computer | Installer |
+| Your computer | Download |
 | --- | --- |
-| Windows x64 | `Windows-x64.exe` |
-| Debian/Ubuntu Linux x64 | `amd64.deb` |
-| Intel Mac | See release Assets for availability |
-| Apple Silicon Mac | `macOS-arm64.pkg` |
+| Windows x64 | [Windows installer](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/VirtuFold-0.3.8-beta.3-Windows-x64.exe) |
+| Debian/Ubuntu Linux x64 | [Linux package](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/virtufold_0.3.8-beta.3_amd64.deb) |
+| Intel Mac | [Intel Mac package](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/VirtuFold-0.3.8-beta.3-macOS-x86_64.pkg) |
+| Apple Silicon Mac | [Apple Silicon package](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/VirtuFold-0.3.8-beta.3-macOS-arm64.pkg) |
 
-Download only platforms listed in that release. Apple Silicon currently runs x86-64 guests using slower software emulation. Windows 11 requires the supported Windows x64 runtime. Packages may be unsigned; use only downloads you trust.
+[Download the illustrated guides and examples](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/VirtuFold-0.3.8-beta.3-User-Guides.zip) · [Verify downloads with SHA256SUMS.txt](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/SHA256SUMS.txt) · [Build records](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/VirtuFold-0.3.8-beta.3-Build-Evidence.zip)
+
+Close VirtuFold before updating and back up important guests. Installers are unsigned, and macOS packages are not notarized. Apple Silicon currently runs x86-64 guests using slower software emulation. Windows 11 requires the supported Windows x64 runtime.
 
 ## What you can do
 
@@ -33,7 +33,9 @@ Download only platforms listed in that release. Apple Silicon currently runs x86
 - Check host deployment budgets on the dashboard and configure CPU, memory and disk headroom in Settings.
 - Create Windows guests with UEFI and persistent TPM state where the installed runtime supports them. Windows 11 requires its supported Secure Boot and TPM configuration.
 
-![VirtuFold virtual machine workspace](docs/user/images/workflows/vm-overview.png)
+![VirtuFold dashboard with host capacity and network topology](docs/user/images/workflows/lab-overview.png)
+
+Workflow screenshots show the current English UI with synthetic example resources and mocked APIs; they are not live guest migration/restore evidence. The historical Windows guest capture below is retained separately. [Screenshot capture details](docs/user/images/workflows/capture.json).
 
 ### Create and install a VM
 
@@ -51,7 +53,13 @@ Open a stopped VM’s **Snapshots** page to create a named recovery point, resto
 
 ![Snapshot recovery points](docs/user/images/workflows/snapshots-list.png)
 
-Workflow screenshots use the current English UI with synthetic example resources and mocked APIs; they are not live guest migration/restore evidence. The historical Windows guest capture below is retained separately.
+### Keep capacity for the host
+
+**Lab Overview → Host capacity** shows CPU, memory and storage budgets after host reserves and active VM commitments. Configure **Settings → Minimum host reserve** before deploying; defaults are **2048 MiB RAM, 0 logical CPUs and 5 GiB disk**. Increase the reserves to suit your operating system and other applications. The example below uses a 1-CPU reserve.
+
+Checks run again before allocation and startup. These are admission checks, not operating-system quotas or a guarantee against host exhaustion. [Host capacity and reserve guide](docs/user/host-reserve.md).
+
+![Host capacity and minimum reserve settings](docs/user/images/workflows/appearance.png)
 
 ### Networks and storage
 
@@ -85,9 +93,15 @@ Open the VM’s **Connect** page. Enable SSH access on the host, follow the disp
 
 ## Automate a lab with OpenTofu
 
-Select **Open terminal**, choose a networking or VM/network sample and **Start terminal**. Run `tofu init`, `tofu validate`, and `tofu plan -out=lab.plan`; review before `tofu apply lab.plan`. The owner-only terminal uses your desktop account, and the bundled VirtuFold provider manages the same resources shown in the portal. Choose the two-VM lab sample for automatic Ubuntu OS setup, static networking and guest readiness checks on direct QEMU. Existing ISO workflows remain available. OpenTofu is bundled in the installer. New lab workspaces automatically discover and pin the latest supported Ubuntu LTS for verified download on apply. [Sample configurations and prerequisites](docs/user/examples/README.md).
+The installers include **OpenTofu 1.13.13+virtufold.1** and the **VirtuFold provider 0.3.0**. Select the terminal icon (**Open terminal**), choose a networking or VM/network sample and select **Start terminal**. The owner-only terminal runs under your desktop account and manages the same resources shown in the portal.
 
-![Terminal workflow](docs/user/images/workflows/terminal.png)
+Run `tofu init`, `tofu validate` and `tofu plan -out=lab.plan`; review the plan before running `tofu apply lab.plan`.
+
+![Local terminal and sample selection](docs/user/images/workflows/terminal.png)
+
+Choose **Two VMs: OS setup and checks (direct QEMU)** for automatic Ubuntu OS/account setup, static lab networking and authenticated guest readiness checks. Configure your SSH public key and an available accelerator as described in the [sample instructions](docs/user/examples/README.md#fully-automated-two-vm-lab). New lab workspaces discover and pin the latest supported Ubuntu LTS for verified download on apply; existing workspaces retain their pins. Automatic guest setup requires direct QEMU; libvirt retains the ISO installation workflow.
+
+![Automated two-VM Ubuntu lab sample](docs/user/images/workflows/automated-lab.png)
 
 ## Illustrated user guides
 
