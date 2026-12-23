@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 test -s dist/THIRD_PARTY_NOTICES.txt && test -s dist/LICENSE && test -s dist/NOTICE
+test -s tools/PROVIDER_NOTICES.txt || { echo "Run npm run build:provider before packaging." >&2; exit 1; }
 version=$(node -p 'JSON.parse(require("fs").readFileSync("package.json")).version')
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]] || { echo "Invalid package version" >&2; exit 1; }
 [[ $(uname -m) == x86_64 ]] || { echo "Linux package requires x86_64" >&2; exit 1; }
@@ -15,7 +16,7 @@ stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
 app="$stage/opt/virtufold"
 mkdir -p "$app" "$stage/DEBIAN" "$stage/usr/share/applications" "$stage/usr/bin" installers
-cp -R dist scripts "$app/"
+cp -R dist scripts tools "$app/"
 runtime_dependencies=''
 if [[ -n "${VIRTUFOLD_PACKAGE_RUNTIME:-}" ]]; then
   test -x "$VIRTUFOLD_PACKAGE_RUNTIME/qemu-system-x86_64"
@@ -30,6 +31,7 @@ if [[ -n "${VIRTUFOLD_PACKAGE_RUNTIME:-}" ]]; then
 fi
 mkdir -p "$app/node_modules"
 cp -R node_modules/ws "$app/node_modules/ws"
+cp -R node_modules/node-pty "$app/node_modules/node-pty"
 cp -R node_modules/@xmldom "$app/node_modules/@xmldom"
 rm -rf "$app/scripts/__pycache__"
 # Keep existing libvirt inventory as the default. The separate direct-QEMU
@@ -37,6 +39,7 @@ rm -rf "$app/scripts/__pycache__"
 cp "$(command -v node)" "$app/node"
 cp "$(dirname "$(command -v node)")/../LICENSE" "$app/Node-LICENSE"
 cp -R ../../docs/user "$app/help"
+"$app/node" tests/packaged-shell.mjs "$app"
 cat > "$stage/DEBIAN/control" <<CONTROL
 Package: virtufold
 Version: $deb_version

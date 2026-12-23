@@ -173,6 +173,7 @@ export function PersistentVMs({
     return () => {for(const controller of active.current.values())controller.abort();};
   }, []);
   const all:Machine[]=[...machines.map(vm=>({...vm,managed:true})),...hostMachines.filter(vm=>!machines.some(m=>m.id===vm.id)).map(vm=>({...vm,media:false,disk:'',...((foreignObservation?.source===hostMachines?foreignObservation.rows.find(row=>row.id===vm.id):undefined)??{})}))];
+  useEffect(()=>{const update=()=>{void run();};window.addEventListener('virtufold:resources-changed',update);return()=>window.removeEventListener('virtufold:resources-changed',update);},[]);
   const current=all.find(vm=>vm.id===view),chosen=all.find(vm=>vm.id===selected);
   const visible=all.filter(vm=>(!filter||vm.state===filter)&&[vm.name,vm.state,vm.managed?'Managed by VirtuFold':'Not managed by VirtuFold',vm.guestProfile??'',...(vm.networks??vm.hardware?.nics.map(n=>n.network)??[])].join(' ').toLowerCase().includes(query.toLowerCase()));
   function open(id:string){setView(id);setSection('Overview');}

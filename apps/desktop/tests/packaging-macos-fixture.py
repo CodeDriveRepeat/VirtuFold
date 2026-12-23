@@ -8,13 +8,15 @@ assert hashlib.sha256(source.read_bytes()).hexdigest() == '8e6419aba575d9b35a188
 with tempfile.TemporaryDirectory(prefix='virtufold-macos-fixture-') as temporary:
     root = Path(temporary)
     app = root / 'apps/desktop'
-    for name in ['packaging', 'dist', 'scripts', 'tests', 'stage', 'fake-bin', 'tmp', 'node_modules/ws', 'node_modules/@xmldom/xmldom']:
+    for name in ['packaging', 'dist', 'scripts', 'tools', 'tests', 'stage', 'fake-bin', 'tmp', 'node_modules/ws', 'node_modules/node-pty', 'node_modules/@xmldom/xmldom']:
         (app / name).mkdir(parents=True, exist_ok=True)
     shutil.copy(Path(__file__).resolve().parents[1] / 'packaging/macos.sh', app / 'packaging/macos.sh')
     for name in ['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.txt']:
         (app / 'dist' / name).write_text('fixture')
+    (app / 'tools/PROVIDER_NOTICES.txt').write_text('fixture')
     (app / 'package.json').write_text('{"version":"0.3.0-beta.1"}')
     (app / 'scripts/posix-runtime.mjs').write_text('// fixture manifest boundary only\n')
+    (app / 'tests/packaged-shell.mjs').write_text('// fixture: no native PTY qualification\n')
     (app / 'tests/packaged-qemu.mjs').write_text('// fixture: no native QEMU smoke test performed\n')
     (app / 'stage/stale-marker').write_text('unrelated')
     (root / 'docs/user').mkdir(parents=True)

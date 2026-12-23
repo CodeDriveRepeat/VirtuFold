@@ -2,6 +2,15 @@
 
 [Download installers](https://github.com/CodeDriveRepeat/VirtuFold/releases)
 
+## 0.3.7-beta.1 — OpenTofu preview
+
+- Owner-only Cloud Shell-style host terminal with persistent workspaces and sample selection.
+- Local VirtuFold provider 0.1.0 for stopped BIOS VM definitions, VNets and NAT/isolated subnets.
+- OpenTofu plan/apply/state workflows, explicit replacement plans and sample VM destruction protection.
+- Runnable networking and VM/network samples, included provider mirror and dependency notices, and updated illustrated guides in five languages.
+
+Install OpenTofu on the host and restart VirtuFold before opening the terminal. This is a host shell under your desktop account, with access to host files and programs. VM definitions start stopped; guest installation remains manual. Provider coverage initially excludes imports, snapshots, UEFI/TPM, independent disks/NICs and guest provisioning. See the [sample instructions and recovery limits](docs/user/examples/README.md).
+
 ## 0.3.6-beta.2 — documentation test candidate
 
 - Updated English, French, Spanish, Italian and German user guides with VM import and snapshot creation, restore and deletion.
