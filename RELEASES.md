@@ -2,6 +2,23 @@
 
 [Download installers](https://github.com/CodeDriveRepeat/VirtuFold/releases)
 
+## 0.3.6-beta.2 — documentation test candidate
+
+- Updated English, French, Spanish, Italian and German user guides with VM import and snapshot creation, restore and deletion.
+- Refreshed all 29 workflow screenshots against the current portal, with synthetic example data and capture provenance.
+- Candidate packages verify every bundled guide and screenshot against the exact source tree.
+
+Includes the portal UI from 0.3.6-beta.1. These are test candidates; source configuration/TPM migration and native guest qualification limits below still apply. Close VirtuFold before updating and retain independent guest backups.
+
+## 0.3.6-beta.1 — test candidate
+
+- A hybrid cloud-console dashboard: calmer overview cards and icon tiles, with resource blades and command bars for VM management.
+- Guided VM import with a final review and navigation safeguards.
+- Powered-off snapshot creation, restore and deletion, with clear operation feedback.
+- Responsive dark, light and high-contrast themes.
+
+These candidate installers are for UI testing. They include initial standalone VirtualBox/Hyper-V/VMware disk imports; full source configuration, checkpoint-chain and TPM migration remain unsupported. Snapshot and guest-migration qualification limits still apply. Close VirtuFold before updating and keep independent backups of important guests. Existing published installers remain listed below.
+
 ## 0.3.5-beta.3
 
 - Linux browser consoles include **Wake display** and **Reconnect console**.

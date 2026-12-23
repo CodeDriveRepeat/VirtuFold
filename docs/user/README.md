@@ -7,3 +7,9 @@ Choose your language. Each guide follows the same illustrated workflows. Button 
 - [Español](es.md)
 - [Italiano](it.md)
 - [Deutsch](de.md)
+
+All five guides cover source selection, destination settings and review for VirtualBox/Hyper-V/VMware imports; powered-off snapshot creation, restore and deletion; supported formats, backend limits and recovery precautions.
+
+Workflow images are current rendered English UI examples using synthetic direct-QEMU resources and mocked APIs, not live guest or native migration/restore acceptance evidence. [Capture provenance](images/workflows/capture.json) records source file hashes, viewport and image hashes. Refresh with `node tests/capture-user-guides.mjs` from `apps/desktop` after installing Playwright Chromium. Legacy screenshots outside `images/workflows` are retained as historical native captures.
+
+Installers bundle this directory at `/opt/virtufold/help` on Linux, `<installation>/user` on Windows and `VirtuFold.app/Contents/Resources/user` on macOS. Candidate builds compare every packaged guide and screenshot byte-for-byte with the source tree.
