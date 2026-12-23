@@ -1,2 +1,2 @@
-*.sh text eol=lf
-*.md text eol=lf
+# Unified-diff context prefixes are patch data, not source indentation.
+native/patches/*.patch -whitespace
