@@ -11,7 +11,10 @@ if [[ "${CI:-}" == true && $(uname -m) == x86_64 ]]; then
   if brew list --versions python@3.14 >/dev/null 2>&1; then brew unlink python@3.14; fi
   for name in idle3 idle3.15 pip3 pip3.15 pydoc3 pydoc3.15 python3 python3.15 python3-config python3.15-config; do
     link="$prefix/bin/$name"
-    if [[ -L "$link" && "$(/usr/bin/python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$link")" == /Library/Frameworks/Python.framework/Versions/3.15/* ]]; then unlink "$link"; fi
+    if [[ -L "$link" && "$(/usr/bin/python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$link")" == /Library/Frameworks/Python.framework/Versions/3.15/* ]]; then
+      echo "Removing hosted-runner Python alias: $link"
+      unlink "$link"
+    fi
   done
 fi
 sources="$PWD/../../native/sources"
