@@ -12,10 +12,11 @@ test('Intel runner preparation removes conflicting Python links while preserving
  await writeFile(path.join(bin,'uname'),'#!/bin/sh\necho x86_64\n',{mode:0o700});
  const brew=path.join(bin,'brew');await writeFile(brew,'#!/bin/bash\ncase "$1" in\n--prefix) echo "$VIRTUFOLD_FIXTURE_PREFIX";;\nlist) echo "python@3.14 3.14.7";;\nunlink) echo "$2" >> "$VIRTUFOLD_FIXTURE_PREFIX/unlinked";;\n*) exit 2;;\nesac\n',{mode:0o700});
  const known=path.join(bin,'python3.15');await symlink('/Library/Frameworks/Python.framework/Versions/3.15/bin/python3.15',known);
+ const relative=path.join(bin,'pip3.15');await symlink(path.relative(bin,'/Library/Frameworks/Python.framework/Versions/3.15/bin/pip3.15'),relative);
  const other=path.join(bin,'pip3');await symlink('/unrelated/python/bin/pip3',other);
  const regular=path.join(bin,'python3.15-config');await writeFile(regular,'preserve');
  await run('bash',['-c',script],{env:{...process.env,PATH:bin+path.delimiter+process.env.PATH,VIRTUFOLD_FIXTURE_PREFIX:root,CI:'true'}});
- await assert.rejects(lstat(known),{code:'ENOENT'});assert((await lstat(other)).isSymbolicLink());assert.equal(await readFile(regular,'utf8'),'preserve');assert.equal((await readFile(path.join(root,'unlinked'),'utf8')).trim(),'python@3.14');
+ await assert.rejects(lstat(known),{code:'ENOENT'});await assert.rejects(lstat(relative),{code:'ENOENT'});assert((await lstat(other)).isSymbolicLink());assert.equal(await readFile(regular,'utf8'),'preserve');assert.equal((await readFile(path.join(root,'unlinked'),'utf8')).trim(),'python@3.14');
  await symlink('/Library/Frameworks/Python.framework/Versions/3.15/bin/python3.15',known);
  await run('bash',['-c',script],{env:{...process.env,PATH:bin+path.delimiter+process.env.PATH,VIRTUFOLD_FIXTURE_PREFIX:root,CI:'false'}});assert((await lstat(known)).isSymbolicLink());
 });
