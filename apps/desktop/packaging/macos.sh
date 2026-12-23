@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 [[ $(uname -s) == Darwin ]] || { echo "Build macOS packages on a Mac." >&2; exit 1; }
 [[ $(node -p process.versions.node) == 26.15.1 ]] || { echo "Use the pinned Node 26.15.1 runtime." >&2; exit 1; }
 test -s dist/THIRD_PARTY_NOTICES.txt && test -s dist/LICENSE && test -s dist/NOTICE
+sources="$PWD/../../native/sources"
 version=$(node -p 'JSON.parse(require("fs").readFileSync("package.json")).version')
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]] || { echo "Invalid package version" >&2; exit 1; }
 numeric_version=${version%%-*}
@@ -33,7 +34,7 @@ else
       mkdir "$2"
       tar xf "$2.tar" -C "$2" --strip-components=1
     }
-    unpack https://gitlab.freedesktop.org/slirp/libslirp/-/archive/v4.9.8/libslirp-v4.9.8.tar.gz slirp 8e6419aba575d9b35a188ae3c1f2c4ba5140469100823561122bd890e5b94bae
+    unpack "file://$sources/libslirp-4.9.8.tar.gz" slirp 8e6419aba575d9b35a188ae3c1f2c4ba5140469100823561122bd890e5b94bae
     unpack https://cairographics.org/releases/pixman-0.46.4.tar.gz pixman d09c44ebc3bd5bee7021c79f922fe8fb2fb57f7320f55e97ff9914d2346a591c
     for lib in slirp pixman; do
       meson setup "$lib-build" "$lib" --prefix="$prefix" --libdir=lib --buildtype=release --default-library=static
