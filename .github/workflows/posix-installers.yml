@@ -71,7 +71,7 @@ jobs:
       matrix:
         os: [macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 120 || 60 }}
     defaults:
       run:
         working-directory: apps/desktop
