@@ -185,3 +185,13 @@ Keep the workspace, state and lock file for future plans. Definition changes req
 See the [complete commands, supported resources and recovery limits](examples/README.md) and executable [network](examples/network-only/main.tf) and [VM/network](examples/network-vm/main.tf) examples.
 
 ![Use the terminal and OpenTofu](images/workflows/terminal.png)
+
+## 27. Deploy a complete two-VM lab
+
+Use **VirtuFold (QEMU)** on Linux, or the direct-QEMU backend on Windows/macOS. In the terminal selector choose **Two VMs: OS setup and checks (direct QEMU)**. Create `terraform.tfvars` with `ssh_public_key` (your public key only) and an available `accelerator`, then run init, validate, plan and apply as described above.
+
+This sample downloads a checksum-pinned Ubuntu image, creates `web` and `worker`, configures their OS/accounts and static lab networking with cloud-init, and waits for authenticated SSH and HTTP health checks. Worker readiness checks connectivity to web over the isolated lab subnet. Each guest also has its own outbound NAT management NIC. Readiness failure retains the VM and state for inspection. `tofu output lab` shows readiness and local SSH endpoints.
+
+Review and apply a destroy plan to remove this disposable lab; cloud-image guests shut down gracefully before deletion. Keep configuration, state and lock files. See the [full automated lab, prerequisites and recovery instructions](examples/README.md#fully-automated-two-vm-lab) and [executable configuration](examples/two-vm-lab/main.tf). Automated guest setup currently requires direct QEMU; the ISO example remains available on libvirt.
+
+![OpenTofu two-VM lab](images/workflows/automated-lab.png)

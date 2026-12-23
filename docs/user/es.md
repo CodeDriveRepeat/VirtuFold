@@ -185,3 +185,13 @@ Conserve el espacio de trabajo, el estado y el archivo de bloqueo para futuros p
 Consulte los [comandos, recursos admitidos y límites de recuperación](examples/README.md) y los ejemplos ejecutables de [red](examples/network-only/main.tf) y [VM/red](examples/network-vm/main.tf).
 
 ![Usar el terminal y OpenTofu](images/workflows/terminal.png)
+
+## 27. Desplegar un laboratorio completo con dos VM
+
+En Linux, usar **VirtuFold (QEMU)**; en Windows/macOS, el backend QEMU directo. En el terminal, elegir **Two VMs: OS setup and checks (direct QEMU)**. Crear `terraform.tfvars` con `ssh_public_key` (solo la clave pública) y un `accelerator` disponible; ejecutar init, validate, plan y apply.
+
+El ejemplo descarga una imagen Ubuntu con una suma de comprobación fijada, crea `web` y `worker` y configura el sistema, las cuentas y las direcciones estáticas con cloud-init. La comprobación exige SSH autenticado y HTTP; Worker verifica su conexión con Web por la subred aislada. Cada VM tiene además su propia conexión NAT de salida. Un fallo conserva la VM y su estado para inspección. `tofu output lab` muestra la disponibilidad y los puntos SSH locales.
+
+Revisar y aplicar un plan de destrucción; estas VM se apagan correctamente antes de borrarse. Conservar la configuración, el estado y el archivo de bloqueo. Consultar las [instrucciones y recuperación](examples/README.md#fully-automated-two-vm-lab) y la [configuración ejecutable](examples/two-vm-lab/main.tf). La configuración automática requiere actualmente QEMU directo; el ejemplo ISO sigue disponible con libvirt.
+
+![OpenTofu two-VM lab](images/workflows/automated-lab.png)

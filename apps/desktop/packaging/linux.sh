@@ -30,9 +30,7 @@ if [[ -n "${VIRTUFOLD_PACKAGE_RUNTIME:-}" ]]; then
   rmdir "$stage/debian"
 fi
 mkdir -p "$app/node_modules"
-cp -R node_modules/ws "$app/node_modules/ws"
-cp -R node_modules/node-pty "$app/node_modules/node-pty"
-cp -R node_modules/@xmldom "$app/node_modules/@xmldom"
+node scripts/stage-runtime.mjs "$app"
 rm -rf "$app/scripts/__pycache__"
 # Keep existing libvirt inventory as the default. The separate direct-QEMU
 # launcher uses its own persistent profiles; there is no implicit migration.

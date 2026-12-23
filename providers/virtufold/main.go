@@ -93,7 +93,7 @@ type vfProvider struct{}
 
 func (*vfProvider) Metadata(_ context.Context, _ provider.MetadataRequest, r *provider.MetadataResponse) {
 	r.TypeName = "virtufold"
-	r.Version = "0.1.1"
+	r.Version = "0.2.0"
 }
 func (*vfProvider) Schema(_ context.Context, _ provider.SchemaRequest, r *provider.SchemaResponse) {
 	r.Schema = ps.Schema{Description: "Local VirtuFold resources. Connection credentials are inherited from the owner-only terminal environment.", Attributes: map[string]ps.Attribute{}}
@@ -105,8 +105,11 @@ func (*vfProvider) Configure(_ context.Context, _ provider.ConfigureRequest, r *
 		return
 	}
 	r.ResourceData = c
+	r.DataSourceData = c
 }
-func (*vfProvider) DataSources(context.Context) []func() datasource.DataSource { return nil }
+func (*vfProvider) DataSources(context.Context) []func() datasource.DataSource {
+	return []func() datasource.DataSource{func() datasource.DataSource { return &guestSource{} }}
+}
 func (*vfProvider) Resources(context.Context) []func() resource.Resource {
 	return []func() resource.Resource{func() resource.Resource { return &vfResource{kind: "vm"} }, func() resource.Resource { return &vfResource{kind: "vnet"} }, func() resource.Resource { return &vfResource{kind: "subnet"} }}
 }
@@ -139,10 +142,10 @@ func (r *vfResource) Schema(_ context.Context, _ resource.SchemaRequest, s *reso
 		for field, limits := range map[string][2]int64{"cpu": {1, 16}, "ram_mib": {512, 32768}, "disk_gib": {1, 512}} {
 			fields[field] = rs.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.Between(limits[0], limits[1])}, PlanModifiers: []planmodifier.Int64{int64planmodifier.RequiresReplace()}}
 		}
-		fields["iso"] = stringField("Absolute installer ISO path on the VirtuFold host. Creates a stopped BIOS VM; OS installation remains a guest operation.")
+		cloudFields(fields)
 		fields["network_id"] = stringField("Subnet network_id, or an explicit backend network identifier.")
 		fields["accelerator"] = rs.StringAttribute{Optional: true, Computed: true, Default: stringdefault.StaticString("tcg"), Description: "Direct QEMU: tcg, kvm, hvf or whpx; ignored by libvirt.", Validators: []validator.String{stringvalidator.OneOf("tcg", "kvm", "hvf", "whpx")}, PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()}}
-		fields["power_state"] = rs.StringAttribute{Computed: true, Description: "Observed power state. Start/shutdown in the portal; destroy requires shutdown."}
+		fields["power_state"] = rs.StringAttribute{Computed: true, Description: "Observed power state. Set running to control power. Cloud-image guests shut down gracefully during destroy; ISO guests require prior shutdown."}
 	} else {
 		fields["cidr"] = stringField("IPv4 network CIDR. Backend containment/overlap checks apply.")
 		if r.kind == "subnet" {
@@ -156,7 +159,7 @@ func (r *vfResource) Schema(_ context.Context, _ resource.SchemaRequest, s *reso
 func (r *vfResource) fields() []string {
 	switch r.kind {
 	case "vm":
-		return []string{"name", "cpu", "ram_mib", "disk_gib", "iso", "network_id", "accelerator"}
+		return []string{"name", "cpu", "ram_mib", "disk_gib", "iso", "network_id", "accelerator", "image_url", "image_sha256", "ipv4_address"}
 	case "subnet":
 		return []string{"name", "cidr", "vnet_id", "mode"}
 	default:
@@ -210,11 +213,28 @@ func (r *vfResource) Create(ctx context.Context, q resource.CreateRequest, s *re
 			data["networkId"] = values["network_id"]
 		}
 		route = "/api/persistent-vms"
+		if values["image_url"] != "" {
+			if !host.Direct {
+				s.Diagnostics.AddError("Backend unavailable", "Automated OS setup currently requires the direct-QEMU backend.")
+				return
+			}
+			data["imageUrl"] = values["image_url"]
+			data["imageSha256"] = values["image_sha256"]
+			data["ipv4Address"] = values["ipv4_address"]
+			data["cloudInit"] = cloudValues(ctx, q.Plan, &s.Diagnostics)
+			if s.Diagnostics.HasError() {
+				return
+			}
+			route = "/api/persistent-vms/cloud"
+		}
 	} else {
 		data["cidr"] = values["cidr"]
 		if r.kind == "subnet" {
 			data["vnetId"] = values["vnet_id"]
 			data["mode"] = values["mode"]
+			if !host.Direct && values["mode"] == "isolated" {
+				data["mode"] = "internal"
+			}
 		}
 	}
 	var created struct {
@@ -234,7 +254,18 @@ func (r *vfResource) Create(ctx context.Context, q resource.CreateRequest, s *re
 	s.Diagnostics.Append(s.State.SetAttribute(ctx, path.Root("backend"), backend)...)
 	s.Diagnostics.Append(s.State.SetAttribute(ctx, path.Root("id"), created.ID)...)
 	if r.kind == "vm" {
-		s.Diagnostics.Append(s.State.SetAttribute(ctx, path.Root("power_state"), "shut off")...)
+		power := "shut off"
+		var running types.Bool
+		s.Diagnostics.Append(q.Plan.GetAttribute(ctx, path.Root("running"), &running)...)
+		if running.ValueBool() {
+			if err := r.c.power(ctx, created.ID, true); err != nil {
+				s.Diagnostics.AddError("VM created; start failed", err.Error())
+			} else {
+				power = "running"
+			}
+		}
+		s.Diagnostics.Append(s.State.SetAttribute(ctx, path.Root("power_state"), power)...)
+		s.Diagnostics.Append(s.State.SetAttribute(ctx, path.Root("running"), power == "running")...)
 	}
 	if r.kind == "subnet" {
 		network := created.NetworkID
@@ -311,6 +342,7 @@ func (r *vfResource) Read(ctx context.Context, q resource.ReadRequest, s *resour
 			}
 		}
 		if r.kind == "vm" {
+			s.Diagnostics.Append(s.State.SetAttribute(ctx, path.Root("running"), row["state"] == "running")...)
 			var direct bool
 			_ = json.Unmarshal(inventory["direct"], &direct)
 			var networks []map[string]any
@@ -319,7 +351,11 @@ func (r *vfResource) Read(ctx context.Context, q resource.ReadRequest, s *resour
 			if direct {
 				hardware, _ := row["hardware"].(map[string]any)
 				nics, _ := hardware["nics"].([]any)
-				if len(nics) != 1 {
+				expectedNics := 1
+				if row["provisioning"] != nil {
+					expectedNics = 2
+				}
+				if len(nics) != expectedNics {
 					s.Diagnostics.AddError("VM networking changed", "This provider manages one embedded NIC. Review the VM in the portal; state was retained.")
 					return
 				}
@@ -363,9 +399,6 @@ func (r *vfResource) Read(ctx context.Context, q resource.ReadRequest, s *resour
 	}
 	s.State.RemoveResource(ctx)
 }
-func (*vfResource) Update(_ context.Context, _ resource.UpdateRequest, s *resource.UpdateResponse) {
-	s.Diagnostics.AddError("Replacement required", "Definition changes require a reviewed replacement plan.")
-}
 func (r *vfResource) Delete(ctx context.Context, q resource.DeleteRequest, s *resource.DeleteResponse) {
 	var id types.String
 	s.Diagnostics.Append(q.State.GetAttribute(ctx, path.Root("id"), &id)...)
@@ -396,6 +429,23 @@ func (r *vfResource) Delete(ctx context.Context, q resource.DeleteRequest, s *re
 	route := "/api/host/remove-" + r.kind
 	var data any = map[string]string{"id": id.ValueString()}
 	if r.kind == "vm" {
+		var image types.String
+		s.Diagnostics.Append(q.State.GetAttribute(ctx, path.Root("image_url"), &image)...)
+		if !image.IsNull() && image.ValueString() != "" {
+			var rows []struct{ ID, State string }
+			if err := r.c.call(ctx, "GET", "/api/persistent-vms", nil, &rows); err != nil {
+				s.Diagnostics.AddError("Cannot inspect VM", err.Error())
+				return
+			}
+			for _, row := range rows {
+				if row.ID == id.ValueString() && row.State != "shut off" {
+					if err := r.c.power(ctx, id.ValueString(), false); err != nil {
+						s.Diagnostics.AddError("Shutdown failed; VM retained", err.Error())
+						return
+					}
+				}
+			}
+		}
 		route = "/api/persistent-vms/" + id.ValueString() + "/remove"
 		data = map[string]any{}
 	}

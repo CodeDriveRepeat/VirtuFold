@@ -10,7 +10,7 @@ const execute=promisify(execFile);
 import {WebSocketServer} from 'ws';
 import {operationError} from './capabilities.mjs';
 const tools=fileURLToPath(new URL('../tools/',import.meta.url));
-export const samples=['network-only','network-vm'];
+export const samples=['network-only','network-vm','two-vm-lab'];
 export function defaultWorkspace(base=homedir()){
  const current=path.join(base,'VirtuFold','Terminal'),legacy=path.join(base,'VirtuFold','CloudShell');
  return !existsSync(current)&&existsSync(legacy)?legacy:current;
@@ -28,7 +28,7 @@ export class CloudShell{
   if(this.sessions.size+this.tickets.size>=4)throw operationError('conflict','Close an existing terminal before opening another.');
   await mkdir(this.root,{recursive:true,mode:0o700});if((await lstat(this.root)).isSymbolicLink())throw Error('Terminal workspace cannot be a symlink.');
   let cwd=this.root;
-  if(workspace!==undefined){if(typeof workspace!=='string'||!(/^(network-only|network-vm)-[a-f0-9-]{36}$/.test(workspace)||workspace===''))throw Error('Invalid workspace');cwd=path.join(this.root,workspace);if(!(await lstat(cwd)).isDirectory()||(await lstat(cwd)).isSymbolicLink())throw Error('Invalid workspace directory');}
+  if(workspace!==undefined){if(typeof workspace!=='string'||!(/^(network-only|network-vm|two-vm-lab)-[a-f0-9-]{36}$/.test(workspace)||workspace===''))throw Error('Invalid workspace');cwd=path.join(this.root,workspace);if(!(await lstat(cwd)).isDirectory()||(await lstat(cwd)).isSymbolicLink())throw Error('Invalid workspace directory');}
   if(sample){cwd=path.join(this.root,sample+'-'+randomUUID());await mkdir(cwd,{mode:0o700});await cp(path.join(this.toolRoot,'examples',sample),cwd,{recursive:true,errorOnExist:false,force:false});await cp(path.join(this.toolRoot,'examples/README.md'),path.join(cwd,'README.md'),{errorOnExist:true,force:false});}
   const config=path.join(cwd,'.virtufold-tofurc');
   const mirror=path.join(this.toolRoot,'providers');

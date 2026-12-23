@@ -10,11 +10,11 @@ test('all translated guides have complete ordered workflows and valid local link
  let reference;
  for(const language of ['en','fr','es','it','de']){
   const file=new URL(language+'.md',docs),text=await readFile(file,'utf8');
-  assert.deepEqual([...text.matchAll(/^## (\d+)\./gm)].map(m=>Number(m[1])),Array.from({length:26},(_,i)=>i+1));
+  assert.deepEqual([...text.matchAll(/^## (\d+)\./gm)].map(m=>Number(m[1])),Array.from({length:27},(_,i)=>i+1));
   const images=[...text.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)].map(m=>m[1]);
   if(reference)assert.deepEqual(images,reference);else reference=images;
   for(const match of text.matchAll(/\]\(([^)]+)\)/g))if(!/^https?:/.test(match[1]))await readFile(new URL(match[1],file));
-  for(const name of ['import-source','import-destination','import-review','snapshots-create','snapshots-list','snapshots-restore','snapshots-delete','terminal'])assert(images.includes(`images/workflows/${name}.png`));
+  for(const name of ['import-source','import-destination','import-review','snapshots-create','snapshots-list','snapshots-restore','snapshots-delete','terminal','automated-lab'])assert(images.includes(`images/workflows/${name}.png`));
  }
  const capture=JSON.parse(await readFile(new URL('images/workflows/capture.json',docs),'utf8'));
  assert.equal(capture.apiMocked,true);assert.equal(capture.realHostMutations,false);assert.equal(capture.guestOsBooted,false);assert.equal(capture.credentialsCaptured,false);
