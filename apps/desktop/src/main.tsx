@@ -273,12 +273,12 @@ function App() {
                     ['Running VMs',host.machines.filter(m=>m.state==='running').length,Monitor,'Virtual Machines'],
                     ['Virtual networks',host.vnets?.length??host.networks.length,Network,'Virtual Networks'],
                     ['Attached disks',host.disks.filter(d=>d.kind==='disk').length,HardDrive,'Disks'],
-                  ] as const).map(([label,count,Icon,destination])=><button className="metric-card" key={label} onClick={()=>destination==='Virtual Machines'?openVM():go(destination)}><span><Icon size={18} aria-hidden="true"/>{label}<ArrowUpRight size={15} aria-hidden="true"/></span><strong>{capabilities?count:'—'}</strong><small>{capabilities?'View resources':'Waiting for host inventory'}</small></button>)}
+                  ] as const).map(([label,count,Icon,destination])=><button className="metric-card" key={label} onClick={()=>destination==='Virtual Machines'?openVM():go(destination)}><span><span className="metric-icon"><Icon size={18} aria-hidden="true"/></span>{label}<ArrowUpRight size={15} aria-hidden="true"/></span><strong>{capabilities?count:'—'}</strong><small>{capabilities?'View resources':'Waiting for host inventory'}</small></button>)}
                 </div>
-                <section className="lab-overview portal-panel">
+                <section className="lab-overview dashboard-grid">
 
-                  <div>
-                    <h2>Network topology</h2>
+                  <section className="dashboard-card" aria-labelledby="topology-title">
+                    <header className="dashboard-card-header"><span className="dashboard-icon"><Network size={20} aria-hidden="true"/></span><div><h2 id="topology-title">Network topology</h2><p>How your virtual machines connect</p></div></header>
                     {host.machines.some(m=>m.networks.length===0)&&<div className="branch"><b>Disconnected VMs</b><p>{host.machines.filter(m=>m.networks.length===0).map(m=>m.name+" ("+m.state+")").join(" · ")}</p></div>}
                     {host.networks.map((n) => (
                       <div className="branch" key={n.id}>
@@ -292,9 +292,9 @@ function App() {
                         </p>
                       </div>
                     ))}
-                  </div>
-                  <div className="lab-summary">
-                    <h2>Host summary</h2>
+                  </section>
+                  <section className="lab-summary dashboard-card" aria-labelledby="host-summary-title">
+                    <header className="dashboard-card-header"><span className="dashboard-icon"><Boxes size={20} aria-hidden="true"/></span><div><h2 id="host-summary-title">Host summary</h2><p>Resources on this workstation</p></div></header>
                     {pages.filter(([name])=>['Virtual Machines','Virtual Networks','Subnets','Disks','Images'].includes(name)).map(([p, Icon], i) => (
                       <button
                         key={p}
@@ -319,7 +319,7 @@ function App() {
                         </strong>
                       </button>
                     ))}
-                  </div>
+                  </section>
                 </section>
               </>
             )}
