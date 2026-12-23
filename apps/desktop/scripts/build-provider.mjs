@@ -1,8 +1,10 @@
+import {prepareTerminal} from './prepare-terminal.mjs';
 import {execFileSync} from 'node:child_process';
 import {mkdir,cp,readFile,writeFile,readdir,rm} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 const app=fileURLToPath(new URL('../',import.meta.url)),root=path.resolve(app,'../../'),source=path.join(root,'providers/virtufold'),tools=path.join(app,'tools');
+await prepareTerminal(app);
 const goos=process.platform==='win32'?'windows':process.platform==='darwin'?'darwin':'linux',arch=process.arch==='x64'?'amd64':process.arch==='arm64'?'arm64':null;
 if(!arch)throw Error('Unsupported provider architecture');
 const output=path.join(tools,'providers/registry.opentofu.org/codedriverepeat/virtufold/0.1.1',goos+'_'+arch);
