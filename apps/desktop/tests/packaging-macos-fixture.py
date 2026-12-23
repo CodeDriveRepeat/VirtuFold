@@ -1,6 +1,9 @@
 """Linux command fixtures for staging only; NOT native macOS qualification."""
-import os, shutil, subprocess, tempfile
+import hashlib, os, shutil, subprocess, tempfile
 from pathlib import Path
+
+source = Path(__file__).resolve().parents[3] / 'native/sources/libslirp-4.9.8.tar.gz'
+assert hashlib.sha256(source.read_bytes()).hexdigest() == '8e6419aba575d9b35a188ae3c1f2c4ba5140469100823561122bd890e5b94bae', 'Pinned libslirp archive differs'
 
 with tempfile.TemporaryDirectory(prefix='virtufold-macos-fixture-') as temporary:
     root = Path(temporary)
