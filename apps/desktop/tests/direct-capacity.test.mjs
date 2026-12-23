@@ -4,7 +4,7 @@ import os from 'node:os';
 import childProcess from 'node:child_process';
 import {promisify} from 'node:util';
 import {syncBuiltinESMExports} from 'node:module';
-import {mkdtemp,mkdir,writeFile,readFile,readdir,rm} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,readFile,readdir,rm,rmdir} from 'node:fs/promises';
 import path from 'node:path';
 
 test('configuration ignores its own lock but additional disks and snapshot copies honor reserve',async t=>{
@@ -22,6 +22,11 @@ test('configuration ignores its own lock but additional disks and snapshot copie
  await saveReserve({memoryMiB:512,cpuThreads:0,diskGiB:1});
  const hardware={version:1,controller:'virtio',display:'VGA',bootOrder:'c',nics:[],disks:[],externalDisks:[]};
  await direct('configure',id,{cpu:1,ram:512,hardware});assert.equal((await direct('list'))[0].state,'shut off');
+ await mkdir(path.join(home,'.nics.lock'));
+ try{
+  for(const [action,data] of [['snapshot-create',{name:'Concurrent copy'}],['mount',{iso:path.join(root,'not-opened.iso')}]])await assert.rejects(direct(action,id,data),/Another manager is changing network interfaces/);
+ }finally{await rmdir(path.join(home,'.nics.lock'));}
+ assert.equal((await readdir(dir)).includes('running.lock'),false);
  const capacity=await hostCapacity({storagePath:home,machines:await direct('list')});assert.ok(capacity.storage.committedBytes>0,'sparse root disk growth consumes the budget');
  const before=await readFile(path.join(dir,'machine.json'),'utf8');await saveReserve({memoryMiB:512,cpuThreads:0,diskGiB:1048576});
  await assert.rejects(direct('configure',id,{cpu:1,ram:512,hardware:{...hardware,disks:[{id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',size:1}]}}),error=>error.preflight?.ready===false);

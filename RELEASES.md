@@ -2,6 +2,12 @@
 
 [Download installers](https://github.com/CodeDriveRepeat/VirtuFold/releases)
 
+## 0.3.8-beta.3 — host reserves and deployment preflight (candidate)
+
+- Configurable CPU, memory and VM-storage reserve with dashboard budgets.
+- Provider 0.3.0 checks the complete two-VM lab before deployment; mutation checks run again before allocation and start.
+- Sparse disk growth, snapshot copies and ISO mounts participate in resource admission. Independent source/regression retesting covered all six review findings. Live stress and native installer qualification are tracked separately; these checks do not enforce OS resource reservations.
+
 ## 0.3.8-beta.2 — bundled OpenTofu and automatic Ubuntu LTS (unreleased)
 
 - Includes OpenTofu 1.13.13+virtufold.1 with security dependency updates, license notices and complete corresponding source. The terminal uses the bundled copy without changing the global PATH.
