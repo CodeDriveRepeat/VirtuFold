@@ -8,6 +8,8 @@ Sous Linux, choisissez **VirtuFold (QEMU)** pour les écrans de matériel et ré
 
 Les captures montrent l’interface anglaise actuelle avec des ressources fictives sur le moteur QEMU direct. Elles ne montrent pas un invité en cours d’exécution et ne prouvent pas la qualification native des migrations ou restaurations. Les contrôles peuvent varier selon l’hôte.
 
+La version **0.3.8-beta.3** inclut le terminal local, OpenTofu et la configuration automatique du laboratoire Ubuntu LTS. **Lab Overview → Host capacity** affiche les ressources disponibles pour le déploiement. Dans **Settings → Minimum host reserve**, les valeurs par défaut sont **2048 MiB de RAM, 0 processeur logique et 5 GiB de disque**. Adaptez-les à votre hôte avant le déploiement.
+
 ## 1. Ouvrir VirtuFold
 
 Ouvrez VirtuFold depuis le menu Démarrer Windows, le menu des applications Linux ou Applications sur macOS. **Lab Overview** affiche vos ressources. **Refresh host** actualise l’affichage.

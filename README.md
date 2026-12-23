@@ -8,13 +8,13 @@ Run and manage virtual machines on your own computer using an interface inspired
 
 Choose the installer for your computer from the release’s **Assets** list:
 
-Choose [Linux 0.3.5-beta.3](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.5-beta.3), [Windows 0.3.5-beta.2](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.5-beta.2), or [Apple Silicon 0.3.5-beta.1](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.5-beta.1).
+The latest beta is [VirtuFold 0.3.8-beta.3](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.8-beta.3).
 
 | Your computer | Installer |
 | --- | --- |
 | Windows x64 | `Windows-x64.exe` |
 | Debian/Ubuntu Linux x64 | `amd64.deb` |
-| Intel Mac | Not included in this release |
+| Intel Mac | See release Assets for availability |
 | Apple Silicon Mac | `macOS-arm64.pkg` |
 
 Download only platforms listed in that release. Apple Silicon currently runs x86-64 guests using slower software emulation. Windows 11 requires the supported Windows x64 runtime. Packages may be unsigned; use only downloads you trust.
@@ -29,6 +29,8 @@ Download only platforms listed in that release. Apple Silicon currently runs x86
 - Change supported CPU, memory, display, disks, boot order and network settings while a VM is shut down.
 - Organize local virtual networks, subnets, network interfaces and data disks.
 - Download popular OS installers or use an ISO you already have.
+- Use the local terminal and bundled OpenTofu to deploy VM/network configurations, including an automated two-VM Ubuntu lab.
+- Check host deployment budgets on the dashboard and configure CPU, memory and disk headroom in Settings.
 - Create Windows guests with UEFI and persistent TPM state where the installed runtime supports them. Windows 11 requires its supported Secure Boot and TPM configuration.
 
 ![VirtuFold virtual machine workspace](docs/user/images/workflows/vm-overview.png)
