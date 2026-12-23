@@ -18,9 +18,8 @@ try {
   New-Item -ItemType Directory "$payload/qemu", "$stage/output" | Out-Null
   Copy-Item -Recurse dist,scripts,tools,../../docs/user $payload
   New-Item -ItemType Directory "$payload/node_modules" | Out-Null
-  Copy-Item -Recurse node_modules/ws "$payload/node_modules/ws"
-  Copy-Item -Recurse node_modules/node-pty "$payload/node_modules/node-pty"
-  Copy-Item -Recurse node_modules/@xmldom "$payload/node_modules/@xmldom"
+  & node scripts/stage-runtime.mjs $payload
+  if ($LASTEXITCODE -ne 0) { throw 'Runtime dependency staging failed' }
   $cache = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../.native-build'))
   if (!$RuntimeDirectory) { $RuntimeDirectory = $env:VIRTUFOLD_PACKAGE_RUNTIME }
   if (!$RuntimeDirectory) { throw 'Provide -RuntimeDirectory (or VIRTUFOLD_PACKAGE_RUNTIME) pointing to a complete native TPM runtime produced by native/build/stage-windows.mjs. Stock QEMU is not a substitute.' }

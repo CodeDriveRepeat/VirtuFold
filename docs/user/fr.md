@@ -185,3 +185,13 @@ Conservez le dossier, l’état et le fichier de verrouillage pour les prochains
 Consultez les [commandes, ressources et limites de récupération](examples/README.md) et les exemples exécutables [réseau](examples/network-only/main.tf) et [VM/réseau](examples/network-vm/main.tf).
 
 ![Utiliser le terminal et OpenTofu](images/workflows/terminal.png)
+
+## 27. Déployer un laboratoire complet de deux VM
+
+Sous Linux, utiliser **VirtuFold (QEMU)** ; sous Windows/macOS, utiliser le moteur QEMU direct. Dans le terminal, choisir **Two VMs: OS setup and checks (direct QEMU)**. Renseigner `ssh_public_key` (uniquement la clé publique) et un `accelerator` disponible dans `terraform.tfvars`, puis exécuter init, validate, plan et apply.
+
+L’exemple télécharge une image Ubuntu avec une somme de contrôle fixée, crée `web` et `worker`, puis configure le système, les comptes et les adresses statiques avec cloud-init. Les contrôles exigent SSH authentifié et HTTP ; Worker vérifie sa connexion à Web sur le sous-réseau isolé. Chaque VM dispose aussi de sa propre connexion NAT sortante. Un échec conserve la VM et son état pour inspection. `tofu output lab` affiche la disponibilité et les points d’accès SSH locaux.
+
+Examiner puis appliquer un plan de destruction ; ces VM s’arrêtent proprement avant suppression. Conserver la configuration, l’état et le fichier de verrouillage. Voir les [instructions et la récupération](examples/README.md#fully-automated-two-vm-lab) et la [configuration exécutable](examples/two-vm-lab/main.tf). L’installation automatique exige actuellement QEMU direct ; l’exemple ISO reste disponible avec libvirt.
+
+![OpenTofu two-VM lab](images/workflows/automated-lab.png)

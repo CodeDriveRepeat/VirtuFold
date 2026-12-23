@@ -471,7 +471,7 @@ function App() {
           </fieldset>
         </section>
       </main>
-      {shellOpen&&<CloudShell backend={capabilities?.label??'Local host'} close={()=>setShellOpen(false)} refresh={refresh}/>}
+      {shellOpen&&<CloudShell automatedGuests={Boolean(capabilities?.operations.vm.includes("create-cloud"))} backend={capabilities?.label??'Local host'} close={()=>setShellOpen(false)} refresh={refresh}/>}
     </div>
   );
 }

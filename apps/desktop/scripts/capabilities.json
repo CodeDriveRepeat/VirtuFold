@@ -94,7 +94,9 @@
         "snapshots",
         "snapshot-create",
         "snapshot-restore",
-        "snapshot-delete"
+        "snapshot-delete",
+        "create-cloud",
+        "cloud-ready"
       ],
       "host": [
         "inventory",
