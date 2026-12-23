@@ -14,6 +14,8 @@ Open VirtuFold from the Windows Start menu, Linux application menu or macOS Appl
 
 ![Open VirtuFold](images/workflows/lab-overview.png)
 
+See [host capacity and minimum reserve](host-reserve.md) before allocating more VMs.
+
 ## 2. Choose or download an ISO
 
 Open **Images → Find latest releases**, choose an OS and select **Download**. Wait until **Use ISO** appears. You can also select **Browse** or **Use existing ISO** during VM creation. Windows paths start from your Downloads folder.

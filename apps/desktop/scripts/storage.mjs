@@ -1,3 +1,4 @@
+import {requireCapacity} from './host-capacity.mjs';
 import {readFile,writeFile,rename,mkdir,open,unlink} from 'node:fs/promises';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -25,6 +26,7 @@ export async function changeStorage(home,binary,action,data,machines){
  let rows=await readStorage(home);
  if(action==='disk'){
   if(!Number.isInteger(data.size)||data.size<1||data.size>512)throw Error('Choose a disk size from 1 to 512 GiB.');
+  await requireCapacity({storagePath:home,machines},{size:data.size});
   const id=randomUUID(),disk={id,name:'virtufold-data-'+id+'.qcow2',size:data.size},file=diskFile(home,id);
   await mkdir(path.dirname(file),{recursive:true,mode:0o700});const reserved=await open(file,'wx');await reserved.close();
   try{

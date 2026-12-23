@@ -1,3 +1,4 @@
+import {hostCapacity,requireCapacity} from './host-capacity.mjs';
 import {cloudImage,copyCloudImage} from './cloud-images.mjs';
 import {cloudConfig,provisionSeed,waitForGuest} from './cloud-provisioning.mjs';
 import {readImport,convertImport} from './vm-import.mjs';
@@ -76,6 +77,7 @@ async function list(){
  return rows;
 }
 async function launch(row,dir){
+ await requireCapacity({storagePath:home,machines:await list()},{cpu:row.cpu,ram:row.ram});
  if(row.provisioning){
   for(const name of ['cloud-init.iso','provisioning-key.json'])if(!(await lstat(path.join(dir,name))).isFile())throw Error('Restore the VM provisioning files before starting; keys are not regenerated.');
   if(row.hardware.nics.length!==2||row.hardware.nics[0].mac!==row.provisioning.labMac||row.hardware.nics[1].mac!==row.provisioning.managementMac||row.hardware.nics[1].network!=='Internet (NAT)')throw Error('Cloud-initialized networking no longer matches its owned configuration.');
@@ -114,7 +116,7 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
   const nics=action==='attach-nic'?[...row.hardware.nics,{id,resourceId:id,model,network,mac}]:row.hardware.nics.filter(n=>n.resourceId!==id);
   return direct('configure',row.id,{cpu:row.cpu,ram:row.ram,rdpPort:row.rdpPort,hardware:{...row.hardware,nics}});
  }
- if(['disk','remove-disk'].includes(action))return changeStorage(home,binary('qemu-img'),action,data,rows);
+ if(['disk','remove-disk'].includes(action))return withNicRegistry(home,async()=>changeStorage(home,binary('qemu-img'),action,data,await list()));
  if(['attach','detach'].includes(action)){
   const disk=(await readStorage(home)).find(d=>d.name===data.name);if(!disk)throw Error('Unknown independent disk');
   const row=rows.find(m=>m.id===data.id);if(!row)throw Error('Unknown VM');
@@ -164,10 +166,11 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
   const connectivity=modes.map(name=>({id:name,name,active:true,managed:false,mode:name==='Offline'?'Disconnected NIC':'Per-VM user-mode NAT (not a shared LAN)',nic:'',ranges:[]}));
   const networkInterfaces=(await readNics(home)).map(n=>({...n,attachments:nicAttachments(rows,n.id).map(vm=>({id:vm.id,name:vm.name,state:vm.state}))}));
   const [nativeTpm,requirements,firmwareStatus,accelerators]=await Promise.all([nativeTpmStatus(runtime,qemu),guestRequirements(qemu),firmwareDependencies(runtime),probe(qemu,firmware)]);
-  return {direct:true,bridgePrerequisites,networkInterfaces,rdpClient:rdpClientStatus(),nativeTpm,guestRequirements:requirements,vnets,subnets,sharedNetworks,firmware:firmwareStatus,capabilities:{...contracts.direct,consoleMode:process.platform==='win32'?'native':'browser'},machines:rows,networks:[...networkRows,...connectivity],networkModes:[...modes,...sharedNetworks.map(n=>'shared:'+n.id)],accelerators,nics:[],volumes,disks};
+  return {capacity:await hostCapacity({storagePath:home,machines:rows}),direct:true,bridgePrerequisites,networkInterfaces,rdpClient:rdpClientStatus(),nativeTpm,guestRequirements:requirements,vnets,subnets,sharedNetworks,firmware:firmwareStatus,capabilities:{...contracts.direct,consoleMode:process.platform==='win32'?'native':'browser'},machines:rows,networks:[...networkRows,...connectivity],networkModes:[...modes,...sharedNetworks.map(n=>'shared:'+n.id)],accelerators,nics:[],volumes,disks};
  }
  if(action==='create'||action==='import'||action==='create-cloud'){
   return await withNicRegistry(home,async()=>{
+  const rows=await list();
   let cloud;
   if(action==='create-cloud'){
    const selected=(await readNetworks(home)).find(n=>'shared:'+n.id===data.network);
@@ -187,6 +190,7 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
   validate({...data,guestProfile:'linux-bios'});
   if(guestProfile==='windows10-uefi' && (data.ram<2048 || data.size<32))throw Error('Windows UEFI guests require at least 2048 MiB RAM and a 32 GiB disk.');
   if(windows11)validateWindows11(data);
+  await requireCapacity({storagePath:home,machines:rows},{cpu:data.cpu,ram:data.ram,size:data.size*(cloud||imported?2:1)+(data.hardware?.disks??[]).reduce((sum,disk)=>sum+disk.size,0),extraBytes:!cloud&&!imported?(await lstat(data.iso)).size:0});
   const rdpPort=validateRdpPort(data.rdpPort??null);
 
   const dependencies=windows?(secureBoot?await protectedFirmwareDependencies(runtime,qemu):await firmwareDependencies(runtime)):null;
@@ -247,7 +251,7 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
   if(!row.provisioning)throw operationError('unsupported','This VM was not provisioned with cloud-init.');
   return waitForGuest({directory:dir,id,provisioning:row.provisioning,check:async()=>{const found=(await list()).find(vm=>vm.id===id);if(!found||found.error)throw Error('VM ownership is unresolved');return found;},endpoint:async current=>({host:'127.0.0.1',port:current.sshPort}),timeout:data.timeoutSeconds,httpUrl:data.httpUrl,httpContains:data.httpContains,signal:data.signal});
  }
- if(action==='snapshots'||action.startsWith('snapshot-'))return directSnapshots(home,row,action,data);
+ if(action==='snapshots'||action.startsWith('snapshot-'))return directSnapshots(home,row,action,data,rows);
  if(row.state!=='shut off'){
    if(row.state!=='running'||!['shutdown','reboot','console','rdp','remote-console'].includes(action))throw operationError('conflict','Shut down the VM first');
    if(action==='remote-console')return contact(dir,id,'remote-console',row.generation);
@@ -259,7 +263,7 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
     try{await contact(dir,id,action,row.generation);}
     catch(error){if(action==='console'&&error.outcome==='unsupported'&&process.platform==='win32')await openExistingConsole(id);else throw error;}
    }
- }else if(action==='start')await launch(row,dir);
+ }else if(action==='start')await withNicRegistry(home,async()=>{const current=(await list()).find(vm=>vm.id===id);if(!current||current.state!=='shut off'||current.error)throw operationError('conflict','VM is busy or ownership is unresolved.');await launch(current,dir);});
  else if(action==='configure'||action==='mount'||action==='eject'||action==='remove'){
    const lock=path.join(dir,'running.lock');
    await mkdir(lock);
@@ -269,6 +273,7 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
    const profile=JSON.parse(await readFile(path.join(dir,'machine.json'),'utf8'));
    if(action==='mount'){
     validate({...row,iso:data.iso,guestProfile:'linux-bios'});
+    await requireCapacity({storagePath:home,machines:rows},{extraBytes:(await lstat(data.iso)).size});
     const staging=path.join(dir,'installer.new.iso');
     try {
      await copyFile(data.iso,staging);
@@ -305,6 +310,7 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
      const previous=ownedDisks.find(d=>d.id===disk.id);
      if(previous && previous.size!==disk.size)throw Error('Existing disks cannot be resized here; detach and retain the disk or create a new disk.');
     }
+    await requireCapacity({storagePath:home,machines:(await list()).map(vm=>vm.id===id?row:vm)},{cpu:data.cpu,ram:data.ram,size:hardware.disks.filter(d=>!ownedDisks.some(old=>old.id===d.id)).reduce((sum,d)=>sum+d.size,0)});
     const created=[];
     try {
      for(const disk of hardware.disks.filter(d=>!ownedDisks.some(old=>old.id===d.id))){

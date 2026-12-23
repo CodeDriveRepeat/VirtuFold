@@ -14,6 +14,8 @@ VirtuFold im Windows-Startmenü, Linux-Anwendungsmenü oder macOS-Ordner Program
 
 ![VirtuFold öffnen](images/workflows/lab-overview.png)
 
+Vor weiteren VMs: [Host-Kapazität und Mindestreserve](host-reserve.md) prüfen (englische Anleitung).
+
 ## 2. ISO auswählen oder herunterladen
 
 **Images → Find latest releases** öffnen, Betriebssystem und **Download** wählen. Auf **Use ISO** warten. Bei der VM-Erstellung sind auch **Browse** und **Use existing ISO** verfügbar. Der Windows-Beispielpfad nutzt Downloads.

@@ -14,6 +14,8 @@ Abra VirtuFold desde Inicio en Windows, el menú de aplicaciones de Linux o Apli
 
 ![Abrir VirtuFold](images/workflows/lab-overview.png)
 
+Consulte [la capacidad y la reserva mínima del host](host-reserve.md) antes de crear más VM (guía en inglés).
+
 ## 2. Elegir o descargar una ISO
 
 Abra **Images → Find latest releases**, elija un sistema y **Download**. Espere a que aparezca **Use ISO**. También puede usar **Browse** o **Use existing ISO** al crear la VM. En Windows, la ruta de ejemplo usa su carpeta Downloads.

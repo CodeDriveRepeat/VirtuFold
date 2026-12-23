@@ -1,3 +1,4 @@
+import {requireCapacity,libvirtMachines} from './host-capacity.mjs';
 import {libvirtSnapshots} from './libvirt-snapshots.mjs';
 import {readImport,convertImport} from './vm-import.mjs';
 import {mkdtemp,rm} from 'node:fs/promises';
@@ -92,6 +93,7 @@ async function create(config, vir, registry, imported=null) {
     if(typeof network!=="string" || !lines(await vir("net-list", "--name")).includes(network))
       throw operationError('conflict',"Choose an active network explicitly.");
   }
+  await requireCapacity({vir,machines:await libvirtMachines(vir)},{cpu,ram,size,extraBytes:bytes??0});
   const id = randomUUID();
   const manifest = path.join(registry, id + ".json");
   const definition = path.join(registry, id + ".xml");
@@ -171,6 +173,8 @@ export async function persistentVMs(action, id, data, vir, options = {}) {
     if(candidate.guestProfile!=='linux-bios')throw operationError('unsupported','The libvirt import backend currently supports BIOS guests; select VirtuFold (QEMU) for UEFI disk imports.');
     if(candidate.controller==='ide')throw operationError('unsupported','The libvirt Q35 profile requires SATA or VirtIO. Use VirtuFold (QEMU) for IDE imports.');
     validate({...data,...candidate,iso:'/unused.iso'});
+    await requireCapacity({vir,machines:await libvirtMachines(vir)},{cpu:candidate.cpu,ram:candidate.ram,size:candidate.size});
+    await requireCapacity({storagePath:tmpdir(),machines:[]},{size:candidate.size});
     const directory=await mkdtemp(path.join(tmpdir(),'virtufold-import-'));
     try{
       const converted=path.join(directory,'disk.qcow2');await convertImport(candidate,converted,'/usr/bin/qemu-img');
@@ -250,6 +254,7 @@ export async function persistentVMs(action, id, data, vir, options = {}) {
   if(action==='snapshots'||action.startsWith('snapshot-'))return libvirtSnapshots(action,row,data,vir,storageCheck);
   if (['configure','mount','configure-console'].includes(action)) {
     if (row.state !== 'shut off') throw operationError('conflict', 'Shut down the VM first.');
+    if(action==='configure')await requireCapacity({vir,machines:await libvirtMachines(vir)},{cpu:data.cpu,ram:data.ram});
     return vmSettings({...data,id,action});
   }
   if (action === "console") {
@@ -263,6 +268,7 @@ export async function persistentVMs(action, id, data, vir, options = {}) {
     );
     viewer.unref();
   } else if (["start", "shutdown", "reboot"].includes(action)) {
+    if(action==='start'){if(!Number.isSafeInteger(row.cpu)||row.cpu<1||!Number.isSafeInteger(row.ram)||row.ram<1)throw operationError('conflict','VM CPU and memory measurements are unavailable. Refresh inventory before starting.');await requireCapacity({vir,machines:await libvirtMachines(vir)},{cpu:row.cpu,ram:row.ram});}
     await vir(action, id);
   } else {
     if (row.state !== "shut off") throw operationError("conflict","Shut down the VM first.");
