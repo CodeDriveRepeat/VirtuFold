@@ -4,6 +4,7 @@ import {RemoteConsoles} from './remote-console.mjs';
 import {IsoChooser} from './iso-chooser.mjs';
 import {hostDefaults} from './host-defaults.mjs';
 import {operationQueue,vmKeys} from './operations.mjs';
+import {requestReplay} from './request-replay.mjs';
 import {contracts,requireOperation,failure,failureStatus} from './capabilities.mjs';
 import {direct} from './direct.mjs';
 import {OsLibrary} from './os-library.mjs';
@@ -39,6 +40,7 @@ async function virsh(...args) {
 }
 const capabilities=native?contracts.direct:contracts.libvirt;
 const mutate = operationQueue();
+const replay = requestReplay();
 const osLibrary=new OsLibrary();
 const isoChooser=new IsoChooser();
 const consoles=new RemoteConsoles({origin,ownerKey:token,sshPrerequisite:sshServerPrerequisite(),describe:id=>native?direct('remote-console',id):describeLibvirtConsole(id),connectEndpoint:connectLibvirtConsole});
@@ -110,20 +112,21 @@ const server = http.createServer(async (req, res) => {
     }
     if(native){
       if(req.method==='GET'){
-        if(req.url==='/api/session')return json(200,{token});
+        if(req.url==='/api/session'){res.setHeader('X-VirtuFold-Replay','native-resources-v1');return json(200,{token});}
         if(req.url==='/api/host/inventory')return json(200,await direct('inventory'));
         if(req.url==='/api/persistent-vms')return json(200,await direct('list'));
       }
       const networkRoute=req.url.match(/^\/api\/host\/(network|remove-network|vnet|remove-vnet|subnet|remove-subnet|disk|attach|detach|remove-disk|nic|update-nic|remove-nic|attach-nic|detach-nic)$/);
       const route=req.url.match(/^\/api\/(?:persistent-vms|vms)\/([a-f0-9-]{36})\/(start|shutdown|reboot|console|configure|rdp|mount|eject|remove)$/);
-      if(req.method==='POST' && (route||networkRoute||req.url==='/api/persistent-vms') && req.headers['x-virtufold-token']===token){
+      if(req.method==='POST' && (route||networkRoute||req.url==='/api/persistent-vms')){
+        if(req.headers['x-virtufold-token']!==token)return json(403,{error:'Invalid request token'});
         let body='';
         req.setEncoding('utf8');
         for await(const chunk of req){body+=chunk;if(body.length>8192)return json(413,{error:'Request too large'})}
         const action=networkRoute?.[1]||route?.[2]||'create';
         requireOperation(capabilities,networkRoute?'host':'vm',action);
         const data=JSON.parse(body||'{}');
-        return json(200,await mutate(()=>direct(action,route?.[1],data), ...vmKeys(action,route?.[1]||(['attach','detach','attach-nic','detach-nic'].includes(action)?data.id:undefined))), ['start','shutdown','reboot'].includes(action)?'pending':'succeeded');
+        return json(200,await replay(req.headers['x-virtufold-request'],req.url,body,()=>mutate(()=>direct(action,route?.[1],data), ...vmKeys(action,route?.[1]||(['attach','detach','attach-nic','detach-nic'].includes(action)?data.id:undefined)))), ['start','shutdown','reboot'].includes(action)?'pending':'succeeded');
       }
       if(req.url.startsWith('/api/'))return json(405,{error:'Unavailable on this backend'});
     }
