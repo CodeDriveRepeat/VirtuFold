@@ -1,3 +1,4 @@
+import {CloudShell} from './CloudShell';
 import {ConsoleViewer} from './RemoteConsole';
 import {TemporaryVMs} from './TemporaryVMs';
 import {IsoChooser} from './IsoChooser';
@@ -22,6 +23,7 @@ import {
   RefreshCw,
   ChevronRight,
   Settings,
+  SquareTerminal,
   Sun,
   SunMoon,
 } from "lucide-react";
@@ -126,6 +128,7 @@ const empty: Host = {
   nics: [],
 };
 function App() {
+  const [shellOpen,setShellOpen]=useState(false);
   const [page, go] = useState<Page>("Lab Overview");
   const [vmEntry,setVmEntry]=useState({view:'list',revision:0});
   const [vmWorkflowBusy,setVmWorkflowBusy]=useState(false);
@@ -243,6 +246,7 @@ function App() {
         <header className="topbar">
           <nav className="breadcrumbs" aria-label="Workspace breadcrumb"><button disabled={vmWorkflowBusy} onClick={()=>navigate('Lab Overview')}>Local workstation</button><ChevronRight size={14} aria-hidden="true"/><span aria-current="page">{page}</span></nav>
           <div className="top-actions">
+            <button className="secondary-button" id="open-cloud-shell" aria-expanded={shellOpen} onClick={()=>setShellOpen(true)}><SquareTerminal size={14} aria-hidden="true"/> Open terminal</button>
             <button className="secondary-button" onClick={refresh}>
               <RefreshCw size={14} aria-hidden="true"/> Refresh host
             </button>
@@ -467,6 +471,7 @@ function App() {
           </fieldset>
         </section>
       </main>
+      {shellOpen&&<CloudShell backend={capabilities?.label??'Local host'} close={()=>setShellOpen(false)} refresh={refresh}/>}
     </div>
   );
 }

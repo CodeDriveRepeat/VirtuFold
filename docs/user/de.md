@@ -173,3 +173,15 @@ Das Entfernen einer direkten QEMU-VM löscht auch deren lokale Snapshots. Bei li
 Unter **Settings** **Dark**, **Light** oder **High contrast** wählen oder die Designschaltfläche oben verwenden.
 
 ![Darstellung ändern](images/workflows/appearance.png)
+
+## 26. Cloud Shell und OpenTofu verwenden
+
+OpenTofu auf dem Host installieren und VirtuFold neu starten, damit `tofu` im PATH liegt. **Open terminal**, eine **Sample configuration** und **Start terminal** wählen. Dies ist eine echte Host-Shell unter Ihrem Benutzerkonto mit Zugriff auf Dateien und Programme. Jedes Beispiel wird in einen neuen dauerhaften Arbeitsordner kopiert; vorhandene Labore werden nicht überschrieben.
+
+Für eine VM eine `terraform.tfvars` mit absolutem `iso_path` und verfügbarem `accelerator` erstellen. `tofu init`, `tofu validate` und `tofu plan -out=lab.plan` ausführen, den Plan prüfen und `tofu apply lab.plan` starten. **Refresh resources** aktualisiert das Portal; während der Verbindung geschieht dies auch regelmäßig. Die erstellte BIOS-VM im Portal starten und ihr Betriebssystem installieren.
+
+Arbeitsordner, Zustand und Sperrdatei für spätere Pläne behalten. Definitionsänderungen erfordern Ersatz; das VM-Beispiel verwendet `prevent_destroy`. Zum Entfernen eines entbehrlichen Labors die VM herunterfahren, diesen Schutz ausdrücklich entfernen, einen Zerstörungsplan prüfen und anwenden. VM-eigene Daten werden endgültig gelöscht. Das Schließen der Shell kann Befehle unterbrechen; vor einem erneuten Versuch Inventar und Zustand prüfen. Das Terminal ist nur für den Eigentümer verfügbar, nicht über Gast-Anzeigelinks.
+
+Siehe [Befehle, unterstützte Ressourcen und Wiederherstellungsgrenzen](examples/README.md) sowie ausführbare Beispiele für [Netzwerk](examples/network-only/main.tf) und [VM/Netzwerk](examples/network-vm/main.tf).
+
+![Cloud Shell und OpenTofu verwenden](images/workflows/cloud-shell.png)

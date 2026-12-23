@@ -16,9 +16,10 @@ New-Item -ItemType Directory $stage | Out-Null
 try {
   $payload = Join-Path $stage 'payload'
   New-Item -ItemType Directory "$payload/qemu", "$stage/output" | Out-Null
-  Copy-Item -Recurse dist,scripts,../../docs/user $payload
+  Copy-Item -Recurse dist,scripts,tools,../../docs/user $payload
   New-Item -ItemType Directory "$payload/node_modules" | Out-Null
   Copy-Item -Recurse node_modules/ws "$payload/node_modules/ws"
+  Copy-Item -Recurse node_modules/node-pty "$payload/node_modules/node-pty"
   Copy-Item -Recurse node_modules/@xmldom "$payload/node_modules/@xmldom"
   $cache = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../.native-build'))
   if (!$RuntimeDirectory) { $RuntimeDirectory = $env:VIRTUFOLD_PACKAGE_RUNTIME }
@@ -51,6 +52,8 @@ try {
   if ($LASTEXITCODE -ne 0 -or $imageIdentity -notmatch '^qemu-img version 11\.2\.0\b') { throw 'qemu-img version differs from the current pinned native runtime' }
   Write-Output $qemuIdentity
   Write-Output $imageIdentity
+  & "$payload/node.exe" tests/packaged-shell.mjs $payload
+  if ($LASTEXITCODE -ne 0) { throw 'Packaged terminal smoke test failed' }
   & "$payload/node.exe" tests/packaged-qemu.mjs "$payload/qemu"
   if ($LASTEXITCODE -ne 0) { throw 'QEMU smoke test failed' }
   if (!$CompilerPath) { $CompilerPath = Join-Path $cache 'inno-7.1.1/ISCC.exe' }
