@@ -251,7 +251,11 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
   if(!row.provisioning)throw operationError('unsupported','This VM was not provisioned with cloud-init.');
   return waitForGuest({directory:dir,id,provisioning:row.provisioning,check:async()=>{const found=(await list()).find(vm=>vm.id===id);if(!found||found.error)throw Error('VM ownership is unresolved');return found;},endpoint:async current=>({host:'127.0.0.1',port:current.sshPort}),timeout:data.timeoutSeconds,httpUrl:data.httpUrl,httpContains:data.httpContains,signal:data.signal});
  }
- if(action==='snapshots'||action.startsWith('snapshot-'))return directSnapshots(home,row,action,data,rows);
+ if(action==='snapshots')return directSnapshots(home,row,action,data,rows);
+ if(action.startsWith('snapshot-'))return withNicRegistry(home,async()=>{
+  const machines=await list(),current=machines.find(vm=>vm.id===id);if(!current)throw Error('Unknown machine');
+  return directSnapshots(home,current,action,data,machines);
+ });
  if(row.state!=='shut off'){
    if(row.state!=='running'||!['shutdown','reboot','console','rdp','remote-console'].includes(action))throw operationError('conflict','Shut down the VM first');
    if(action==='remote-console')return contact(dir,id,'remote-console',row.generation);
@@ -272,8 +276,9 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
     else{
    const profile=JSON.parse(await readFile(path.join(dir,'machine.json'),'utf8'));
    if(action==='mount'){
+    return await withNicRegistry(home,async()=>{
     validate({...row,iso:data.iso,guestProfile:'linux-bios'});
-    await requireCapacity({storagePath:home,machines:rows},{extraBytes:(await lstat(data.iso)).size});
+    await requireCapacity({storagePath:home,machines:(await list()).map(vm=>vm.id===id?{...row,...profile,state:'shut off',error:undefined}:vm)},{extraBytes:(await lstat(data.iso)).size});
     const staging=path.join(dir,'installer.new.iso');
     try {
      await copyFile(data.iso,staging);
@@ -285,6 +290,7 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
      await rename(path.join(dir,'machine.tmp'),path.join(dir,'machine.json'));
     }finally{await unlink(staging).catch(error=>{if(error.code!=='ENOENT')throw error;});}
     return {accepted:true};
+    });
    }
    let updated={...profile,media:false};
    if(action==='configure'){

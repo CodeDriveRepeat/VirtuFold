@@ -8,6 +8,8 @@ Unter Linux für die hier gezeigten Hardware- und Netzwerkansichten **VirtuFold 
 
 Die Bilder zeigen die aktuelle englische Oberfläche mit fiktiven Ressourcen des direkten QEMU-Backends. Sie zeigen keinen laufenden Gast und belegen keine native Migrations- oder Wiederherstellungsqualifikation. Bedienelemente können je nach Host abweichen.
 
+Version **0.3.8-beta.3** enthält das lokale Terminal, OpenTofu und die automatische Einrichtung des Ubuntu-LTS-Labors. **Lab Overview → Host capacity** zeigt die verfügbaren Ressourcen für Bereitstellungen. Unter **Settings → Minimum host reserve** gelten standardmäßig **2048 MiB RAM, 0 logische CPUs und 5 GiB Speicherplatz**. Passen Sie diese Werte vor der Bereitstellung an Ihren Host an.
+
 ## 1. VirtuFold öffnen
 
 VirtuFold im Windows-Startmenü, Linux-Anwendungsmenü oder macOS-Ordner Programme öffnen. **Lab Overview** zeigt Ressourcen. **Refresh host** aktualisiert die Ansicht.

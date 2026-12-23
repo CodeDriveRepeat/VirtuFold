@@ -2,6 +2,17 @@
 
 [Download installers](https://github.com/CodeDriveRepeat/VirtuFold/releases)
 
+## 0.3.8-beta.3 — automated labs and host reserves
+
+- Updated dashboard and resource workflows, with VM import from supported VirtualBox, Hyper-V and VMware files and powered-off snapshot creation, restore and deletion.
+- Local terminal with bundled OpenTofu **1.13.13+virtufold.1**, VirtuFold provider **0.3.0**, and runnable VM/network configurations. No separate OpenTofu installation is needed.
+- New two-VM workspaces pin the latest supported Ubuntu LTS for verified download. The sample configures guest OS/accounts, static lab networking and services, then checks authenticated SSH and worker-to-web HTTP readiness. Existing workspaces retain their OS pins.
+- **Lab Overview → Host capacity** shows remaining deployment budgets. **Settings → Minimum host reserve** defaults to **2048 MiB RAM, 0 logical CPUs and 5 GiB disk**. The two-VM sample checks the complete lab before creating its network; VM allocation and startup recheck resources.
+- Storage admission accounts for sparse disk growth and additional copies. Snapshot changes and ISO mounting share the direct-QEMU allocation lock across managers.
+- All five illustrated user guides and bundled examples include the updated workflows. [Start with the user guides](docs/user/README.md).
+
+This is a beta release. Capacity checks are point-in-time admission controls, not operating-system reservations or a guarantee against host exhaustion. Automatic guest OS setup requires direct QEMU; libvirt retains the ISO workflow. Source checkpoint chains, TPM state and full source VM configurations are not migrated automatically. Publisher signing/notarization and native installed guest qualification remain separate from package checks. Close VirtuFold before updating and retain independent backups of important guests.
+
 ## 0.3.8-beta.2 — bundled OpenTofu and automatic Ubuntu LTS (unreleased)
 
 - Includes OpenTofu 1.13.13+virtufold.1 with security dependency updates, license notices and complete corresponding source. The terminal uses the bundled copy without changing the global PATH.
