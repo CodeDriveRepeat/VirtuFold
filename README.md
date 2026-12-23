@@ -17,7 +17,7 @@ The latest beta is **0.3.8-beta.3**. The [complete installer release](https://gi
 
 [Download the illustrated guides and examples](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/VirtuFold-0.3.8-beta.3-User-Guides.zip) · [Verify downloads with SHA256SUMS.txt](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/SHA256SUMS.txt) · [Build records](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/VirtuFold-0.3.8-beta.3-Build-Evidence.zip)
 
-Close VirtuFold before updating and back up important guests. Installers are unsigned, and macOS packages are not notarized. Apple Silicon currently runs x86-64 guests using slower software emulation. Windows 11 requires the supported Windows x64 runtime.
+Close VirtuFold before updating and back up important guests. Current published installers are unsigned, and macOS packages are not notarized. [Publisher signing setup and release workflow](docs/release/signing.md). Apple Silicon currently runs x86-64 guests using slower software emulation. Windows 11 requires the supported Windows x64 runtime.
 
 ## What you can do
 
