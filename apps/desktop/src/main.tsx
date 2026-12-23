@@ -246,7 +246,7 @@ function App() {
         <header className="topbar">
           <nav className="breadcrumbs" aria-label="Workspace breadcrumb"><button disabled={vmWorkflowBusy} onClick={()=>navigate('Lab Overview')}>Local workstation</button><ChevronRight size={14} aria-hidden="true"/><span aria-current="page">{page}</span></nav>
           <div className="top-actions">
-            <button className="secondary-button" id="open-cloud-shell" aria-expanded={shellOpen} onClick={()=>setShellOpen(true)}><SquareTerminal size={14} aria-hidden="true"/> Open terminal</button>
+            <button className="icon-button terminal-trigger" id="open-cloud-shell" aria-label="Open terminal" title="Open terminal" aria-controls="local-terminal" aria-expanded={shellOpen} onClick={()=>setShellOpen(true)}><SquareTerminal size={18} aria-hidden="true"/></button>
             <button className="secondary-button" onClick={refresh}>
               <RefreshCw size={14} aria-hidden="true"/> Refresh host
             </button>
