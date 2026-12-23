@@ -62,6 +62,7 @@ mkdir -p "$app/MacOS" "$dir/qemu/lib" installers
 cp -R dist scripts ../../docs/user "$dir/"
 mkdir -p "$dir/node_modules"
 cp -R node_modules/ws "$dir/node_modules/ws"
+cp -R node_modules/@xmldom "$dir/node_modules/@xmldom"
 cp "$(command -v node)" "$dir/node"
 cp -R "$prefix/share/qemu" "$dir/qemu/share"
 cp "$prefix/bin/qemu-system-x86_64" "$prefix/bin/qemu-img" "$dir/qemu/"

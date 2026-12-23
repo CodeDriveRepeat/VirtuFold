@@ -1,3 +1,7 @@
+import {libvirtSnapshots} from './libvirt-snapshots.mjs';
+import {readImport,convertImport} from './vm-import.mjs';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
 import {
   mkdir,
   open,
@@ -58,11 +62,12 @@ async function save(file, row) {
   await writeFile(temp, JSON.stringify(row), { mode: 0o600 });
   await rename(temp, file);
 }
-async function create(config, vir, registry) {
+async function create(config, vir, registry, imported=null) {
   validate(config);
   const { name, iso, cpu, ram, size, port } = config;
-  const file = await open(iso, "r");
   let bytes;
+  if(!imported){
+  const file = await open(iso, "r");
   try {
     const info = await file.stat();
     const signature = Buffer.alloc(5);
@@ -72,6 +77,7 @@ async function create(config, vir, registry) {
     bytes = info.size;
   } finally {
     await file.close();
+  }
   }
   if (lines(await vir("list", "--all", "--name")).includes(name))
     throw Error("A VM already uses this name.");
@@ -90,7 +96,7 @@ async function create(config, vir, registry) {
   const manifest = path.join(registry, id + ".json");
   const definition = path.join(registry, id + ".xml");
   const created = [];
-  const row = { id, name, disk: null, iso: null, phase: 'creating', pendingVolume: null };
+  const row = { id, name, disk: null, iso: null, phase: 'creating', pendingVolume: null, ...(imported?{imported:true}:{}) };
   await writeFile(manifest, JSON.stringify(row), { flag: 'wx', mode: 0o600 });
   async function volume(ext, capacity, format) {
     const vol = "virtufold-" + id + ext;
@@ -115,8 +121,9 @@ async function create(config, vir, registry) {
   }
   try {
     const disk = await volume(".qcow2", size + "GiB", "qcow2");
-    const media = await volume(".iso", String(bytes), "raw");
-    await vir("vol-upload", created[1], iso, "--pool", "default");
+    let media=null;
+    if(imported)await vir("vol-upload",created[0],imported.converted,"--pool","default");
+    else{media=await volume(".iso",String(bytes),"raw");await vir("vol-upload",created[1],iso,"--pool","default");}
     const serial = port
       ? `<serial type='tcp'><source mode='connect' host='127.0.0.1' service='${port}'/><protocol type='raw'/></serial>`
       : "<serial type='pty'/>";
@@ -126,8 +133,8 @@ async function create(config, vir, registry) {
       <os><type arch='x86_64' machine='q35'>hvm</type><boot dev='hd'/><boot dev='cdrom'/><bootmenu enable='yes' timeout='2000'/></os>
       <features><acpi/><apic/></features><cpu mode='host-passthrough'/>
       <devices>
-        <disk type='file' device='disk'><driver name='qemu' type='qcow2'/><source file='${encode(disk)}'/><target dev='vda' bus='virtio'/></disk>
-        <disk type='file' device='cdrom'><driver name='qemu' type='raw'/><source file='${encode(media)}'/><target dev='sda' bus='sata'/><readonly/></disk>
+        <disk type='file' device='disk'><driver name='qemu' type='qcow2'/><source file='${encode(disk)}'/><target dev='${imported?.controller==='ide'?'hda':imported?.controller==='sata'?'sdb':'vda'}' bus='${imported?.controller??'virtio'}'/></disk>
+        ${media?`<disk type='file' device='cdrom'><driver name='qemu' type='raw'/><source file='${encode(media)}'/><target dev='sda' bus='sata'/><readonly/></disk>`:''}
         <interface type='network'><source network='${encode(network)}'/><model type='virtio'/></interface>
         <graphics type='vnc'><listen type='none'/></graphics><video><model type='vga'/></video><input type='tablet' bus='usb'/>
         ${serial}
@@ -153,12 +160,23 @@ async function create(config, vir, registry) {
 export async function persistentVMs(action, id, data, vir, options = {}) {
   requireOperation(contracts.libvirt,"vm",action);
   const registry = options.registry || defaultRegistry;
-  const storageCheck = options.storageCheck || (async (paths, owner) => promisify(execFile)(
-    '/usr/bin/python3', [fileURLToPath(new URL('./host.py', import.meta.url)), 'storage-check', JSON.stringify({paths,owner})], {timeout:30000}));
+  const storageCheck = options.storageCheck || (async (paths, owner, allowOwnerSnapshots=false) => promisify(execFile)(
+    '/usr/bin/python3', [fileURLToPath(new URL('./host.py', import.meta.url)), 'storage-check', JSON.stringify({paths,owner,allowOwnerSnapshots})], {timeout:30000}));
   const vmSettings = options.vmSettings || (async data => JSON.parse((await promisify(execFile)(
     '/usr/bin/python3', [fileURLToPath(new URL('./host.py', import.meta.url)), 'vm-settings', JSON.stringify(data)], {timeout:30000})).stdout));
   await mkdir(registry, { recursive: true, mode: 0o700 });
   if (action === "create") return create(data, vir, registry);
+  if(action==='import'){
+    const candidate=await readImport(data,'/usr/bin/qemu-img');
+    if(candidate.guestProfile!=='linux-bios')throw operationError('unsupported','The libvirt import backend currently supports BIOS guests; select VirtuFold (QEMU) for UEFI disk imports.');
+    if(candidate.controller==='ide')throw operationError('unsupported','The libvirt Q35 profile requires SATA or VirtIO. Use VirtuFold (QEMU) for IDE imports.');
+    validate({...data,...candidate,iso:'/unused.iso'});
+    const directory=await mkdtemp(path.join(tmpdir(),'virtufold-import-'));
+    try{
+      const converted=path.join(directory,'disk.qcow2');await convertImport(candidate,converted,'/usr/bin/qemu-img');
+      return await create({...data,...candidate,iso:path.join(directory,'unused.iso')},vir,registry,{...candidate,converted});
+    }finally{await rm(directory,{recursive:true,force:true});}
+  }
   async function inspect(key) {
     if (!uuid.test(key)) throw Error("Invalid VM ID");
     const row = JSON.parse(
@@ -178,7 +196,7 @@ export async function persistentVMs(action, id, data, vir, options = {}) {
       state: await vir("domstate", key),
       remoteConsoleAvailable: browserConsoleConfigured(xml),
       consolePointerConfigured: consolePointerConfigured(xml),
-      media: devices.includes(row.iso),
+      media: Boolean(row.iso) && devices.includes(row.iso),
     };
   }
   if (action === "list") {
@@ -209,7 +227,7 @@ export async function persistentVMs(action, id, data, vir, options = {}) {
       if (await vir('domstate', id) !== 'shut off') throw operationError('conflict','Shut down the VM first.');
     } else if (!['creating','removing'].includes(row.phase)) throw operationError('conflict','VM missing without removal journal');
     const available = lines(await vir('vol-list', '--pool', 'default')).map(line=>line.trim().split(/\s+/)[0]);
-    if (row.phase !== 'removing' && row.phase !== 'creating' && [row.disk,row.iso].some((file,i) => !file || !available.includes('virtufold-'+id+['.qcow2','.iso'][i]))) throw operationError('conflict','Storage missing without removal journal');
+    if (row.phase !== 'removing' && row.phase !== 'creating' && [row.disk,...(row.imported?[]:[row.iso])].some((file,i) => !file || !available.includes('virtufold-'+id+['.qcow2','.iso'][i]))) throw operationError('conflict','Storage missing without removal journal');
     const volumes = [['.qcow2',row.disk],['.iso',row.iso]].filter(([ext,file]) => {
       if (!file && available.includes('virtufold-'+id+ext)) throw operationError('conflict','Storage identity unavailable');
       return file && available.includes('virtufold-'+id+ext);
@@ -229,6 +247,7 @@ export async function persistentVMs(action, id, data, vir, options = {}) {
     return {accepted:true};
   }
   const row = await inspect(id);
+  if(action==='snapshots'||action.startsWith('snapshot-'))return libvirtSnapshots(action,row,data,vir,storageCheck);
   if (['configure','mount','configure-console'].includes(action)) {
     if (row.state !== 'shut off') throw operationError('conflict', 'Shut down the VM first.');
     return vmSettings({...data,id,action});
