@@ -91,6 +91,23 @@ const server = http.createServer(async (req, res) => {
       let body='';req.setEncoding('utf8');for await(const chunk of req){body+=chunk;if(body.length>8192)return json(413,{error:'Request too large'});}
       return json(200,cancel?osLibrary.cancel(cancel[1]):await osLibrary.start(JSON.parse(body||'{}').id),'pending');
     }
+    if(req.url==='/api/persistent-vms/import'){
+      if(req.method!=='POST')return json(405,{error:'Unsupported method'});
+      if(req.headers['x-virtufold-token']!==token)return json(403,{error:'Invalid session'});
+      let body='';req.setEncoding('utf8');for await(const chunk of req){body+=chunk;if(body.length>8192)return json(413,{error:'Request too large'});}
+      const data=JSON.parse(body||'{}');
+      return json(200,await mutate(()=>native?direct('import',null,data):persistentVMs('import',null,data,virsh),'resources'));
+    }
+    const snapshotRoute=req.url?.match(/^\/api\/persistent-vms\/([a-f0-9-]{36})\/(snapshots|snapshot-create|snapshot-restore|snapshot-delete)$/);
+    if(snapshotRoute){
+      const [,id,action]=snapshotRoute;
+      if(req.method===(action==='snapshots'?'GET':'POST')){
+        if(req.method==='POST'&&req.headers['x-virtufold-token']!==token)return json(403,{error:'Invalid session'});
+        let body='';for await(const chunk of req){body+=chunk;if(body.length>8192)return json(413,{error:'Request too large'});}
+        return json(200,await mutate(()=>native?direct(action,id,JSON.parse(body||'{}')):persistentVMs(action,id,JSON.parse(body||'{}'),virsh),...vmKeys(action,id)));
+      }
+      return json(405,{error:'Unsupported method'});
+    }
     if(native){
       if(req.method==='GET'){
         if(req.url==='/api/session')return json(200,{token});

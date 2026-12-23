@@ -19,6 +19,7 @@ try {
   Copy-Item -Recurse dist,scripts,../../docs/user $payload
   New-Item -ItemType Directory "$payload/node_modules" | Out-Null
   Copy-Item -Recurse node_modules/ws "$payload/node_modules/ws"
+  Copy-Item -Recurse node_modules/@xmldom "$payload/node_modules/@xmldom"
   $cache = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../.native-build'))
   if (!$RuntimeDirectory) { $RuntimeDirectory = $env:VIRTUFOLD_PACKAGE_RUNTIME }
   if (!$RuntimeDirectory) { throw 'Provide -RuntimeDirectory (or VIRTUFOLD_PACKAGE_RUNTIME) pointing to a complete native TPM runtime produced by native/build/stage-windows.mjs. Stock QEMU is not a substitute.' }
