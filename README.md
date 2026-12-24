@@ -6,7 +6,7 @@ Run and manage virtual machines on your own computer using an interface inspired
 
 [**Download VirtuFold**](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.8-beta.3%2Binstallers.1) · [What’s new](RELEASES.md)
 
-The latest beta is **0.3.8-beta.3**. The [complete installer release](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.8-beta.3%2Binstallers.1) adds Intel Mac support to the download set. Its `+installers.1` tag identifies the installer update; the application version and source are unchanged.
+The latest beta is **0.3.8-beta.3**, available for Windows, Linux, Intel Mac and Apple Silicon.
 
 | Your computer | Download |
 | --- | --- |
@@ -15,9 +15,9 @@ The latest beta is **0.3.8-beta.3**. The [complete installer release](https://gi
 | Intel Mac | [Intel Mac package](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/VirtuFold-0.3.8-beta.3-macOS-x86_64.pkg) |
 | Apple Silicon Mac | [Apple Silicon package](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/VirtuFold-0.3.8-beta.3-macOS-arm64.pkg) |
 
-[Download the illustrated guides and examples](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/VirtuFold-0.3.8-beta.3-User-Guides.zip) · [Verify downloads with SHA256SUMS.txt](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/SHA256SUMS.txt) · [Build records](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/VirtuFold-0.3.8-beta.3-Build-Evidence.zip)
+[Download the illustrated guides and examples](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/VirtuFold-0.3.8-beta.3-User-Guides.zip) · [Verify downloads with SHA256SUMS.txt](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/SHA256SUMS.txt)
 
-Close VirtuFold before updating and back up important guests. Current published installers are unsigned, and macOS packages are not notarized. [Publisher signing setup and release workflow](docs/release/signing.md). Apple Silicon currently runs x86-64 guests using slower software emulation. Windows 11 requires the supported Windows x64 runtime.
+Close VirtuFold before updating and back up important guests. Current published installers are unsigned, and macOS packages are not notarized. Apple Silicon currently runs x86-64 guests using slower software emulation. Windows 11 requires the supported Windows x64 runtime.
 
 ## What you can do
 
@@ -35,7 +35,7 @@ Close VirtuFold before updating and back up important guests. Current published 
 
 ![VirtuFold dashboard with host capacity and network topology](docs/user/images/workflows/lab-overview.png)
 
-Workflow screenshots show the current English UI with synthetic example resources and mocked APIs; they are not live guest migration/restore evidence. The historical Windows guest capture below is retained separately. [Screenshot capture details](docs/user/images/workflows/capture.json).
+The workflow screenshots use example resources in the English interface.
 
 ### Create and install a VM
 
@@ -45,11 +45,11 @@ Choose the operating system, CPU, memory, disks and network, then review the set
 
 ### Import a VM or save a recovery point
 
-Use **Virtual Machines → Import** and follow **Source → Destination → Review + import**. Keep the source fully shut down; only standalone disks and supported BIOS `.vbox` definitions can be copied. Full source configurations, snapshot chains and source TPM state are not migrated. See the [import workflow and limits](docs/user/en.md#10-import-choose-the-source).
+Use **Virtual Machines → Import** and follow **Source → Destination → Review + import** to copy a supported disk or BIOS `.vbox` definition. Keep the source VM shut down until the copy finishes. See the [supported formats and import steps](docs/user/en.md#10-import-choose-the-source).
 
 ![Import review](docs/user/images/workflows/import-review.png)
 
-Open a stopped VM’s **Snapshots** page to create a named recovery point, restore it or delete it. Restore replaces current VM-owned state and loses later changes. Independent disks/NIC resources must be detached for direct-QEMU operations; libvirt requires one managed BIOS disk without TPM/NVRAM. Local snapshots are not off-host backups. See the [snapshot workflow](docs/user/en.md#17-create-a-snapshot).
+Open a stopped VM’s **Snapshots** page to create a named recovery point, restore it or delete it. Restoring replaces the VM’s current state and discards later changes. Keep separate backups of important guests. See the [snapshot steps and requirements](docs/user/en.md#17-create-a-snapshot).
 
 ![Snapshot recovery points](docs/user/images/workflows/snapshots-list.png)
 
@@ -57,7 +57,7 @@ Open a stopped VM’s **Snapshots** page to create a named recovery point, resto
 
 **Lab Overview → Host capacity** shows CPU, memory and storage budgets after host reserves and active VM commitments. Configure **Settings → Minimum host reserve** before deploying; defaults are **2048 MiB RAM, 0 logical CPUs and 5 GiB disk**. Increase the reserves to suit your operating system and other applications. The example below uses a 1-CPU reserve.
 
-Checks run again before allocation and startup. These are admission checks, not operating-system quotas or a guarantee against host exhaustion. [Host capacity and reserve guide](docs/user/host-reserve.md).
+VirtuFold checks available capacity before allocation and startup. Leave extra headroom for other applications, which can consume resources while guests run. [Host capacity and reserve guide](docs/user/host-reserve.md).
 
 ![Host capacity and minimum reserve settings](docs/user/images/workflows/appearance.png)
 

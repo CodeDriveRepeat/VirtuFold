@@ -1,18 +1,16 @@
 # Publisher signing and notarization
 
-The **Publisher signing and notarization** workflow (`.github/workflows/sign-installers.yml`) transforms a successful all-platform candidate build into a verified release bundle. Development candidate builds remain unsigned/ad-hoc signed. No account purchase, certificate issuance, cloud access grant or secret provisioning is performed by the workflow.
+Use the **Publisher signing and notarization** workflow (`.github/workflows/sign-installers.yml`) to prepare signed installers and a signed checksum manifest for publication. Configure the publisher accounts and credentials below before running it.
 
-## What the workflow does
+## What the workflow produces
 
-- Accepts only a successful, manually dispatched **Beta candidate installers** run from **the same `main` commit**. Requires all four native artifacts and verifies their source archive, installer digests, versions, platforms and documentation subjects before signing.
-- **macOS, Intel and Apple Silicon:** replaces the shell launcher with a native launcher, signs bundled Mach-O code with Developer ID Application and hardened runtime, refreshes runtime integrity metadata, seals the app, and exercises packaged PTY, OpenTofu and QEMU. Link-time object files and debug symbols are resources, not loadable runtime code. Signs the installer with Developer ID Installer, requires Apple notarization status **Accepted**, staples and validates the ticket, checks the installer signature and Gatekeeper assessment, and compares guides extracted from the final package.
-- **Windows:** signs the final EXE installer through Microsoft Artifact Signing using OIDC, SHA-256 and an RFC 3161 timestamp. Requires the configured publisher subject, a trusted Authenticode signature and timestamp, and successful SignTool verification. Installs that signed EXE into a temporary directory, checks its guides and exercises the bundled terminal, OpenTofu and QEMU before uninstalling it. The installer signature protects its payload; this workflow does not individually re-sign embedded Windows binaries or replace vendor signatures.
-- **Linux and the complete download set:** preserves the verified `.deb`, assembles all four installers, source, illustrated guides and build records, generates final `SHA256SUMS.txt`, and signs that manifest with the publisher's OpenPGP key. This authenticates Linux downloads through the manifest; it does not create an APT repository.
-- Uploads `VirtuFold-publisher-release-<source SHA>` only after every platform and manifest check succeeds. It does **not** automatically publish a GitHub release or overwrite immutable releases.
+- **Intel and Apple Silicon macOS:** Developer ID-signed applications and installers, with Apple notarization and stapled tickets.
+- **Windows:** an installer signed through Microsoft Artifact Signing, with a verified publisher identity and timestamp. Embedded vendor binaries retain their signatures.
+- **Linux and the complete download set:** the Linux package, all platform installers, source, illustrated guides, checksums and an OpenPGP signature for the checksum manifest.
 
-Credentials are available only to signing jobs in the protected `release-signing` environment. Only the Windows signing job can request an OIDC token. Missing configuration, wrong identities, failed notarization, changed payloads or incomplete platforms fail the workflow. Private certificates, API keys and temporary keyrings are kept outside uploaded artifact directories and removed on exit.
+The workflow requires a successful all-platform **Beta candidate installers** run from the same `main` commit. It checks source identity, installer integrity and packaged tools before uploading `VirtuFold-publisher-release-<source SHA>`. Publish that bundle as described in step 5.
 
-The Mac runtime grants JIT permission only to Node and QEMU, and hypervisor permission only to QEMU. It does not disable library validation or grant a blanket unsigned-memory exception. The first credentialed runs must establish that these exact signed runtimes work on both architectures; a certificate-free fixture cannot establish Apple acceptance or native installed guest qualification.
+Signing jobs use credentials from the protected `release-signing` environment. Private keys and temporary keyrings are kept outside uploaded artifacts and removed when jobs finish.
 
 ## 1. Create a protected GitHub environment
 
@@ -37,7 +35,7 @@ gh variable set VARIABLE_NAME --repo CodeDriveRepeat/VirtuFold --env release-sig
 1. Enroll your individual or organization identity in the **Apple Developer Program**. Use the legal publisher identity you want users to see. The account holder or an authorized administrator must create distribution certificates.
 2. On a Mac, generate certificate signing requests using Keychain Access and create both **Developer ID Application** and **Developer ID Installer** certificates in the developer account. Install the certificates on the Mac that holds their corresponding private keys.
 3. Export both identities, including their private keys, as one password-protected `.p12`. Keep an encrypted offline backup. Do not use an Apple Development, Mac App Distribution or self-signed identity.
-4. Create an **App Store Connect team API key** authorized for notarization. Download its `.p8` file and record the key ID and issuer ID. This workflow uses a team key with an issuer ID, not an individual API key or an Apple ID password.
+4. Create an **App Store Connect team API key** authorized for notarization. Download its `.p8` file and record the key ID and issuer ID. The workflow requires a team key and its issuer ID.
 5. Record your ten-character Apple Team ID and the exact certificate identity names, including the team suffix.
 
 Apple environment secrets:
@@ -94,7 +92,7 @@ References: [Developer ID certificates](https://developer.apple.com/help/account
 | `WINDOWS_SIGNING_PROFILE` | Public Trust certificate profile name |
 | `WINDOWS_PUBLISHER_SUBJECT` | Exact X.509 `Subject` issued by that profile, including punctuation and ordering |
 
-Set the expected publisher from the enrolled identity, not by accepting whichever subject a release happens to produce. The native verification compares it exactly. Signing is not a guarantee of immediate SmartScreen reputation.
+Set the expected publisher to your enrolled identity; verification requires an exact match. Windows may still show SmartScreen prompts while a new publisher builds reputation.
 
 References: [Windows signing options and eligibility](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options), [Artifact Signing OIDC setup](https://github.com/Azure/artifact-signing-action/blob/main/docs/OIDC.md), [signing action inputs](https://github.com/Azure/artifact-signing-action), [SignTool verification](https://learn.microsoft.com/en-us/windows/win32/seccrypto/using-signtool-to-verify-a-file-signature).
 
@@ -107,7 +105,7 @@ gpg --quick-generate-key 'Your Publisher <releases@example.com>' ed25519 sign 2y
 gpg --list-secret-keys --keyid-format long --fingerprint
 ```
 
-Use your actual identity and retain an encrypted offline backup and revocation certificate. Record the **full uppercase primary-key fingerprint**, not a short key ID.
+Use your actual identity and retain an encrypted offline backup and revocation certificate. Record the **full uppercase primary-key fingerprint**.
 
 | Environment setting | Type | Value |
 | --- | --- | --- |
@@ -123,7 +121,7 @@ gh secret set RELEASE_GPG_PASSPHRASE --repo CodeDriveRepeat/VirtuFold --env rele
 gh variable set RELEASE_GPG_FINGERPRINT --repo CodeDriveRepeat/VirtuFold --env release-signing --body 'YOUR_FULL_UPPERCASE_FINGERPRINT'
 ```
 
-Publish the public-key fingerprint through a trusted project channel. The bundle contains `publisher-signing-key.asc` and `publisher-key-fingerprint.txt`; those files alone are not independent proof that a new key is trusted. Consumers should compare the fingerprint with the publisher's known fingerprint before importing the key and verifying:
+Publish the public-key fingerprint through a trusted project channel. Consumers should compare it with `publisher-key-fingerprint.txt` and the fingerprint of `publisher-signing-key.asc` before importing the key and verifying:
 
 ```sh
 gpg --show-keys --fingerprint publisher-signing-key.asc
@@ -132,7 +130,7 @@ gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt
 sha256sum --check SHA256SUMS.txt
 ```
 
-On macOS, use `shasum -a 256 -c SHA256SUMS.txt` for the checksum check. An APT feed would require separately signed repository metadata; see [Debian package authentication](https://www.debian.org/doc/manuals/debian-handbook/sect.package-authentication.en.html).
+On macOS, use `shasum -a 256 -c SHA256SUMS.txt` for the checksum check.
 
 ## 5. Run the pipeline and publish
 
@@ -146,14 +144,12 @@ gh workflow run alpha.yml --repo CodeDriveRepeat/VirtuFold --ref main -f scope=a
 gh workflow run sign-installers.yml --repo CodeDriveRepeat/VirtuFold --ref main -f candidate_run_id=YOUR_CANDIDATE_RUN_ID
 ```
 
-4. Require a successful signing run and download **`VirtuFold-publisher-release-<source SHA>`**. Use this final bundle, not the original candidate or per-platform intermediate artifacts. It includes four installers, source, guides, build/signing records, final checksums, detached manifest signature and public-key information.
-5. Verify the manifest signature and checksums. On each native platform verify the publisher, install a downloaded/quarantined package, and qualify the guest workflows required for your release. Automated packaged smoke tests do not establish full native guest installation or host-pressure qualification.
+4. Require a successful signing run and download **`VirtuFold-publisher-release-<source SHA>`**. Use this final bundle for publication. It includes four installers, source, guides, build/signing records, final checksums, detached manifest signature and public-key information.
+5. Verify the manifest signature and checksums. On each supported platform, verify the publisher, install the downloaded package and test the guest workflows required for your release.
 6. Publish all files in the final bundle together, preferably stage a draft first. Use a **new tag** pointing to the exact source commit; existing immutable releases cannot receive replacement signed installers. An installer-only update can use a tag such as `v0.3.8-beta.3+signed.1` while retaining application version `0.3.8-beta.3`.
 
-Signing and notarization change installer bytes. The pipeline generates checksums only after signing/stapling and rejects build or documentation records that refer to a different source or final artifact. Do not reuse the unsigned release's checksum manifest.
+Signing and notarization change installer bytes. Always use the checksum manifest generated for the final signed bundle.
 
-## Verification status and maintenance
-
-Credential-free regression tests cover candidate-run restrictions, source/artifact integrity, complete platform sets, final documentation subjects, publisher/notary rejection, launcher argument/exit behavior and a real OpenPGP signature round trip using a disposable key. PowerShell fixtures test signature rejection logic; they do not establish a Windows certificate chain. Native signing, timestamp service integration, Apple acceptance and downloaded installation require the enrolled publisher accounts and actual native runs.
+## Maintenance
 
 The workflow pins third-party actions to commits. Update those pins through reviewed changes. Track certificate/API-key/key expiration and rotate credentials in the protected environment. Preserve public keys and verification information for previously published releases.

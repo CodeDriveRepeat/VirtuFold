@@ -1,8 +1,0 @@
-{
-  "first": "Dark",
-  "after": {
-    "tag": "BODY",
-    "label": null
-  },
-  "next": "Create a VM"
-}

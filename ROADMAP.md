@@ -1,6 +1,6 @@
 # Future features
 
-These features are planned or under consideration. They are not currently available unless listed in the release notes.
+Planned improvements and features under consideration:
 
 - Windows 11 guests on additional host platforms and hardware configurations.
 - Native ARM guests and acceleration on Apple Silicon.

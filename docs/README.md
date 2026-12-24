@@ -18,6 +18,7 @@ Each guide covers creating and importing VMs, creating/restoring/deleting powere
 | --- | --- |
 | [Current features](features.md) | Available VM, storage, network and viewing features, with platform support. |
 | [Release notes](../RELEASES.md) | What is included in each release and where to download it. |
+| [Snapshot recovery](user/snapshot-recovery.md) | Recovering a direct-QEMU VM after an interrupted restore. |
 | [Safe use](../SECURITY.md) | Protecting viewing links, guest data and backups. |
 | [Future features](../ROADMAP.md) | Features planned for later versions. |
 | [Software licenses](../licenses/third-party/README.md) | License information for VirtuFold and included components. |

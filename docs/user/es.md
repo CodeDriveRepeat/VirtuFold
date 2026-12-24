@@ -6,7 +6,7 @@ Los nombres de los botones corresponden a la interfaz en inglés. Algunas opcion
 
 En Linux, elija **VirtuFold (QEMU)** para las pantallas de hardware y red de esta guía. El lanzador **VirtuFold** habitual conserva sus VM libvirt existentes.
 
-Las capturas muestran la interfaz inglesa actual con recursos ficticios del motor QEMU directo. No muestran un invitado en ejecución ni demuestran la validación nativa de migraciones o restauraciones. Los controles pueden variar según el equipo.
+Las capturas muestran recursos de ejemplo en la interfaz en inglés. Los controles disponibles pueden variar según el equipo anfitrión.
 
 La versión **0.3.8-beta.3** incluye la terminal local, OpenTofu y la configuración automática del laboratorio Ubuntu LTS. **Lab Overview → Host capacity** muestra los recursos disponibles para desplegar. En **Settings → Minimum host reserve**, los valores predeterminados son **2048 MiB de RAM, 0 CPU lógicas y 5 GiB de disco**. Ajústelos para su equipo antes de desplegar.
 
