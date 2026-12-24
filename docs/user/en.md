@@ -6,7 +6,7 @@ The button names below match the English app. Some options depend on your comput
 
 On Linux, choose **VirtuFold (QEMU)** for the hardware and network screens shown here. The regular **VirtuFold** launcher keeps your existing libvirt VMs.
 
-Screenshots show the current English interface with synthetic example resources on the direct-QEMU backend. They do not show a running guest or prove native migration/restore qualification. Host-specific controls may differ.
+The screenshots use example resources in the English interface. Host-specific controls may differ.
 
 Version **0.3.8-beta.3** includes the local terminal, bundled OpenTofu and automatic Ubuntu LTS lab setup. **Lab Overview → Host capacity** shows deployment budgets; **Settings → Minimum host reserve** keeps **2048 MiB RAM, 0 logical CPUs and 5 GiB disk** by default. Adjust these values for your host before deploying.
 
@@ -130,7 +130,7 @@ Snapshots capture powered-off state without RAM. Direct QEMU copies all VM-owned
 
 With the VM shut down, select **Restore** beside the required recovery point and confirm. Changes since that snapshot are lost: current VM-owned disks, settings, firmware and TPM state are replaced together. Wait for **Snapshot restored. Review the VM configuration before starting.**, review **Configuration**, then start the guest. Never delete or regenerate TPM state to repair a boot problem.
 
-If an operation fails, keep the VM stopped, read the error and use **Refresh snapshots**. Preserve existing files and independent backups before attempting recovery.
+If an operation fails, keep the VM stopped, read the error and use **Refresh snapshots**. Preserve existing files and independent backups before attempting recovery. See [recovery after an interrupted restore](snapshot-recovery.md).
 
 ![Restore a snapshot](images/workflows/snapshots-restore.png)
 

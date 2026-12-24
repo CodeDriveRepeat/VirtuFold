@@ -1,8 +1,0 @@
-{
-  "format": "SPDX-2.3 JSON",
-  "schema_url": "https://github.com/spdx/spdx-spec/blob/v2.3/schemas/spdx-schema.json",
-  "schema_git_blob_sha1": "ee61e6686e885f8139c132647fd0b4f483b8fb81",
-  "validator": "jsonschema 4.10.3 Draft7Validator",
-  "result": "passed",
-  "scope": "Structural validation only; partial npm inventory, no native completeness or license clearance"
-}

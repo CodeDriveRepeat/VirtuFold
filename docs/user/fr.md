@@ -6,7 +6,7 @@ Les noms des boutons correspondent à l’interface anglaise. Certaines options 
 
 Sous Linux, choisissez **VirtuFold (QEMU)** pour les écrans de matériel et réseau présentés ici. Le lanceur **VirtuFold** habituel conserve vos VM libvirt existantes.
 
-Les captures montrent l’interface anglaise actuelle avec des ressources fictives sur le moteur QEMU direct. Elles ne montrent pas un invité en cours d’exécution et ne prouvent pas la qualification native des migrations ou restaurations. Les contrôles peuvent varier selon l’hôte.
+Les captures montrent des ressources d’exemple dans l’interface anglaise. Les commandes disponibles peuvent varier selon l’hôte.
 
 La version **0.3.8-beta.3** inclut le terminal local, OpenTofu et la configuration automatique du laboratoire Ubuntu LTS. **Lab Overview → Host capacity** affiche les ressources disponibles pour le déploiement. Dans **Settings → Minimum host reserve**, les valeurs par défaut sont **2048 MiB de RAM, 0 processeur logique et 5 GiB de disque**. Adaptez-les à votre hôte avant le déploiement.
 

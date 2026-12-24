@@ -36,3 +36,6 @@ CLAUDE.md
 **/*.tfstate
 **/*.tfstate.*
 **/*.tfplan
+
+# Local research notes
+/docs/research/
