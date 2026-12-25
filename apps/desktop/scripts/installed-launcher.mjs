@@ -21,7 +21,7 @@ try{
  const rollback=()=>rollbackApplication({base,checkHealth:root=>checkApplicationHealth(root,{backend:selectedBackend()})});
  let active;
  try{active=await installedApplication({base});}
- catch(error){console.error('Managed application validation failed; checking the retained previous version. '+error.message);await rollback();active=await installedApplication({base});}
+ catch(error){if(error.code==='ERR_VIRTUFOLD_INSTALLED_BASE')throw error;console.error('Managed application validation failed; checking the retained previous version. '+error.message);await rollback();active=await installedApplication({base});}
  let code=await launch(active);
  if(code!==0&&active!==base&&!process.argv.includes('--quit')){
   console.error('The managed application failed to launch. Checking the retained previous application before rollback.');

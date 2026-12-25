@@ -71,7 +71,12 @@ export async function updateStatus({base=process.env.VIRTUFOLD_INSTALLED_BASE||f
  return {supported:true,version,active,previous,pending,overlayApplicable,rollbackAvailable:Boolean(active&&overlayApplicable&&!pending),requiresManagerQuit:true};
 }
 export async function applicationStatus({base,home=homedir()}={}){return locked(home,async root=>{await recover(root);const active=await readPointer(root),previous=await readPointer(root,'previous.json'),baseManifestSha256=await identity(base);return {base,baseManifestSha256,active,previous,overlayApplicable:Boolean(active&&active.baseManifestSha256===baseManifestSha256),journal:await readJson(path.join(root,'journal.json'))};});}
-export async function installedApplication({base,home=homedir()}={}){return locked(home,async root=>{await recover(root);const active=await readPointer(root);if(!active||active.baseManifestSha256!==await identity(base))return base;const release=releasePath(root,active);await verifyUpdateBundle(release,active.manifestSha256);return release;});}
+export async function installedApplication({base,home=homedir()}={}){return locked(home,async root=>{
+ let baseHash;
+ try{baseHash=await identity(base);await verifyUpdateBundle(base,baseHash,{installed:true});}
+ catch(cause){const error=Error('Installed application files are incomplete or changed. Repair or reinstall VirtuFold with the native installer. '+cause.message,{cause});error.code='ERR_VIRTUFOLD_INSTALLED_BASE';throw error;}
+ await recover(root);const active=await readPointer(root);if(!active||active.baseManifestSha256!==baseHash)return base;const release=releasePath(root,active);await verifyUpdateBundle(release,active.manifestSha256);return release;
+});}
 export async function applyApplicationUpdate({base,candidate,expectedManifestSha256,home=homedir(),checkHealth=checkApplicationHealth,assertQuiescent=quiet,withMaintenance=withUpdateMaintenance,spaceAvailable=availableSpace,checkpoint=async()=>{}}={}){return locked(home,root=>withMaintenance(home,async()=>{
  if(process.platform==='win32')await assertInstallerLaunchAllowed(base);
  await assertQuiescent(home);await recover(root);const baseManifestSha256=await identity(base);await verifyUpdateBundle(base,baseManifestSha256,{installed:true});

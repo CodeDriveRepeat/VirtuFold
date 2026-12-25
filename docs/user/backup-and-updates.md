@@ -86,6 +86,12 @@ command refuses live or unresolved guest ownership; it does not stop guests.
 It does not reserve the installation indefinitely: keep the application closed
 while running the native installer afterward.
 
+The installed launcher verifies the base package before selecting an application
+version. If an interrupted upgrade leaves incomplete or changed package files,
+startup asks you to repair or reinstall with the native installer. Preserve your
+guest data and backups while repairing the application; the launcher does not
+activate an overlay to hide a damaged base installation.
+
 The Linux package manager checks processes across local accounts, including
 distribution QEMU and TPM processes. Other users may also need to stop their
 guests. While a package transaction holds `/run/virtufold-package-maintenance`,
