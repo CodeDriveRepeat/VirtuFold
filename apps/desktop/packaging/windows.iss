@@ -80,7 +80,7 @@ function Maintenance(Action: String): Boolean;
 var Parameters: String; ExitCode: Integer; Message: AnsiString;
 begin
   Parameters := '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + ExpandConstant('{tmp}\windows-installer-controller.ps1') +
-    '" -Action ' + Action + ' -AppRoot "' + ExpandConstant('{app}') + '" -DataHome "' + ExpandConstant('{userprofile}') +
+    '" -Action ' + Action + ' -AppRoot "' + ExpandConstant('{app}') + '" -DataHome "' + ExpandConstant('{%USERPROFILE}') +
     '" -InstallerPid ' + IntToStr(CurrentSetupProcessId) + ' -StateFile "' + HelperState +
     '" -ExpectedManifestSha256 {#UpdateManifestSha256} -PayloadBytes {#PayloadBytes}';
   Result := Exec(ExpandConstant('{sysnative}\WindowsPowerShell\v1.0\powershell.exe'), Parameters, ExpandConstant('{tmp}'), SW_HIDE, ewWaitUntilTerminated, ExitCode) and (ExitCode = 0);
