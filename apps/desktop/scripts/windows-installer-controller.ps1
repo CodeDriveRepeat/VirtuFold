@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][ValidateSet('Prepare','UninstallPrepare','Commit','Rollback','Release','PackageRollback')][string]$Action,[Parameter(Mandatory=$true)][string]$AppRoot,[Parameter(Mandatory=$true)][string]$DataHome,[Parameter(Mandatory=$true)][int]$InstallerPid,[Parameter(Mandatory=$true)][string]$StateFile,[string]$ExpectedManifestSha256,[string]$PayloadBytes='0')
+param([Parameter(Mandatory=$true)][ValidateSet('Prepare','UninstallPrepare','Commit','Rollback','Release','PackageRollback','BeginRemoval')][string]$Action,[Parameter(Mandatory=$true)][string]$AppRoot,[Parameter(Mandatory=$true)][string]$DataHome,[Parameter(Mandatory=$true)][int]$InstallerPid,[Parameter(Mandatory=$true)][string]$StateFile,[string]$ExpectedManifestSha256,[string]$PayloadBytes='0')
 $ErrorActionPreference='Stop'
 $principal=[Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
 if($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)){throw 'Run the per-user installer without elevation, as your normal desktop user.'}
@@ -24,7 +24,7 @@ function Wait-Status([string[]]$Accepted){
   $status=Read-Status
   if($status){
    if($status.phase -in $Accepted){
-    if($status.phase -ne 'ready'){
+    if($status.phase -notin @('ready','removing')){
      $worker=Get-Process -Id $status.pid -ErrorAction SilentlyContinue
      if($worker -and !$worker.WaitForExit(15000)){throw 'The maintenance helper has not released its lease.'}
     }
@@ -48,15 +48,16 @@ try{
   if($Action -eq 'PackageRollback'){Wait-Status @('released')}else{Wait-Status @('ready')}
  }else{
   $status=Read-Status
-  if(!$status){if($Action -eq 'Commit'){throw 'No prepared installer transaction.'};exit 0}
+  if(!$status){if($Action -in @('Commit','BeginRemoval')){throw 'No prepared installer transaction.'};exit 0}
   $worker=Get-Process -Id $status.pid -ErrorAction SilentlyContinue
   if(!$worker){
+   if($Action -eq 'BeginRemoval'){throw 'The prepared uninstall helper stopped; removal refused.'}
    if($Action -eq 'Rollback' -and $status.phase -notin @('released','parent-exited','committed')){Start-Worker 'recover';Wait-Status @('released')}
    elseif($Action -eq 'Commit' -and $status.phase -ne 'committed'){throw 'Installer helper exited before validation.'}
    exit 0
   }
   Save-Json ($StateFile+'.command') @{action=$Action.ToLowerInvariant()}
-  Wait-Status $(if($Action -eq 'Commit'){@('committed')}else{@('released','parent-exited')})
+  Wait-Status $(if($Action -eq 'Commit'){@('committed')}elseif($Action -eq 'BeginRemoval'){@('removing')}else{@('released','parent-exited')})
  }
  exit 0
 }catch{[IO.File]::WriteAllText($StateFile+'.message',$_.Exception.Message,[Text.Encoding]::ASCII);Write-Error $_;exit 1}

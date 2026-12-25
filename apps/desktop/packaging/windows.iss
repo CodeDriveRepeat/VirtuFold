@@ -186,6 +186,13 @@ begin
   if not Result then MsgBox('Shut down all VMs and quit every VirtuFold manager before uninstalling. Unresolved ownership is preserved; no guest is killed.', mbError, MB_OK);
 end;
 
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usUninstall then
+    if not Maintenance('BeginRemoval') then
+      RaiseException('The maintenance helper could not admit removal. No application files have been removed; close uninstall and retry after resolving its log.');
+end;
+
 procedure DeinitializeUninstall;
 begin
   if UninstallPrepared then Maintenance('Release');

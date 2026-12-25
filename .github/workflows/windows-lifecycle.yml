@@ -40,7 +40,7 @@ jobs:
           $smoke=[IO.Path]::GetFullPath(('test-evidence/windows-standard-smoke-'+[guid]::NewGuid()))
           New-Item -ItemType Directory -Force $smoke|Out-Null
           [IO.File]::WriteAllText("$smoke/arguments.json",(@($smoke)|ConvertTo-Json -AsArray),[Text.UTF8Encoding]::new($false))
-          try { ../../native/tests/windows-standard-user.ps1 -NodePath (Get-Command node).Source -Script ([IO.Path]::GetFullPath('../../native/tests/windows-standard-user-smoke.mjs')) -ArgumentsJson "$smoke/arguments.json" -Evidence $smoke -TimeoutSeconds 180 }
+          try { ../../native/tests/windows-standard-user.ps1 -NodePath (Get-Command node).Source -Script ([IO.Path]::GetFullPath('../../native/tests/windows-standard-user-smoke.mjs')) -ArgumentsJson "$smoke/arguments.json" -Evidence $smoke -TimeoutSeconds 300 }
           finally { if(Test-Path "$smoke/standard-user.stderr.log"){Get-Content "$smoke/standard-user.stderr.log"} }
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
         with:

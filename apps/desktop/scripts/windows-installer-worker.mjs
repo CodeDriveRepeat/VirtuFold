@@ -36,7 +36,6 @@ try{
   if(request.operation==='uninstall'){
    const state=await installerState(appRoot);if(!state||!['committed','rolled-back'].includes(state.phase))throw Error('Finish or recover Windows Setup before removing the application');
    await recoverInstallerState(recovery);await assertInstallerLaunchAllowed(appRoot);
-   await beginInstallerRemoval({...recovery,setupOwner:transaction});
   }
   if(request.operation==='recover'){await recoverInstallerState(recovery);await status('released');return;}
   if(request.operation==='package-rollback'){await rollbackCommittedInstallerState(recovery);await status('released');return;}
@@ -46,9 +45,14 @@ try{
    await mkdir(path.dirname(appRoot),{recursive:true});const inspected=await guard();await prepareInstallerState({...recovery,setupOwner:transaction,registration:inspected.registration,requiredBytes:BigInt(request.payloadBytes),restoreRegistration:snapshot=>guard('restore-registration',snapshot),checkpoint:async phase=>{if(phase==='prepared')await guard();}});
    await guard();await assertUpdateQuiescent(home,{backend:'direct',stopIdleNetworks:true});
   }
-  prepared=true;await status('ready');let lastParentCheck=0,commitAttempted=false;
+  prepared=true;await status('ready');let lastParentCheck=0,commitAttempted=false,removalBegun=false;
   for(;;){
    let command;try{command=JSON.parse(await readFile(requestFile+'.command','utf8'));}catch(error){if(error.code!=='ENOENT')throw error;}
+   if(command?.action==='beginremoval'&&request.operation==='uninstall'&&!removalBegun){
+    if(await processStartIdentity(request.installerPid)!==parentStart)throw Error('The uninstaller stopped before removal admission');
+    await guard();await assertUpdateQuiescent(home,{backend:'direct',stopIdleNetworks:true});
+    await beginInstallerRemoval({...recovery,setupOwner:transaction});removalBegun=true;await status('removing');
+   }
    if(command?.action==='commit'&&request.operation==='install'&&!commitAttempted){
     commitAttempted=true;
     try{await commitInstallerState({appRoot,validate:root=>verifyUpdateBundle(root,request.expectedManifestSha256,{installed:true})});prepared=false;await status('committed');return;}
