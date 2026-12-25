@@ -22,7 +22,17 @@ jobs:
       run:
         working-directory: apps/desktop
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+      - name: Extract exact runtime source
+        shell: bash
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VIRTUFOLD_RUNTIME_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$VIRTUFOLD_RUNTIME_SOURCE" =~ ^([a-f0-9]{40}|[a-f0-9]{64})$ ]] || { echo 'Exact source SHA required' >&2; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$VIRTUFOLD_RUNTIME_SOURCE" > "$RUNNER_TEMP/runtime-source.tar.gz"
+          tar -xzf "$RUNNER_TEMP/runtime-source.tar.gz" --strip-components=1
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 26.15.1
