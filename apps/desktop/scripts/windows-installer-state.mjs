@@ -33,7 +33,15 @@ export async function installerState(appRoot){
  if(state.version!==1||!uuid.test(state.id??'')||!same(state.appRoot,appRoot)||!['prepared','quarantined','committed','rolled-back'].includes(state.phase)||typeof state.hadPrevious!=='boolean')throw Error('Invalid installer journal; preserve it for recovery');return state;
 }
 export async function recoverInstallerState({appRoot,restoreRegistration=async()=>{},checkpoint=async()=>{},assertRecoveryAllowed=async()=>{}}){
- const state=await installerState(appRoot);if(!state||['committed','rolled-back'].includes(state.phase))return state;
+ const state=await installerState(appRoot);if(!state)return state;
+ if(state.uninstallOwner){
+  if(!['committed','rolled-back'].includes(state.phase))throw Error('Overlapping installation and removal journal; preserve it for recovery');
+  await assertRecoveryAllowed({...state,setupOwner:state.uninstallOwner});
+  // Removal may already have finished. Never resurrect the previous payload
+  // when repairing an abandoned uninstall; retain what remains for new Setup.
+  const recovered={...state,uninstallOwner:null};await atomic(journalPath(appRoot),recovered);return recovered;
+ }
+ if(['committed','rolled-back'].includes(state.phase))return state;
  await assertRecoveryAllowed(state);
  const previous=retained(appRoot,state.id,'previous'),prior=await info(previous),current=await info(appRoot);
  if(prior){
@@ -58,9 +66,16 @@ export async function prepareInstallerState({appRoot,registration=null,setupOwne
  state={...state,phase:'quarantined'};await atomic(journalPath(appRoot),state);await checkpoint('quarantined');return state;
 }
 export async function commitInstallerState({appRoot,validate=async()=>{}}){const state=await installerState(appRoot);if(state?.phase!=='quarantined')throw Error('Installer transaction is not prepared');await validate(appRoot);const committed={...state,phase:'committed'};await atomic(journalPath(appRoot),committed);return committed;}
-export async function assertInstallerLaunchAllowed(appRoot){const state=await installerState(appRoot);if(state&&!['committed','rolled-back'].includes(state.phase))throw Error('Windows Setup is in progress or was interrupted. Finish or rerun the installer to recover the retained previous application before launching VirtuFold.');}
+export async function assertInstallerLaunchAllowed(appRoot){const state=await installerState(appRoot);if(state?.uninstallOwner)throw Error('Windows application removal is in progress or was interrupted. Finish removal or rerun Setup before launching VirtuFold.');if(state&&!['committed','rolled-back'].includes(state.phase))throw Error('Windows Setup is in progress or was interrupted. Finish or rerun the installer to recover the retained previous application before launching VirtuFold.');}
+export async function beginInstallerRemoval({appRoot,setupOwner,assertRecoveryAllowed=async()=>{}}){
+ const state=await installerState(appRoot);if(!state||!['committed','rolled-back'].includes(state.phase)||state.uninstallOwner)throw Error('Recover the native installer journal before removing the application');
+ if(!validSetupOwner(setupOwner))throw Error('Uninstaller ownership is unresolved');
+ await assertRecoveryAllowed(state);
+ await atomic(journalPath(appRoot),{...state,uninstallOwner:setupOwner});
+}
 export async function rollbackCommittedInstallerState({appRoot,restoreRegistration=async()=>{},assertRecoveryAllowed=async()=>{}}){
  const state=await installerState(appRoot);if(state?.phase!=='committed'||!state.rollbackAvailable)throw Error('No committed prior Windows application payload is available');
+ if(state.uninstallOwner)throw Error('Finish or recover application removal before package rollback');
  await assertRecoveryAllowed(state);
  const prior=retained(appRoot,state.id,'previous');if(!sameIdentity(await identity(prior),state.previousIdentity))throw Error('The retained application identity changed; rollback refused');
  if(await fingerprint(prior)!==state.previousDigest)throw Error('The retained application contents changed; rollback refused');

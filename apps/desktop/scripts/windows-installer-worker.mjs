@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url';
 import {withUpdateMaintenance,assertUpdateQuiescent} from './update-quiescence.mjs';
 import {processStartIdentity,machineIdentity,hostBootIdentity} from './owned-lock.mjs';
 import {verifyUpdateBundle} from './update-manifest.mjs';
-import {prepareInstallerState,commitInstallerState,recoverInstallerState,rollbackCommittedInstallerState,requireInstallerRecoveryOwner,installerState,assertInstallerLaunchAllowed} from './windows-installer-state.mjs';
+import {prepareInstallerState,commitInstallerState,recoverInstallerState,rollbackCommittedInstallerState,requireInstallerRecoveryOwner,installerState,assertInstallerLaunchAllowed,beginInstallerRemoval} from './windows-installer-state.mjs';
 const requestFile=path.resolve(process.argv[2]||''),request=JSON.parse(await readFile(requestFile,'utf8')),execute=promisify(execFile);
 if(process.platform!=='win32'||request.version!==1||!['install','uninstall','recover','package-rollback'].includes(request.operation)||!Number.isSafeInteger(request.installerPid)||request.installerPid<1||!path.isAbsolute(request.appRoot)||!path.isAbsolute(request.home))throw Error('Invalid Windows installer request');
 const appRoot=path.resolve(request.appRoot),home=path.resolve(request.home),script=fileURLToPath(new URL('./windows-installer-guard.ps1',import.meta.url));
@@ -34,8 +34,9 @@ try{
  await withUpdateMaintenance(home,async()=>{
   await assertUpdateQuiescent(home,{backend:'direct',stopIdleNetworks:true});await guard();
   if(request.operation==='uninstall'){
-   await assertInstallerLaunchAllowed(appRoot);
-   const state=await installerState(appRoot);if(state?.phase==='committed')await recovery.assertRecoveryAllowed(state);
+   const state=await installerState(appRoot);if(!state||!['committed','rolled-back'].includes(state.phase))throw Error('Finish or recover Windows Setup before removing the application');
+   await recoverInstallerState(recovery);await assertInstallerLaunchAllowed(appRoot);
+   await beginInstallerRemoval({...recovery,setupOwner:transaction});
   }
   if(request.operation==='recover'){await recoverInstallerState(recovery);await status('released');return;}
   if(request.operation==='package-rollback'){await rollbackCommittedInstallerState(recovery);await status('released');return;}
