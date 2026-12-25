@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import {execFile,spawn} from 'node:child_process';
 import {promisify} from 'node:util';
-import {mkdir,readFile,writeFile,lstat,rename,cp,copyFile,access} from 'node:fs/promises';
+import {mkdir,readFile,writeFile,lstat,cp,copyFile,access} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {once} from 'node:events';
 import {createServer} from 'node:net';
@@ -62,7 +62,8 @@ try{
  const vm=await api('/api/persistent-vms',{name:'NativeLifecycle',iso,cpu:1,ram:512,size:1,network:'Offline',accelerator:'tcg',guestProfile:'linux-bios'});assert.match(vm.id,/^[a-f0-9-]{36}$/);result.checks.installedLaunch=true;
  const vmDir=path.join(home,'VMs','VirtuFold',vm.id),disk=path.join(vmDir,'disk.qcow2'),profile=path.join(vmDir,'machine.json');
  const originalDisk=await fileDigest(disk),baselineNode=await fileDigest(path.join(app,'node.exe'));await setup(request.candidate,'live-manager-refused',true);assert.equal(await fileDigest(disk),originalDisk);assert.equal(await fileDigest(path.join(app,'node.exe')),baselineNode);result.checks.liveManagerUpgradeRefused=true;
- await stopManager();const raw=path.join(evidence,'guest-sectors.raw'),converted=path.join(evidence,'guest-sectors.qcow2');await writeFile(raw,Buffer.alloc(8192,0xa5));await execute(path.join(app,'qemu/qemu-img.exe'),['convert','-f','raw','-O','qcow2',raw,converted]);await execute(path.join(app,'qemu/qemu-img.exe'),['resize',converted,'1G']);await rename(disk,path.join(evidence,'initial-created-disk.qcow2'));await rename(converted,disk);
+ await stopManager();const raw=path.join(evidence,'guest-sectors.raw'),converted=path.join(evidence,'guest-sectors.qcow2');await writeFile(raw,Buffer.alloc(8192,0xa5));await execute(path.join(app,'qemu/qemu-img.exe'),['convert','-f','raw','-O','qcow2',raw,converted]);await execute(path.join(app,'qemu/qemu-img.exe'),['resize',converted,'1G']);// User profiles and checkout evidence can be on different Windows volumes.
+ await copyFile(disk,path.join(evidence,'initial-created-disk.qcow2'));await copyFile(converted,disk);assert.equal(await fileDigest(disk),await fileDigest(converted));
  const diskHash=await fileDigest(disk),profileHash=await fileDigest(profile),note=path.join(app,'unknown-user-notes.txt');await writeFile(note,'User content must be retained, not deleted');await writeFile(path.join(app,'scripts/obsolete-qualification.mjs'),'obsolete prior payload fixture');
  await setup(request.candidate,'native-package-upgrade',false,'login');await verifyUpdateBundle(app,request.updateManifestSha256,{installed:true});const state=await installerState(app),prior=path.join(path.dirname(app),'.'+path.basename(app)+'.previous-'+state.id);assert.equal(await readFile(path.join(prior,'unknown-user-notes.txt'),'utf8'),'User content must be retained, not deleted');assert.equal(await fileDigest(disk),diskHash);assert.equal(await fileDigest(profile),profileHash);result.checks.packageUpgrade=true;result.packageUpgrade={from:baselineRegistration.DisplayVersion,to:candidateManifest.version,distinctVersion:true};result.checks.obsoleteFilesRetainedOutsideNewPayload=true;
  await launchManager();const first={...launch};await launchManager();assert.equal(launch.pid,first.pid);assert.equal(launch.url,first.url);result.checks.managerRelaunch=true;
