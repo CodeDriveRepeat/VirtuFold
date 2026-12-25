@@ -6,12 +6,14 @@ import {once} from 'node:events';
 import {createServer} from 'node:net';
 import {writeFile,mkdir} from 'node:fs/promises';
 import path from 'node:path';
+import {hostIdentity} from './host-identity.mjs';
 import {chromium} from '../../apps/desktop/node_modules/playwright/index.mjs';
 assert.equal(process.platform,'linux');assert.notEqual(process.getuid(),0);const id=process.argv[2];assert.match(id,/^[a-f0-9-]{36}$/);const exec=promisify(execFile);
 const home=process.env.HOME;assert.ok(home.includes('virtufold-linux-qualification-20261221/home'));const evidence=path.join(home,'libvirt-evidence');await mkdir(evidence,{recursive:true});
 const reservation=createServer();reservation.listen(0,'127.0.0.1');await once(reservation,'listening');const port=reservation.address().port;await new Promise(r=>reservation.close(r));const base='http://127.0.0.1:'+port;
 const service=spawn('/usr/bin/virtufold',['--no-open'],{env:{...process.env,VIRTUFOLD_PORT:String(port)},stdio:['ignore','pipe','pipe']});const exited=once(service,'exit');let stderr='';service.stderr.on('data',b=>stderr=(stderr+b).slice(-2048));let token,browser;
-const result={host:'Ubuntu 24.04 WSL2 x64',backend:'libvirt',installedLauncher:true,guestOsBooted:false,physicalRemoteComputerVerified:false};
+const osIdentity=await hostIdentity();
+const result={host:osIdentity.prettyName+' '+osIdentity.kernel+' '+osIdentity.architecture,os:osIdentity,backend:'libvirt',installedLauncher:true,guestOsBooted:false,physicalRemoteComputerVerified:false};
 async function api(route,body){const r=await fetch(base+route,{...(body?{method:'POST',body:JSON.stringify(body)}:{}),headers:{Origin:base,'X-VirtuFold-Key':token??'','X-VirtuFold-Token':token??'','Content-Type':'application/json'}});const data=await r.json();assert.ok(r.ok,data.error);return data;}
 try{
  await Promise.race([once(service.stdout,'data'),exited.then(()=>{throw Error(stderr);})]);({token}=await api('/api/session'));
