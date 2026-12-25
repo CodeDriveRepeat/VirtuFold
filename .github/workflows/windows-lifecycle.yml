@@ -55,7 +55,13 @@ jobs:
         run: ../../native/tests/windows-build-candidate.ps1 -Phase build
       - name: Exercise real installers and rollback as a fresh standard user
         run: |
-          ../../native/tests/windows-standard-user.ps1 -NodePath (Get-Command node).Source -Script ([IO.Path]::GetFullPath('../../native/tests/windows-lifecycle-qualification.mjs')) -ArgumentsJson "$env:WINDOWS_NATIVE_EVIDENCE/arguments.json" -Evidence $env:WINDOWS_NATIVE_EVIDENCE
+          try { ../../native/tests/windows-standard-user.ps1 -NodePath (Get-Command node).Source -Script ([IO.Path]::GetFullPath('../../native/tests/windows-lifecycle-qualification.mjs')) -ArgumentsJson "$env:WINDOWS_NATIVE_EVIDENCE/arguments.json" -Evidence $env:WINDOWS_NATIVE_EVIDENCE }
+          finally {
+            foreach($name in @('result.json','standard-user.stderr.log')){
+              $file=Join-Path $env:WINDOWS_NATIVE_EVIDENCE $name
+              if(Test-Path $file){([IO.File]::ReadAllText($file) -replace '(?i)[a-f0-9]{64}','[redacted]')|Write-Host}
+            }
+          }
       - name: Inspect installed documentation and runtime as a standard user
         run: |
           $env:GITHUB_SHA = $env:QUALIFICATION_SOURCE
@@ -66,7 +72,6 @@ jobs:
         with:
           name: windows-native-lifecycle-${{ env.QUALIFICATION_SOURCE }}
           path: |
-            apps/desktop/installers/**
             apps/desktop/test-evidence/windows-native-*/result.json
             apps/desktop/test-evidence/windows-native-*/standard-user.json
             apps/desktop/test-evidence/windows-native-*/*.log
@@ -76,4 +81,11 @@ jobs:
             apps/desktop/test-evidence/windows-standard-smoke-*/*.json
             apps/desktop/test-evidence/windows-standard-smoke-*/*.log
             source-archive.sha256
+          if-no-files-found: warn
+      - name: Retain exact native installer and update candidates separately
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-native-candidates-${{ env.QUALIFICATION_SOURCE }}
+          path: apps/desktop/installers/**
           if-no-files-found: warn
