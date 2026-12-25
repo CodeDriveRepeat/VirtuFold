@@ -7,9 +7,9 @@ import {setTimeout as delay} from 'node:timers/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {withUpdateMaintenance,assertUpdateQuiescent} from './update-quiescence.mjs';
-import {processStartIdentity} from './owned-lock.mjs';
+import {processStartIdentity,machineIdentity,hostBootIdentity} from './owned-lock.mjs';
 import {verifyUpdateBundle} from './update-manifest.mjs';
-import {prepareInstallerState,commitInstallerState,recoverInstallerState,rollbackCommittedInstallerState} from './windows-installer-state.mjs';
+import {prepareInstallerState,commitInstallerState,recoverInstallerState,rollbackCommittedInstallerState,requireInstallerRecoveryOwner,installerState,assertInstallerLaunchAllowed} from './windows-installer-state.mjs';
 const requestFile=path.resolve(process.argv[2]||''),request=JSON.parse(await readFile(requestFile,'utf8')),execute=promisify(execFile);
 if(process.platform!=='win32'||request.version!==1||!['install','uninstall','recover','package-rollback'].includes(request.operation)||!Number.isSafeInteger(request.installerPid)||request.installerPid<1||!path.isAbsolute(request.appRoot)||!path.isAbsolute(request.home))throw Error('Invalid Windows installer request');
 const appRoot=path.resolve(request.appRoot),home=path.resolve(request.home),script=fileURLToPath(new URL('./windows-installer-guard.ps1',import.meta.url));
@@ -27,15 +27,22 @@ try{
   if(target===protectedPath||protectedPath.startsWith(target+path.sep)||target.startsWith(protectedPath+path.sep)&&reserved!==home)throw Error('Application installation must not overlap VM or maintenance data');
  }
  parentStart=await processStartIdentity(request.installerPid);if(!parentStart||parentStart!==request.installerStart)throw Error('Cannot identify the original installer process');
+ const transaction={pid:request.installerPid,start:parentStart,host:await machineIdentity(),boot:await hostBootIdentity()};
+ const recovery={appRoot,restoreRegistration:snapshot=>guard('restore-registration',snapshot),assertRecoveryAllowed:state=>requireInstallerRecoveryOwner(state,{transaction,processStart:processStartIdentity})};
+ await recovery.assertRecoveryAllowed({setupOwner:transaction});
  await guard();
  await withUpdateMaintenance(home,async()=>{
   await assertUpdateQuiescent(home,{backend:'direct',stopIdleNetworks:true});await guard();
-  if(request.operation==='recover'){await recoverInstallerState({appRoot,restoreRegistration:snapshot=>guard('restore-registration',snapshot)});await status('released');return;}
-  if(request.operation==='package-rollback'){await rollbackCommittedInstallerState({appRoot,restoreRegistration:snapshot=>guard('restore-registration',snapshot)});await status('released');return;}
+  if(request.operation==='uninstall'){
+   await assertInstallerLaunchAllowed(appRoot);
+   const state=await installerState(appRoot);if(state?.phase==='committed')await recovery.assertRecoveryAllowed(state);
+  }
+  if(request.operation==='recover'){await recoverInstallerState(recovery);await status('released');return;}
+  if(request.operation==='package-rollback'){await rollbackCommittedInstallerState(recovery);await status('released');return;}
   if(request.operation==='install'){
-   await recoverInstallerState({appRoot,restoreRegistration:snapshot=>guard('restore-registration',snapshot)});
+   await recoverInstallerState(recovery);
    if(!/^\d+$/.test(request.payloadBytes??'')||!/^[a-f0-9]{64}$/.test(request.expectedManifestSha256??''))throw Error('The installer payload identity is incomplete');
-   await mkdir(path.dirname(appRoot),{recursive:true});const inspected=await guard();await prepareInstallerState({appRoot,registration:inspected.registration,requiredBytes:BigInt(request.payloadBytes),restoreRegistration:snapshot=>guard('restore-registration',snapshot),checkpoint:async phase=>{if(phase==='prepared')await guard();}});
+   await mkdir(path.dirname(appRoot),{recursive:true});const inspected=await guard();await prepareInstallerState({...recovery,setupOwner:transaction,registration:inspected.registration,requiredBytes:BigInt(request.payloadBytes),restoreRegistration:snapshot=>guard('restore-registration',snapshot),checkpoint:async phase=>{if(phase==='prepared')await guard();}});
    await guard();await assertUpdateQuiescent(home,{backend:'direct',stopIdleNetworks:true});
   }
   prepared=true;await status('ready');let lastParentCheck=0,commitAttempted=false;
@@ -47,10 +54,10 @@ try{
     catch(error){await status('commit-failed',error.message);}
    }
    if(command?.action==='rollback'||command?.action==='release'){
-    if(request.operation==='install'&&prepared)await recoverInstallerState({appRoot,restoreRegistration:snapshot=>guard('restore-registration',snapshot)});
+    if(request.operation==='install'&&prepared)await recoverInstallerState(recovery);
     prepared=false;await status('released');return;
    }
-   if(Date.now()-lastParentCheck>2000){lastParentCheck=Date.now();if(await processStartIdentity(request.installerPid)!==parentStart){if(request.operation==='install'&&prepared)await recoverInstallerState({appRoot,restoreRegistration:snapshot=>guard('restore-registration',snapshot)});prepared=false;await status('parent-exited');return;}}
+   if(Date.now()-lastParentCheck>2000){lastParentCheck=Date.now();if(await processStartIdentity(request.installerPid)!==parentStart){if(request.operation==='install'&&prepared)await recoverInstallerState(recovery);prepared=false;await status('parent-exited');return;}}
    await delay(150);
   }
  });
