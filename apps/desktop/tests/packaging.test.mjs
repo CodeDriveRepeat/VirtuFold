@@ -1,5 +1,6 @@
 import test from 'node:test';
 import {stageRuntime} from '../scripts/stage-runtime.mjs';
+import {verifyUpdateBundle} from '../scripts/update-manifest.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,cp,writeFile,readdir,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -30,7 +31,13 @@ test('Linux packages use beta metadata and reproduce bytes; failed preflight pre
   assert.equal(spawnSync('dpkg-deb',['-f',files[0],'Package'],{encoding:'utf8'}).stdout.trim(),'virtufold');
   const extracted=join(root,'extracted');
   assert.equal(spawnSync('dpkg-deb',['-x',files[0],extracted]).status,0);
-  assert.match(await readFile(join(extracted,'usr/bin/virtufold'),'utf8'),/exec \/opt\/virtufold\/node \/opt\/virtufold\/scripts\/serve\.mjs/);
+  assert.match(await readFile(join(extracted,'usr/bin/virtufold'),'utf8'),/exec \/opt\/virtufold\/node \/opt\/virtufold\/scripts\/installed-launcher\.mjs/);
+  const archive=join(app,'installers',dirs[0],'VirtuFold-0.3.0-beta.1-linux-x64-update.tar.gz');
+  const expected=(await readFile(archive+'.manifest-sha256','utf8')).trim();
+  await verifyUpdateBundle(join(extracted,'opt/virtufold'),expected);
+  const candidate=join(root,'update-candidate');await mkdir(candidate);
+  assert.equal(spawnSync('tar',['-xzf',archive,'-C',candidate]).status,0);
+  await verifyUpdateBundle(candidate,expected);
   assert.match(await readFile(join(extracted,'usr/share/applications/virtufold.desktop'),'utf8'),/Name=VirtuFold\n/);
   assert.equal(JSON.parse(await readFile(join(extracted,'opt/virtufold/node_modules/@xmldom/xmldom/package.json'),'utf8')).version,'0.9.12');
   await rm(join(app,'dist/NOTICE'));assert.notEqual(run().status,0);assert.equal((await readdir(join(app,'installers'))).length,2);

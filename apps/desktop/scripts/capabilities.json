@@ -30,7 +30,9 @@
         "snapshots",
         "snapshot-create",
         "snapshot-restore",
-        "snapshot-delete"
+        "snapshot-delete",
+        "backup-create",
+        "backup-restore"
       ],
       "host": [
         "inventory",
@@ -96,7 +98,9 @@
         "snapshot-restore",
         "snapshot-delete",
         "create-cloud",
-        "cloud-ready"
+        "cloud-ready",
+        "backup-create",
+        "backup-restore"
       ],
       "host": [
         "inventory",

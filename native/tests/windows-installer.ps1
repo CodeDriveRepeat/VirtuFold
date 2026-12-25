@@ -31,7 +31,7 @@ function Shortcut-Info {
 }
 function Assert-Shortcut {
   $info = Shortcut-Info
-  if ($info.Target -ne (Join-Path $app 'node.exe') -or $info.Arguments -ne ('"' + (Join-Path $app 'scripts\serve.mjs') + '"')) { throw 'Shortcut no longer belongs to the installed test application' }
+  if ($info.Target -ne (Join-Path $app 'node.exe') -or $info.Arguments -ne ('"' + (Join-Path $app 'scripts\installed-launcher.mjs') + '"')) { throw 'Shortcut no longer belongs to the installed test application' }
 }
 if ($Action -eq 'install') {
   $principal = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())

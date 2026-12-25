@@ -23,7 +23,7 @@ test('Linux HTTP defensive headers and same-user authorization reject invalid in
   const ui=await fetch(base);assert.equal(ui.status,200);assert.equal(ui.headers.get('x-frame-options'),'DENY');assert.match(ui.headers.get('content-security-policy'),/frame-ancestors 'none'/);assert.match(ui.headers.get('content-security-policy'),/object-src 'none'/);assert.equal(ui.headers.get('cross-origin-resource-policy'),'same-origin');
   const session=await fetch(base+'/api/session');assert.equal(session.status,200);const {token}=await session.json();assert.match(token,/^[a-f0-9]{64}$/);
   for(const headers of [{Origin:'https://example.invalid'},{'Sec-Fetch-Site':'cross-site'},{'Sec-Fetch-Site':'same-site'},{'Sec-Fetch-Site':'none'}])assert.equal((await fetch(base+'/api/session',{headers})).status,403);
-  for(const route of ['/api/host/disk','/api/resources/network','/api/persistent-vms','/api/temporary-vms']) {
+  for(const route of ['/api/host/disk','/api/resources/network','/api/persistent-vms','/api/temporary-vms','/api/backups/verify','/api/backups/restore','/api/persistent-vms/00000000-0000-0000-0000-000000000000/backup-create']) {
    for(const headers of [{Origin:base},{Origin:base,'X-VirtuFold-Token':'incorrect'},{'X-VirtuFold-Token':token}])
     assert.equal((await fetch(base+route,{method:'POST',headers})).status,403);
   }

@@ -13,6 +13,11 @@ import {OsLibrary} from './os-library.mjs';
 import {selectedBackend} from './backend.mjs';
 import {instanceFile,contactInstance,publishInstance,removeInstance,instanceRequest} from './app-instance.mjs';
 import {reportStartupError} from './startup-error.mjs';
+import {registerManager} from './update-quiescence.mjs';
+import {inspectVmBackup} from './vm-backups.mjs';
+import {updateStatus} from './update-management.mjs';
+import {assertManagerReadiness,watchHealthParent} from './application-health.mjs';
+import {homedir} from 'node:os';
 const native = selectedBackend()==='direct';
 import { localPeer } from './local-peer.mjs';
 import { persistentVMs } from "./persistent-vms.mjs";
@@ -32,12 +37,15 @@ const port = Number(process.env.VIRTUFOLD_PORT || 1422),
   token = randomBytes(32).toString("hex");
 const backend=native?'direct':'libvirt';
 const quitting=process.argv.includes('--quit');
-let instancePath;
+const updateHealth=process.argv.includes('--update-health');
+let instancePath,releaseManager;
 try{
   if(process.getuid?.()===0)throw Error('Run VirtuFold as your desktop user.');
   instancePath=await instanceFile(port);
-  if(await contactInstance({file:instancePath,port,backend,action:quitting?'quit':'open'}))process.exit(0);
+  if(updateHealth&&(!process.send||!process.argv.includes('--no-open')))throw Error('Update health checks require the updater IPC channel and --no-open.');
+  if(!updateHealth&&await contactInstance({file:instancePath,port,backend,action:quitting?'quit':'open'}))process.exit(0);
   if(quitting)throw Error('No running VirtuFold manager was found for this account and port.');
+  releaseManager=await registerManager(homedir(),{health:updateHealth});
 }catch(error){await reportStartupError(error);process.exit(1);}
 let instance;
 async function virsh(...args) {
@@ -45,7 +53,7 @@ async function virsh(...args) {
     throw new Error("Live VM control currently requires Linux and libvirt.");
   return (
     await exec("/usr/bin/virsh", ["--connect", "qemu:///system", ...args], {
-      timeout: args[0] === "vol-upload" ? 900000 : 15000,
+      timeout: ["vol-upload","vol-download"].includes(args[0]) ? 900000 : 15000,
       maxBuffer: 1024 * 1024,
       env: { ...process.env, LC_ALL: "C" },
     })
@@ -103,6 +111,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method !== 'GET' && req.headers.origin !== origin)
         return json(403,{error:'Invalid request origin'});
     }
+    if(req.url==='/api/application/updates'&&req.method==='GET')return json(200,await updateStatus({base:process.env.VIRTUFOLD_INSTALLED_BASE||fileURLToPath(new URL('../',import.meta.url))}));
     if(req.url==='/api/application/quit'){
       if(req.method!=='POST')return json(405,{error:'Unsupported method'});
       if(req.headers['x-virtufold-token']!==token)return json(403,{error:'Invalid owner session'});
@@ -161,6 +170,17 @@ const server = http.createServer(async (req, res) => {
       let body='';req.setEncoding('utf8');for await(const chunk of req){body+=chunk;if(body.length>8192)return json(413,{error:'Request too large'});}
       const data=JSON.parse(body||'{}');
       return json(200,await mutate(()=>native?direct('import',null,data):persistentVMs('import',null,data,virsh),'resources'));
+    }
+    const backupCreate=req.url?.match(/^\/api\/persistent-vms\/([a-f0-9-]{36})\/backup-create$/);
+    if(backupCreate||req.url==='/api/backups/verify'||req.url==='/api/backups/restore'){
+      if(req.method!=='POST')return json(405,{error:'Unsupported method'});
+      if(req.headers['x-virtufold-token']!==token)return json(403,{error:'Invalid owner session'});
+      let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>8192)return json(413,{error:'Request too large'});}
+      const data=JSON.parse(body||'{}');
+      if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).some(key=>key!==(backupCreate?'destination':'bundle')))return json(400,{error:'Invalid backup request'});
+      if(req.url==='/api/backups/verify')return json(200,(await inspectVmBackup(data.bundle,{backend:native?'direct-qemu':'libvirt'})).manifest);
+      const action=backupCreate?'backup-create':'backup-restore';requireOperation(capabilities,'vm',action);
+      return json(200,await replay(req.headers['x-virtufold-request'],req.url,body,()=>mutate(()=>native?direct(action,backupCreate?.[1]||null,data):persistentVMs(action,backupCreate?.[1]||null,data,virsh),...vmKeys(action,backupCreate?.[1]))));
     }
     const snapshotRoute=req.url?.match(/^\/api\/persistent-vms\/([a-f0-9-]{36})\/(snapshots|snapshot-create|snapshot-restore|snapshot-delete)$/);
     if(snapshotRoute){
@@ -373,6 +393,7 @@ const server = http.createServer(async (req, res) => {
     json(failureStatus[result.outcome]||500,result);
   }finally{if(changing)pendingChanges.delete(req);}
 });
+server.once('close',()=>{void releaseManager?.().catch(error=>console.error('Manager ownership cleanup:',error.message));});
 consoles.attach(server);
 cloudShell.attach(server);
 let stopping=false;
@@ -403,11 +424,15 @@ function openBrowser() {
 }
 async function startManager(){try{
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
-  instance=await publishInstance({file:instancePath,port,backend,secret:token});
+  if(!updateHealth)instance=await publishInstance({file:instancePath,port,backend,secret:token});
   console.log(`VirtuFold: ${origin}`);
-  if(!process.argv.includes('--no-open'))await openBrowser();
+  if(updateHealth){
+    const stopWatching=watchHealthParent(stop);server.once('close',stopWatching);
+    await assertManagerReadiness({origin,token,native});
+    process.send({type:'virtufold-update-ready',backend,pid:process.pid});
+  }else if(!process.argv.includes('--no-open'))await openBrowser();
 }catch(error){
-  if(error.code==='EADDRINUSE'){
+  if(error.code==='EADDRINUSE'&&!updateHealth){
     // A concurrent first launch may be between bind and descriptor publication.
     let handedOff=false;
     for(let attempt=0;attempt<5&&!handedOff;attempt++){
@@ -417,4 +442,4 @@ async function startManager(){try{
     if(!handedOff)throw Error(`Port ${port} is already occupied. No authenticated VirtuFold manager was found for this account. Close the conflicting application or set another VIRTUFOLD_PORT.`);
   }else{if(server.listening)stop();throw error;}
 }}
-try{await startManager();}catch(error){await reportStartupError(error);process.exitCode=1;}
+try{await startManager();}catch(error){await reportStartupError(error);process.exitCode=1;}finally{if(!server.listening)await releaseManager?.();}

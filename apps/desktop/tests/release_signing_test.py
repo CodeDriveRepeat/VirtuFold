@@ -40,7 +40,14 @@ class ArtifactTests(unittest.TestCase):
         installer = root / name
         installer.write_bytes(b'unsigned installer fixture')
         shutil.copy2(self.source, root / 'source.tar.gz')
-        signing.write(root / 'build-observations.json', dict(sourceRevision=REVISION, version=VERSION, platform=platform, architecture=arch, sourceArchiveSha256=signing.digest(self.source), artifacts=[dict(path=installer.name, size=installer.stat().st_size, sha256=signing.digest(installer))]))
+        updates = []
+        if platform in ('linux', 'win32'):
+            update = root / f'VirtuFold-{VERSION}-{platform}-{arch}-update.tar.gz'
+            update.write_bytes(b'local application update archive fixture')
+            sidecar = root / (update.name + '.manifest-sha256')
+            sidecar.write_text('c' * 64 + '\n')
+            updates.append(dict(path=update.name, size=update.stat().st_size, sha256=signing.digest(update), manifestSha256='c' * 64, sidecarSha256=signing.digest(sidecar)))
+        signing.write(root / 'build-observations.json', dict(sourceRevision=REVISION, version=VERSION, platform=platform, architecture=arch, sourceArchiveSha256=signing.digest(self.source), artifacts=[dict(path=installer.name, size=installer.stat().st_size, sha256=signing.digest(installer))], updates=updates))
         signing.write(root / 'packaged-documentation.json', dict(sourceRevision=REVISION, installerSha256=signing.digest(installer), files=self.docs))
         signing.write(root / 'npm.spdx.json', {'fixture': True})
         return root
@@ -115,10 +122,27 @@ class ArtifactTests(unittest.TestCase):
         output = self.root/'release'
         signing.collect(stages, output, REVISION, VERSION, self.guides)
         lines = (output/'SHA256SUMS.txt').read_text().splitlines()
-        self.assertEqual(len(lines), 7)
+        self.assertEqual(len(lines), 11)
         for line in lines:
             sha, name = line.split('  ')
             self.assertEqual(sha, signing.digest(output/name))
+
+    def test_prepare_rejects_changed_update_archive_or_unrecorded_updates(self):
+        root = self.candidate()
+        archive = next(root.glob('*-update.tar.gz'))
+        archive.write_bytes(b'tampered update archive')
+        with self.assertRaisesRegex(ValueError, 'Update archive digest'):
+            signing.prepare(root, self.root/'stage', REVISION, 'linux', 'x64', self.source, VERSION)
+        record = signing.read(root/'build-observations.json');record['updates'] = []
+        signing.write(root/'build-observations.json', record)
+        with self.assertRaisesRegex(ValueError, 'Unrecorded update'):
+            signing.prepare(root, self.root/'other-stage', REVISION, 'linux', 'x64', self.source, VERSION)
+
+    def test_collect_rejects_changed_update_manifest_sidecar(self):
+        stages = self.stages()
+        next((stages/'win32-x64/updates').glob('*.manifest-sha256')).write_text('d' * 64 + '\n')
+        with self.assertRaisesRegex(ValueError, 'update artifacts changed'):
+            signing.collect(stages, self.root/'release', REVISION, VERSION, self.guides)
 
     def test_collect_rejects_nonaccepted_notarization(self):
         stages = self.stages()

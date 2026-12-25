@@ -86,7 +86,22 @@ def prepare(root, output, revision, platform, arch, source_archive, version):
     for name, file in [('original-build-observations.json', record_path), ('original-packaged-documentation.json', docs_path), ('npm.spdx.json', record_path.parent / 'npm.spdx.json')]:
         shutil.copy2(file, output / 'evidence' / name)
     shutil.copy2(archive, output / 'source.tar.gz')
-    write(output / 'input.json', dict(sourceRevision=revision, version=version, platform=platform, architecture=arch, installer=installer.name, inputSha256=item['sha256'], sourceArchiveSha256=digest(archive)))
+    updates = record.get('updates', [])
+    require(isinstance(updates, list) and len(updates) <= 1, 'Invalid update artifact set')
+    require(len(list(Path(root).rglob('*-update.tar.gz'))) == len(updates), 'Unrecorded update artifact')
+    verified_updates = []
+    for update in updates:
+        require(platform in ('linux', 'win32'), 'Unsupported managed update platform')
+        file = safe_file(record_path.parent, update['path'])
+        require(file.name == f'VirtuFold-{version}-{platform}-{arch}-update.tar.gz', 'Unexpected update filename')
+        require(digest(file) == update['sha256'] and file.stat().st_size == update['size'], 'Update archive digest mismatch')
+        sidecar = safe_file(record_path.parent, update['path'] + '.manifest-sha256')
+        require(re.fullmatch(r'[a-f0-9]{64}', update['manifestSha256']) and sidecar.read_text().strip() == update['manifestSha256'] and digest(sidecar) == update['sidecarSha256'], 'Update manifest sidecar mismatch')
+        (output / 'updates').mkdir(exist_ok=True)
+        shutil.copy2(file, output / 'updates' / file.name)
+        shutil.copy2(sidecar, output / 'updates' / sidecar.name)
+        verified_updates.append(dict(name=file.name, sha256=update['sha256'], manifestSha256=update['manifestSha256'], sidecarSha256=update['sidecarSha256']))
+    write(output / 'input.json', dict(sourceRevision=revision, version=version, platform=platform, architecture=arch, installer=installer.name, inputSha256=item['sha256'], sourceArchiveSha256=digest(archive), updates=verified_updates))
 
 
 def documentation(root):
@@ -134,6 +149,18 @@ def collect(root, output, revision, version, guides):
         require({item['path'].replace('\\', '/'): item['sha256'] for item in docs['files']} == expected_docs, 'Packaged guides differ from release source')
         name = f'virtufold_{version}_amd64.deb' if identity[0] == 'linux' else installer.name
         shutil.copy2(installer, output / name)
+        updates = info.get('updates', [])
+        original_updates = read(stage / 'evidence/original-build-observations.json').get('updates', [])
+        require(isinstance(updates, list) and len(updates) <= 1 and len(updates) == len(original_updates), 'Missing or unexpected final update artifacts')
+        require(len(list((stage / 'updates').glob('*-update.tar.gz'))) == len(updates), 'Unrecorded final update artifacts')
+        for update in updates:
+            require(identity[0] in ('linux', 'win32') and update['name'] == f'VirtuFold-{version}-{identity[0]}-{identity[1]}-update.tar.gz', 'Unexpected final update filename')
+            require(any(Path(item['path']).name == update['name'] and all(item[key] == update[key] for key in ('sha256', 'manifestSha256', 'sidecarSha256')) for item in original_updates), 'Final update identity changed')
+            file = safe_file(stage / 'updates', update['name'])
+            sidecar = safe_file(stage / 'updates', update['name'] + '.manifest-sha256')
+            require(digest(file) == update['sha256'] and digest(sidecar) == update['sidecarSha256'] and sidecar.read_text().strip() == update['manifestSha256'], 'Final update artifacts changed')
+            shutil.copy2(file, output / file.name)
+            shutil.copy2(sidecar, output / sidecar.name)
         prefix = '-'.join(identity)
         evidence.extend((p, prefix + '/' + p.name) for p in (stage / 'evidence').iterdir() if p.is_file())
         evidence.extend([(file, prefix + '/input.json')])
