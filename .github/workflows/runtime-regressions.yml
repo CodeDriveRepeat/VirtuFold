@@ -31,8 +31,9 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$VIRTUFOLD_RUNTIME_SOURCE" =~ ^([a-f0-9]{40}|[a-f0-9]{64})$ ]] || { echo 'Exact source SHA required' >&2; exit 1; }
-          gh api "repos/$GITHUB_REPOSITORY/tarball/$VIRTUFOLD_RUNTIME_SOURCE" > "$RUNNER_TEMP/runtime-source.tar.gz"
-          tar -xzf "$RUNNER_TEMP/runtime-source.tar.gz" --strip-components=1
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$VIRTUFOLD_RUNTIME_SOURCE" > runtime-source.tar.gz
+          tar -xzf runtime-source.tar.gz --strip-components=1
+          rm runtime-source.tar.gz
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 26.15.1
