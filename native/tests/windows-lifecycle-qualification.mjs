@@ -34,7 +34,7 @@ let launch,session,qemu,installed=false;
 async function registration(){return JSON.parse(await ps("Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\VirtuFold_is1'|Select-Object DisplayVersion,InstallLocation|ConvertTo-Json -Compress"));}
 async function setup(file,name,refused=false,tasks=''){
  try{await execute(file,['/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/TASKS='+tasks,'/DIR='+app,'/LOG='+path.join(evidence,name+'.log')],{timeout:600000,maxBuffer:1048576,windowsHide:true,env:{...process.env,NODE_OPTIONS:''}});assert.equal(refused,false,'Setup unexpectedly accepted a live process');}
- catch(error){if(!refused)throw error;assert.ok(Number.isInteger(error.code)&&error.code>0&&!error.killed,'Expected an explicit setup refusal');}
+ catch(error){if(!refused)throw error;assert.ok(Number.isInteger(error.code)&&error.code>0&&!error.killed,'Expected an explicit setup refusal');assert.match(await readFile(path.join(evidence,name+'.log'),'utf8'),/application processes are still running|application binary is in use|own-account runtime has unresolved identity/i,'Setup must refuse because an application runtime is live');}
 }
 async function launchManager(){
  const before=launch;
@@ -51,7 +51,7 @@ async function stopManager(){
  for(let attempt=0;attempt<100;attempt++){if(await ps("[bool](Get-Process -Id ([int]$env:VF_QA_PID) -ErrorAction SilentlyContinue)",{VF_QA_PID:String(launch.pid)})==='False')break;await delay(100);}
  session=null;await delay(300);
 }
-async function uninstall(refused=false){try{await execute(path.join(app,'unins000.exe'),['/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LOG='+path.join(evidence,refused?'uninstall-refused.log':'uninstall.log')],{timeout:180000,windowsHide:true,maxBuffer:1048576,env:{...process.env,NODE_OPTIONS:''}});assert.equal(refused,false,'Uninstall unexpectedly accepted a live process');}catch(error){if(!refused)throw error;assert.ok(Number.isInteger(error.code)&&error.code>0&&!error.killed);}}
+async function uninstall(refused=false){try{await execute(path.join(app,'unins000.exe'),['/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LOG='+path.join(evidence,refused?'uninstall-refused.log':'uninstall.log')],{timeout:180000,windowsHide:true,maxBuffer:1048576,env:{...process.env,NODE_OPTIONS:''}});assert.equal(refused,false,'Uninstall unexpectedly accepted a live process');}catch(error){if(!refused)throw error;assert.ok(Number.isInteger(error.code)&&error.code>0&&!error.killed);assert.match(await readFile(path.join(evidence,'uninstall-refused.log'),'utf8'),/application processes are still running|application binary is in use|own-account runtime has unresolved identity/i,'Uninstall must refuse because an application runtime is live');}}
 async function updateCli(args,refused=false){try{await execute(path.join(app,'node.exe'),[path.join(app,'scripts/update-cli.mjs'),...args],{timeout:240000,windowsHide:true,maxBuffer:1048576,env:{...process.env,CI:'true',NODE_OPTIONS:''}});assert.equal(refused,false,'Update unexpectedly accepted invalid state');}catch(error){if(!refused)throw error;assert.ok(Number.isInteger(error.code)&&error.code>0&&!error.killed);}}
 
 try{
