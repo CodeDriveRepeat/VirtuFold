@@ -60,6 +60,9 @@ for script in preinst prerm postinst postrm; do
   esac
   {
     printf '#!/bin/sh\nset -eu\ncase "${1:-}" in\n  %s) ;;\n  *) exit 0 ;;\nesac\n' "$actions"
+    if [[ "$operation" == release ]]; then
+      printf 'if [ ! -e /run/virtufold-package-maintenance ] && [ ! -L /run/virtufold-package-maintenance ]; then exit 0; fi\n'
+    fi
     printf '/usr/bin/python3 -I -S - %s <<\x27VIRTUFOLD_PACKAGE_GUARD\x27\n' "$operation"
     cat packaging/linux-maintenance.py
     printf '\nVIRTUFOLD_PACKAGE_GUARD\n'

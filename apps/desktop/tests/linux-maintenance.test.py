@@ -83,6 +83,20 @@ class PackageMaintenance(unittest.TestCase):
             self.acquire()
         self.assertEqual(json.loads(outside.read_text()), self.owner)
 
+    def test_configure_can_finish_prior_dead_unpack_transaction_but_not_live_one(self):
+        self.acquire()
+        configure = {**self.owner, 'pid': 100, 'start': '456'}
+        process = self.process(99, '/usr/bin/dpkg')
+        (process / 'stat').write_text('99 (dpkg) ' + ' '.join(['S', '1'] + ['0'] * 17 + ['123']))
+        with self.assertRaisesRegex(RuntimeError, 'live package transaction'):
+            guard.release(self.gate, configure, os.getuid(), self.proc)
+        self.assertTrue(self.gate.exists())
+        for name in ['stat', 'exe', 'cmdline']:
+            (process / name).unlink()
+        process.rmdir()
+        guard.release(self.gate, configure, os.getuid(), self.proc)
+        self.assertFalse(self.gate.exists())
+
 
 if __name__ == '__main__':
     unittest.main()

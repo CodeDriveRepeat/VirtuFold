@@ -84,11 +84,25 @@ def active_products(proc=Path('/proc')):
     return found
 
 
-def release(gate, owner, expected_uid=0):
+def previous_transaction_alive(previous, proc):
+    boot = (proc / 'sys/kernel/random/boot_id').read_text().strip()
+    if not UUID.fullmatch(boot):
+        raise RuntimeError('Cannot verify the previous package transaction boot identity.')
+    if previous['boot'] != boot:
+        return False
+    try:
+        current = process_identity(previous['pid'], proc)
+    except FileNotFoundError:
+        return False
+    return current['start'] == previous['start']
+
+
+def release(gate, owner, expected_uid=0, proc=Path('/proc')):
     if not gate.exists():
         return
-    if not same_transaction(validate_gate(gate, expected_uid), owner):
-        raise RuntimeError('Another package transaction owns the maintenance gate.')
+    previous = validate_gate(gate, expected_uid)
+    if not same_transaction(previous, owner) and previous_transaction_alive(previous, proc):
+        raise RuntimeError('Another live package transaction owns the maintenance gate.')
     (gate / 'owner.json').unlink()
     gate.rmdir()
 
@@ -97,14 +111,9 @@ def acquire(gate, owner, proc=Path('/proc'), expected_uid=0):
     if gate.exists() or gate.is_symlink():
         previous = validate_gate(gate, expected_uid)
         if not same_transaction(previous, owner):
-            current_boot = (proc / 'sys/kernel/random/boot_id').read_text().strip()
-            try:
-                current = process_identity(previous['pid'], proc)
-            except FileNotFoundError:
-                current = None
-            if previous['boot'] == current_boot and current is not None and current['start'] == previous['start']:
+            if previous_transaction_alive(previous, proc):
                 raise RuntimeError('A different package transaction is still active.')
-            release(gate, previous, expected_uid)
+            release(gate, previous, expected_uid, proc)
     if not gate.exists():
         staging = Path(tempfile.mkdtemp(prefix='.virtufold-package-', dir=gate.parent))
         try:
@@ -124,7 +133,7 @@ def acquire(gate, owner, proc=Path('/proc'), expected_uid=0):
         if processes:
             raise RuntimeError('Quit every VirtuFold manager and shut down QEMU/TPM guests on all local accounts before changing the package (active PIDs: ' + ', '.join(str(item['pid']) for item in processes) + '). Guest files have not been changed.')
     except BaseException:
-        release(gate, owner, expected_uid)
+        release(gate, owner, expected_uid, proc)
         raise
 
 
