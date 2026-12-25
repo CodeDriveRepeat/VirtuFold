@@ -45,7 +45,7 @@ try{
   await shot(file);
  }
  owner.once('dialog',dialog=>dialog.accept());await owner.getByRole('button',{name:'Cancel',exact:true}).click();
- for(const [name,file] of [['Lab Overview','lab-overview'],['Images','images'],['Settings','appearance']]){
+ for(const [name,file] of [['VM overview','lab-overview'],['Images','images'],['Settings','appearance']]){
   await nav(name);
   if(name==='Images'){
    const installer=owner.getByLabel('Installer ISO',{exact:true});

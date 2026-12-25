@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {Boxes,Monitor,X} from 'lucide-react';
 
-export function ResourcePage({title,trail,back,commands,menu,children,testId,kind='Local workstation resource',busy=false}:{title:string;trail:string;back:()=>void;commands?:ReactNode;menu?:ReactNode;children:ReactNode;testId?:string;kind?:string;busy?:boolean}){
+export function ResourcePage({title,trail,back,commands,menu,children,testId,kind='VM workspace resource',busy=false}:{title:string;trail:string;back:()=>void;commands?:ReactNode;menu?:ReactNode;children:ReactNode;testId?:string;kind?:string;busy?:boolean}){
  const Icon=kind==='Virtual machine'?Monitor:Boxes;
  const heading=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{heading.current?.focus();},[title]);

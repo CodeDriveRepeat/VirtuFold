@@ -2,17 +2,19 @@
 
 [English](en.md) · [Français](fr.md) · [Español](es.md) · [Italiano](it.md) · [Deutsch](de.md)
 
+VirtuFold provides a cloud-style workflow for VMs: create or import, configure, run and connect, protect and recover, then automate. Networks, disks and OS images support those VMs. Broader managed cloud services belong in the separate [Hearthplane](https://github.com/CodeDriveRepeat/Hearthplane) project. See the [VM workflow](vm-workflow.md) and [product scope](../product-scope.md).
+
 The button names below match the English app. Some options depend on your computer and installed runtime.
 
 On Linux, choose **VirtuFold (QEMU)** for the hardware and network screens shown here. The regular **VirtuFold** launcher keeps your existing libvirt VMs.
 
-The screenshots use example resources in the English interface. Host-specific controls may differ.
+The screenshots use example resources in the English interface. Older screenshots may label **VM overview** as **Lab Overview**. Host-specific controls may differ.
 
-Version **0.3.8-beta.3** includes the local terminal, bundled OpenTofu and automatic Ubuntu LTS lab setup. **Lab Overview → Host capacity** shows deployment budgets; **Settings → Minimum host reserve** keeps **2048 MiB RAM, 0 logical CPUs and 5 GiB disk** by default. Adjust these values for your host before deploying.
+Version **0.3.8-beta.3** includes the local terminal, bundled OpenTofu and automatic Ubuntu LTS lab setup. **VM overview → Host capacity** shows deployment budgets; **Settings → Minimum host reserve** keeps **2048 MiB RAM, 0 logical CPUs and 5 GiB disk** by default. Adjust these values for your host before deploying.
 
 ## 1. Open VirtuFold
 
-Open VirtuFold from the Windows Start menu, Linux application menu or macOS Applications. **Lab Overview** shows your resources. Use **Refresh host** to update the display.
+Open VirtuFold from the Windows Start menu, Linux application menu or macOS Applications. **VM overview** shows your resources. Use **Refresh host** to update the display.
 
 ![Open VirtuFold](images/workflows/lab-overview.png)
 

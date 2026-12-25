@@ -2,17 +2,19 @@
 
 [English](en.md) · [Français](fr.md) · [Español](es.md) · [Italiano](it.md) · [Deutsch](de.md)
 
+VirtuFold bietet einen Cloud-artigen Workflow für VMs: erstellen oder importieren, konfigurieren, starten und verbinden, sichern und wiederherstellen sowie automatisieren. Netzwerke, Datenträger und Betriebssystemabbilder unterstützen diese VMs. Umfassendere verwaltete Cloud-Dienste gehören zum separaten Projekt [Hearthplane](https://github.com/CodeDriveRepeat/Hearthplane). Siehe [VM-Workflow](vm-workflow.md) und [Produktumfang](../product-scope.md) (auf Englisch).
+
 Die Schaltflächennamen entsprechen der englischen Oberfläche. Manche Optionen hängen vom Computer und der installierten Laufzeit ab.
 
 Unter Linux für die hier gezeigten Hardware- und Netzwerkansichten **VirtuFold (QEMU)** wählen. Der normale **VirtuFold**-Starter behält vorhandene libvirt-VMs.
 
 Die Bilder zeigen Beispielressourcen in der englischen Oberfläche. Die verfügbaren Bedienelemente können je nach Host abweichen.
 
-Version **0.3.8-beta.3** enthält das lokale Terminal, OpenTofu und die automatische Einrichtung des Ubuntu-LTS-Labors. **Lab Overview → Host capacity** zeigt die verfügbaren Ressourcen für Bereitstellungen. Unter **Settings → Minimum host reserve** gelten standardmäßig **2048 MiB RAM, 0 logische CPUs und 5 GiB Speicherplatz**. Passen Sie diese Werte vor der Bereitstellung an Ihren Host an.
+Version **0.3.8-beta.3** enthält das lokale Terminal, OpenTofu und die automatische Einrichtung des Ubuntu-LTS-Labors. **VM overview → Host capacity** zeigt die verfügbaren Ressourcen für Bereitstellungen. Unter **Settings → Minimum host reserve** gelten standardmäßig **2048 MiB RAM, 0 logische CPUs und 5 GiB Speicherplatz**. Passen Sie diese Werte vor der Bereitstellung an Ihren Host an.
 
 ## 1. VirtuFold öffnen
 
-VirtuFold im Windows-Startmenü, Linux-Anwendungsmenü oder macOS-Ordner Programme öffnen. **Lab Overview** zeigt Ressourcen. **Refresh host** aktualisiert die Ansicht.
+VirtuFold im Windows-Startmenü, Linux-Anwendungsmenü oder macOS-Ordner Programme öffnen. **VM overview** zeigt Ressourcen. **Refresh host** aktualisiert die Ansicht.
 
 ![VirtuFold öffnen](images/workflows/lab-overview.png)
 

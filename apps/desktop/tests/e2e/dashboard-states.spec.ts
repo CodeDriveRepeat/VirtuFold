@@ -45,6 +45,19 @@ test('refresh progress retains the inventory and identifies stale data on failur
 test('first-use actions open the create, import and network workflows',async({page})=>{
  await inventory(page);
  await expect(page.locator('.resource-table')).toHaveCount(0);
+ const workflow=page.getByRole('region',{name:'Your VM workflow'});
+ await workflow.getByRole('button',{name:'Create a virtual machine',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Create a virtual machine',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Local workstation',exact:true}).click();
+ await workflow.getByRole('button',{name:'Manage virtual machines',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Virtual machines',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Local workstation',exact:true}).click();
+ await workflow.getByRole('button',{name:'Restore a VM backup',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Restore a virtual machine',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Local workstation',exact:true}).click();
+ await workflow.getByRole('button',{name:'Open VM automation terminal',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Terminal',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Close terminal',exact:true}).click();
  await page.getByRole('button',{name:'Create your first VM',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Create a virtual machine',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Local workstation',exact:true}).click();

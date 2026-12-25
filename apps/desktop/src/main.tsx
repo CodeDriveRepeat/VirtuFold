@@ -36,7 +36,7 @@ import { HostResources } from "./HostResources";
 
 type Theme = "dark" | "light" | "contrast";
 type Page =
-  | "Lab Overview"
+  | "VM overview"
   | "Virtual Machines"
   | "Virtual Networks"
   | "Subnets"
@@ -113,12 +113,12 @@ function ThemeMenu({
 
 import { type Host, Networks, DataDisks } from "./Host";
 const pages = [
-  ["Lab Overview", House, ""],
-  ["Virtual Machines", Server, "Compute"],
-  ["Virtual Networks", Network, "Networking"],
+  ["VM overview", House, ""],
+  ["Virtual Machines", Server, "VM compute"],
+  ["Virtual Networks", Network, "VM networking"],
   ["Subnets", Boxes, ""],
   ["Network interfaces", Network, ""],
-  ["Disks", HardDrive, "Storage"],
+  ["Disks", HardDrive, "VM storage"],
   ["Images", Image, ""],
   ["Settings", Settings, ""],
 ] as const;
@@ -131,7 +131,7 @@ const empty: Host = {
 };
 function App() {
   const [shellOpen,setShellOpen]=useState(false);
-  const [page, go] = useState<Page>("Lab Overview");
+  const [page, go] = useState<Page>("VM overview");
   const [vmEntry,setVmEntry]=useState({view:'list',revision:0});
   const [vmWorkflowBusy,setVmWorkflowBusy]=useState(false);
   const [vmWorkflowDirty,setVmWorkflowDirty]=useState(false);
@@ -174,7 +174,7 @@ function App() {
   React.useEffect(() => {
     if(managerStopped)return;
     void refresh();
-    if(page!=="Lab Overview")return;
+    if(page!=="VM overview")return;
     const timer=setInterval(()=>void refresh(),10000);return()=>clearInterval(timer);
   }, [page,managerStopped]);
   async function quitManager(){
@@ -219,7 +219,7 @@ function App() {
     }
   }
   const capabilities=host.capabilities;
-  const overview = page === "Lab Overview",
+  const overview = page === "VM overview",
     vmPage = page === "Virtual Machines";
   function canLeaveVM() {return !vmWorkflowBusy&&(!vmWorkflowDirty||confirm('Discard this unsaved import setup? No VM has been imported.'));}
   function navigate(destination:Page) {if(canLeaveVM())go(destination);}
@@ -239,7 +239,7 @@ function App() {
           </b>
           <span>
             <strong>VirtuFold</strong>
-            <small>VIRTUALIZATION MANAGER</small>
+            <small>VM WORKSPACE</small>
           </span>
         </div>
         <div className="host-scope">
@@ -265,11 +265,11 @@ function App() {
             </React.Fragment>
           ))}
         </nav>
-        <div className="sidebar-footer"><Server size={16} aria-hidden="true"/><span>Local resource management<small>Your workstation · Your resources</small></span></div>
+        <div className="sidebar-footer"><Server size={16} aria-hidden="true"/><span>Cloud-style VM management<small>Your workstation · Your virtual machines</small></span></div>
       </aside>
       <main className="main-shell">
         <header className="topbar">
-          <nav className="breadcrumbs" aria-label="Workspace breadcrumb"><button disabled={vmWorkflowBusy} onClick={()=>navigate('Lab Overview')}>Local workstation</button><ChevronRight size={14} aria-hidden="true"/><span aria-current="page">{page}</span></nav>
+          <nav className="breadcrumbs" aria-label="Workspace breadcrumb"><button disabled={vmWorkflowBusy} onClick={()=>navigate('VM overview')}>Local workstation</button><ChevronRight size={14} aria-hidden="true"/><span aria-current="page">{page}</span></nav>
           <div className="top-actions">
             <button className="icon-button terminal-trigger" id="open-cloud-shell" aria-label="Open terminal" title="Open terminal" aria-controls="local-terminal" aria-expanded={shellOpen} onClick={()=>setShellOpen(true)}><SquareTerminal size={18} aria-hidden="true"/></button>
             <button className="secondary-button host-refresh" disabled={refreshing} onClick={()=>void refresh()}>
@@ -292,11 +292,20 @@ function App() {
               <>
                 <div className="page-heading">
                   <div>
-                    <span className="eyebrow">WORKSPACE OVERVIEW</span><h1>Lab overview</h1>
-                    <p>Create, connect and manage resources on your workstation.</p>
+                    <span className="eyebrow">VIRTUAL MACHINE WORKSPACE</span><h1>VM overview</h1>
+                    <p>Provision, connect, protect and automate VMs on your workstation.</p>
                   </div>
                   <div className="page-actions"><button className="secondary-button" disabled={!capabilities?.operations.vm.includes('import')} onClick={()=>openVM('import')}><Upload size={16} aria-hidden="true"/>Import a VM</button><button className="primary" disabled={!capabilities?.operations.vm.includes('create')} onClick={()=>openVM('create')}><Plus aria-hidden="true"/>Create a VM</button></div>
                 </div>
+                <section className="vm-workflow" aria-labelledby="vm-workflow-title">
+                  <h2 id="vm-workflow-title">Your VM workflow</h2>
+                  <ol>
+                    <li><b>Provision</b><p>Create or import a VM, then choose its compute, disks and network.</p><button className="text-button" disabled={!capabilities?.operations.vm.includes('create')} onClick={()=>openVM('create')}>Create a virtual machine<ChevronRight size={14} aria-hidden="true"/></button></li>
+                    <li><b>Operate</b><p>Open the console, manage power and review the VM’s configuration.</p><button className="text-button" disabled={!capabilities} onClick={()=>openVM()}>Manage virtual machines<ChevronRight size={14} aria-hidden="true"/></button></li>
+                    <li><b>Protect</b><p>Save stopped-VM backups and restore a verified recovery point.</p><button className="text-button" disabled={!capabilities?.operations.vm.includes('backup-restore')} onClick={()=>openVM('restore')}>Restore a VM backup<ChevronRight size={14} aria-hidden="true"/></button></li>
+                    <li><b>Automate</b><p>Plan and apply VM infrastructure with OpenTofu in the local terminal.</p><button className="text-button" onClick={()=>setShellOpen(true)}>Open VM automation terminal<ChevronRight size={14} aria-hidden="true"/></button></li>
+                  </ol>
+                </section>
                 <div className="portal-metrics" aria-label="Workspace resource summary">
                   {([
                     ['Virtual machines',host.machines.length,Server,'Virtual Machines'],
@@ -372,7 +381,7 @@ function App() {
 
                     <section className="dashboard-card" aria-labelledby="topology-title">
                       <header className="dashboard-card-header"><span className="dashboard-icon"><Network size={20} aria-hidden="true"/></span><div><h2 id="topology-title">Network topology</h2><p>How your virtual machines connect</p></div></header>
-                      {!host.networks.length&&!host.machines.length&&<div className="topology-empty"><Network size={28} aria-hidden="true"/><h3>No connections yet</h3><p>Networks and VM connections will appear here as you build your lab.</p><button className="secondary-button" onClick={()=>navigate('Virtual Networks')}>Explore virtual networks<ChevronRight size={15} aria-hidden="true"/></button></div>}
+                      {!host.networks.length&&!host.machines.length&&<div className="topology-empty"><Network size={28} aria-hidden="true"/><h3>No connections yet</h3><p>Networks and VM connections will appear here as you build your VM workspace.</p><button className="secondary-button" onClick={()=>navigate('Virtual Networks')}>Explore virtual networks<ChevronRight size={15} aria-hidden="true"/></button></div>}
                       {host.machines.some(m=>m.networks.length===0)&&<div className="branch"><b>Disconnected VMs</b><p>{host.machines.filter(m=>m.networks.length===0).map(m=>m.name+" ("+m.state+")").join(" · ")}</p></div>}
                       {host.networks.map((n) => (
                         <div className="branch" key={n.id}>
@@ -388,7 +397,7 @@ function App() {
                       ))}
                     </section>
                     <section className="lab-summary dashboard-card" aria-labelledby="host-summary-title">
-                      <header className="dashboard-card-header"><span className="dashboard-icon"><Boxes size={20} aria-hidden="true"/></span><div><h2 id="host-summary-title">Host summary</h2><p>Resources on this workstation</p></div></header>
+                      <header className="dashboard-card-header"><span className="dashboard-icon"><Boxes size={20} aria-hidden="true"/></span><div><h2 id="host-summary-title">Host summary</h2><p>VMs and their supporting resources</p></div></header>
                       {pages.filter(([name])=>['Virtual Machines','Virtual Networks','Subnets','Disks','Images'].includes(name)).map(([p, Icon], i) => (
                         <button
                           key={p}
@@ -435,7 +444,7 @@ function App() {
             {(page === "Disks" || page === "Images") && (
               <>
                 {page==='Images'&&<h1>{page}</h1>}
-                {page==='Images'&&<><IsoChooser value={selectedIso} change={setSelectedIso} example={host.isoExample} images={volumes} downloads={false}/><button disabled={!selectedIso} onClick={()=>go('Virtual Machines')}>Use for new VM</button></>}
+                {page==='Images'&&<><p className="page-intro">Installer ISOs for your virtual machines. Reuse a local image or download a supported operating system, then create a VM.</p><IsoChooser value={selectedIso} change={setSelectedIso} example={host.isoExample} images={volumes} downloads={false}/><button disabled={!selectedIso} onClick={()=>go('Virtual Machines')}>Use for new VM</button></>}
                 {page==='Images'&&<OsLibrary useIso={file=>{setSelectedIso(file);go('Virtual Machines');}}/>}
                 {page === "Disks" && capabilities?.operations.host.includes("disk") && <fieldset className="live" disabled={busy}><DataDisks host={host} run={run} refresh={refresh} /></fieldset>}
                 {page==='Images'&&<><h2>{capabilities?.storageLabel||"Storage"}</h2>
@@ -496,7 +505,7 @@ function App() {
                   ))}
                 </div>
                 <UpdateSettings/>
-                <h2>Application</h2>
+                <h2>About this workspace</h2><p>VirtuFold brings a cloud-style workflow to virtual machines on your computer. Networks, disks, installer images and OpenTofu support your VM workloads.</p><p>For managed databases, containers, Kubernetes and application services, see <a href="https://github.com/CodeDriveRepeat/Hearthplane" target="_blank" rel="noopener noreferrer">Hearthplane</a>, the separate local cloud platform.</p><h2>Application</h2>
                 <p>Quit the manager to close its consoles and host terminals. Running VMs continue in the background; shut them down before updating or uninstalling.</p>
                 <button disabled={quitting||vmWorkflowBusy} onClick={()=>void quitManager()}>{quitting?'Quitting…':'Quit VirtuFold manager'}</button>
               </section>

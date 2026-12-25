@@ -531,3 +531,14 @@ button.resource-link { color:var(--blue) !important; text-align:left; text-decor
  .host-capacity .dashboard-card-header > div { flex-basis:100%; }
  .capacity-grid { gap:18px; }
 }
+
+.vm-workflow { margin:0 0 24px; padding:18px 20px; border:1px solid var(--line); border-radius:8px; background:var(--surface); }
+.vm-workflow h2 { margin:0 0 16px; font-size:14px; font-weight:600; }
+.vm-workflow ol { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px; padding:0; margin:0; list-style:none; counter-reset:vm-workflow; }
+.vm-workflow li { min-width:0; counter-increment:vm-workflow; }
+.vm-workflow li > b { display:flex; align-items:center; gap:8px; font-size:12px; }
+.vm-workflow li > b::before { content:counter(vm-workflow); display:grid; place-items:center; width:21px; height:21px; border:1px solid var(--line); border-radius:50%; color:var(--blue); font-size:10px; }
+.vm-workflow p { margin:10px 0 8px; color:var(--muted); font-size:12px; line-height:1.6; }
+.live .vm-workflow button.text-button { min-height:36px; padding:6px 8px; font-size:11px; text-align:left; white-space:normal; }
+@media(max-width:1180px) { .vm-workflow ol { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:540px) { .vm-workflow { padding:16px; }.vm-workflow ol { grid-template-columns:1fr; gap:16px; } }
