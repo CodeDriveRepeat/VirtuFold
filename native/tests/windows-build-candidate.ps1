@@ -11,10 +11,24 @@ if($Phase -eq 'syntax'){
  if((Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant() -ne '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0'){throw 'Compiler digest mismatch'}
  $signature=Get-AuthenticodeSignature $setup;if($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'Pyrsys B.V.'){throw 'Compiler signature mismatch'}
  $process=Start-Process $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER',('/DIR="'+$compiler+'"')) -Wait -PassThru;if($process.ExitCode -ne 0){throw 'Compiler setup failed'}
- $syntax=Join-Path $env:RUNNER_TEMP 'installer-syntax';New-Item -ItemType Directory -Force "$syntax/payload","$syntax/output"|Out-Null
+ $syntax=[IO.Path]::GetFullPath('../../.native-build/installer-syntax');New-Item -ItemType Directory -Force "$syntax/payload","$syntax/output"|Out-Null
  Copy-Item (Get-Command node).Source "$syntax/payload/node.exe";Copy-Item scripts "$syntax/payload/scripts" -Recurse
- & "$compiler/ISCC.exe" --quiet "/DStageDir=$syntax/payload" "/DOutputDir=$syntax/output" '/DAppVersion=0.0.0-rc.1' '/DNumericVersion=0.0.0.0' ('/DUpdateManifestSha256='+('0'*64)) '/DPayloadBytes=1' packaging/windows.iss
+ # A manifest-complete stub payload exercises actual setup/uninstall mechanics
+ # before the real Go/runtime build. It never launches a guest or manager.
+ $fixtureScript=@'
+import {access,mkdir,writeFile} from "node:fs/promises";
+import path from "node:path";
+import {requiredFiles,createUpdateManifest} from "./scripts/update-manifest.mjs";
+const root=process.argv[1];
+for(const name of requiredFiles("win32")){const file=path.join(root,name);try{await access(file);}catch{await mkdir(path.dirname(file),{recursive:true});await writeFile(file,"Installer fixture only; this is not a runnable application.\n");}}
+console.log(JSON.stringify(await createUpdateManifest(root,"0.0.0-rc.1")));
+'@
+ $fixtureIdentity=(& node --input-type=module -e $fixtureScript "$syntax/payload")|ConvertFrom-Json
+ if($LASTEXITCODE -ne 0 -or !$fixtureIdentity.sha256){throw 'Installer fixture manifest failed'}
+ $fixtureBytes=(@(Get-ChildItem "$syntax/payload" -File -Recurse)|Measure-Object Length -Sum).Sum
+ & "$compiler/ISCC.exe" --quiet "/DStageDir=$syntax/payload" "/DOutputDir=$syntax/output" '/DAppVersion=0.0.0-rc.1' '/DNumericVersion=0.0.0.0' ('/DUpdateManifestSha256='+$fixtureIdentity.sha256) ('/DPayloadBytes='+$fixtureBytes) packaging/windows.iss
  if($LASTEXITCODE -ne 0){throw 'Native installer source did not compile'}
+ "WINDOWS_SYNTAX_INSTALLER=$syntax/output/VirtuFold-0.0.0-rc.1-Windows-x64.exe" >> $env:GITHUB_ENV
  exit 0
 }
 $baseline=Join-Path $env:RUNNER_TEMP 'virtufold-baseline';New-Item -ItemType Directory -Force $baseline|Out-Null

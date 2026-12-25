@@ -35,4 +35,11 @@ async function removalAttempt(name,begin){
  }finally{if(child.exitCode===null){child.kill();await exit;}}
 }
 await removalAttempt('cancelled-uninstall',false);await removalAttempt('confirmed-uninstall',true);
-await writeFile(path.join(output,'standard-smoke.json'),JSON.stringify({schemaVersion:1,platform:'win32',administrator:false,liveImageRefused:true,stoppedImageAccepted:true,cancelledUninstallLeavesApplicationUsable:true,confirmedRemovalPersistsOwner:true,hostReboot:false}));
+// Use the real Inno executable with explicitly inert fixture files to verify
+// entry-point expansion and the two-phase uninstaller before the heavy build.
+assert.ok(process.env.WINDOWS_SYNTAX_INSTALLER);const installedFixture=path.join(output,'inno-fixture');
+await execute(process.env.WINDOWS_SYNTAX_INSTALLER,['/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/TASKS=','/DIR='+installedFixture,'/LOG='+path.join(output,'fixture-install.log')],{timeout:120000,windowsHide:true,maxBuffer:65536});
+assert.equal((await installerState(installedFixture)).phase,'committed');
+await execute(path.join(installedFixture,'unins000.exe'),['/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LOG='+path.join(output,'fixture-uninstall.log')],{timeout:120000,windowsHide:true,maxBuffer:65536});
+await assert.rejects(readFile(path.join(installedFixture,'node.exe')));
+await writeFile(path.join(output,'standard-smoke.json'),JSON.stringify({schemaVersion:1,platform:'win32',administrator:false,liveImageRefused:true,stoppedImageAccepted:true,cancelledUninstallLeavesApplicationUsable:true,confirmedRemovalPersistsOwner:true,actualInnoFixtureInstallAndUninstall:true,hostReboot:false}));

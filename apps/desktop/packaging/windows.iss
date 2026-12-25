@@ -183,7 +183,7 @@ begin
   StageHelpers(True);
   Result := Maintenance('UninstallPrepare');
   UninstallPrepared := Result;
-  if not Result then MsgBox('Shut down all VMs and quit every VirtuFold manager before uninstalling. Unresolved ownership is preserved; no guest is killed.', mbError, MB_OK);
+  if not Result then SuppressibleMsgBox('Shut down all VMs and quit every VirtuFold manager before uninstalling. Unresolved ownership is preserved; no guest is killed.', mbError, MB_OK, IDOK);
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);

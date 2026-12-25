@@ -68,8 +68,22 @@ $registration=Read-Registration
 # kill a process, and never infer ownership from a PID or a friendly name alone.
 $prefix=$AppRoot.ToLowerInvariant()+'\'
 $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+# Inno's original uninstaller remains alive while its temporary second phase
+# removes the payload. Exempt only that exact verified parent, never an image
+# name or unrelated process which happens to be called an uninstaller.
+$originalUninstallerPid=0
+if($InstallerPid){
+ $initiator=Get-CimInstance Win32_Process -Filter "ProcessId = $InstallerPid"
+ if($initiator -and $initiator.Name -ieq '_unins.tmp'){
+  $parent=Get-CimInstance Win32_Process -Filter ("ProcessId = "+$initiator.ParentProcessId)
+  if($parent -and $parent.Name -match '^unins[0-9]+\.exe$' -and $parent.ExecutablePath -and [IO.Path]::GetDirectoryName($parent.ExecutablePath) -ieq $AppRoot -and $initiator.CommandLine -and $initiator.CommandLine.ToLowerInvariant().Contains(('/SECONDPHASE="'+$parent.ExecutablePath+'"').ToLowerInvariant()) -and $parent.CreationDate -le $initiator.CreationDate){
+   $owner=Invoke-CimMethod -InputObject $parent -MethodName GetOwnerSid -ErrorAction SilentlyContinue
+   if($owner.ReturnValue -eq 0 -and $owner.Sid -eq $sid){$originalUninstallerPid=$parent.ProcessId}
+  }
+ }
+}
 foreach($process in @(Get-CimInstance Win32_Process)){
- if($process.ProcessId -eq $InstallerPid){continue}
+ if($process.ProcessId -eq $InstallerPid -or $process.ProcessId -eq $originalUninstallerPid){continue}
  $image=([string]$process.ExecutablePath).Replace('/','\').ToLowerInvariant()
  $command=([string]$process.CommandLine).Replace('/','\').ToLowerInvariant()
  $runtime=$process.Name -match '^(node|qemu-system-.+|qemu-img|tofu|virtufold-tpm-tool)\.exe$'
