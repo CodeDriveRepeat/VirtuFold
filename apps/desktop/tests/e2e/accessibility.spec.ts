@@ -2,7 +2,7 @@ import {test, expect} from '@playwright/test';
 
 test('the browser title and application brand identify VirtuFold', async ({page}) => {
   await page.goto('/');
-  await expect(page).toHaveTitle('VirtuFold · Virtualization Manager');
+  await expect(page).toHaveTitle('VirtuFold · VM Workspace');
   await expect(page.locator('.brand strong')).toHaveText('VirtuFold');
 });
 

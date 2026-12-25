@@ -1,6 +1,6 @@
 # Host capacity and minimum reserve
 
-**Lab Overview → Host capacity** shows CPU, memory and VM storage budgets. The overview refreshes every ten seconds; select **Refresh capacity** for a fresh reading.
+**VM overview → Host capacity** shows CPU, memory and VM storage budgets. The overview refreshes every ten seconds; select **Refresh capacity** for a fresh reading.
 
 In **Settings → Minimum host reserve**, set the headroom to keep for your operating system and other applications, then select **Save host reserve**.
 

@@ -69,5 +69,5 @@ test('failed imports retain review values and focus a useful correction message'
 });
 
 test('keyboard skip link moves focus into the workspace',async({page})=>{
- await fixture(page);await expect(page.getByRole('heading',{name:'Lab overview',exact:true})).toBeVisible();await page.keyboard.press('Tab');await expect(page.getByRole('link',{name:'Skip to workspace',exact:true})).toBeFocused();await page.keyboard.press('Enter');await expect(page.locator('#workspace')).toBeFocused();
+ await fixture(page);await expect(page.getByRole('heading',{name:'VM overview',exact:true})).toBeVisible();await page.keyboard.press('Tab');await expect(page.getByRole('link',{name:'Skip to workspace',exact:true})).toBeFocused();await page.keyboard.press('Enter');await expect(page.locator('#workspace')).toBeFocused();
 });

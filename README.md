@@ -1,6 +1,10 @@
 # VirtuFold
 
-Run and manage virtual machines on your own computer using an interface inspired by cloud provider portals. Create VMs, install operating systems, manage disks and networks, and open a VM’s screen from the host or another computer.
+**A cloud-style workspace for virtual machines on your computer.**
+
+Create or import a VM, configure its compute, disks and network, install its operating system, then connect, protect and automate it from one local portal. Networks, storage, OS images and OpenTofu support that VM lifecycle.
+
+[Hearthplane](https://github.com/CodeDriveRepeat/Hearthplane) is the separate project for a broader local cloud: managed databases, containers, Kubernetes, App Services and service catalogs. VirtuFold stays focused on VMs and the resources they need. See the [product scope](docs/product-scope.md).
 
 ## Releases
 
@@ -19,6 +23,16 @@ The latest beta is **0.3.8-beta.3**, available for Windows, Linux, Intel Mac and
 
 Close VirtuFold before updating and back up important guests. Current published installers are unsigned, and macOS packages are not notarized. Apple Silicon currently runs x86-64 guests using slower software emulation. Windows 11 requires the supported Windows x64 runtime.
 
+## The VM workflow
+
+1. **Create or import:** choose an OS installer or copy a supported existing VM disk.
+2. **Configure:** review CPU, memory, firmware, VM disks and network connections against host capacity.
+3. **Run and connect:** start the VM, install its OS and open its console locally or through a private viewing link.
+4. **Protect and recover:** use powered-off snapshots and independent backups, and review retained state after an interrupted operation.
+5. **Automate:** describe repeatable VM and network deployments with the local terminal and OpenTofu.
+
+See the [VM workflow guide](docs/user/vm-workflow.md) for the available controls and limitations. Source-tree documentation can describe work newer than the published beta; check [release notes](RELEASES.md) before relying on a downloaded installer.
+
 ## What you can do
 
 - Create a VM and start its OS installer in one step.
@@ -35,7 +49,7 @@ Close VirtuFold before updating and back up important guests. Current published 
 
 ![VirtuFold dashboard with host capacity and network topology](docs/user/images/workflows/lab-overview.png)
 
-The workflow screenshots use example resources in the English interface.
+The workflow screenshots use example resources in the English interface. Older screenshots may label **VM overview** as **Lab Overview**.
 
 ### Create and install a VM
 
@@ -55,7 +69,7 @@ Open a stopped VM’s **Snapshots** page to create a named recovery point, resto
 
 ### Keep capacity for the host
 
-**Lab Overview → Host capacity** shows CPU, memory and storage budgets after host reserves and active VM commitments. Configure **Settings → Minimum host reserve** before deploying; defaults are **2048 MiB RAM, 0 logical CPUs and 5 GiB disk**. Increase the reserves to suit your operating system and other applications. The example below uses a 1-CPU reserve.
+**VM overview → Host capacity** shows CPU, memory and storage budgets after host reserves and active VM commitments. Configure **Settings → Minimum host reserve** before deploying; defaults are **2048 MiB RAM, 0 logical CPUs and 5 GiB disk**. Increase the reserves to suit your operating system and other applications. The example below uses a 1-CPU reserve.
 
 VirtuFold checks available capacity before allocation and startup. Leave extra headroom for other applications, which can consume resources while guests run. [Host capacity and reserve guide](docs/user/host-reserve.md).
 

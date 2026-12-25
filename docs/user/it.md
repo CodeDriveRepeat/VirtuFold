@@ -2,17 +2,19 @@
 
 [English](en.md) · [Français](fr.md) · [Español](es.md) · [Italiano](it.md) · [Deutsch](de.md)
 
+VirtuFold offre un flusso di lavoro in stile cloud per le VM: creare o importare, configurare, avviare e connettersi, proteggere e ripristinare, quindi automatizzare. Reti, dischi e immagini del sistema operativo sono risorse per queste VM. I servizi cloud gestiti più ampi appartengono al progetto separato [Hearthplane](https://github.com/CodeDriveRepeat/Hearthplane). Vedi il [flusso VM](vm-workflow.md) e l’[ambito del prodotto](../product-scope.md) (in inglese).
+
 I nomi dei pulsanti corrispondono all’interfaccia inglese. Alcune opzioni dipendono dal computer e dal runtime installato.
 
 Su Linux, scegliere **VirtuFold (QEMU)** per le schermate hardware e rete mostrate qui. Il normale avvio **VirtuFold** mantiene le VM libvirt esistenti.
 
 Le immagini mostrano risorse di esempio nell’interfaccia inglese. I controlli disponibili possono variare secondo l’host.
 
-La versione **0.3.8-beta.3** include il terminale locale, OpenTofu e la configurazione automatica del laboratorio Ubuntu LTS. **Lab Overview → Host capacity** mostra le risorse disponibili per la distribuzione. In **Settings → Minimum host reserve**, i valori predefiniti sono **2048 MiB di RAM, 0 CPU logiche e 5 GiB di disco**. Adattarli al proprio host prima della distribuzione.
+La versione **0.3.8-beta.3** include il terminale locale, OpenTofu e la configurazione automatica del laboratorio Ubuntu LTS. **VM overview → Host capacity** mostra le risorse disponibili per la distribuzione. In **Settings → Minimum host reserve**, i valori predefiniti sono **2048 MiB di RAM, 0 CPU logiche e 5 GiB di disco**. Adattarli al proprio host prima della distribuzione.
 
 ## 1. Aprire VirtuFold
 
-Aprire VirtuFold da Start di Windows, dal menu applicazioni Linux o da Applicazioni su macOS. **Lab Overview** mostra le risorse. **Refresh host** aggiorna la vista.
+Aprire VirtuFold da Start di Windows, dal menu applicazioni Linux o da Applicazioni su macOS. **VM overview** mostra le risorse. **Refresh host** aggiorna la vista.
 
 ![Aprire VirtuFold](images/workflows/lab-overview.png)
 

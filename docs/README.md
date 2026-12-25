@@ -2,6 +2,10 @@
 
 [Download VirtuFold](https://github.com/CodeDriveRepeat/VirtuFold/releases) · [Release notes](../RELEASES.md)
 
+VirtuFold is a cloud-style workspace for local VMs. Its networks, disks, OS images and automation support creating, running and protecting those VMs. Broader managed cloud services belong in [Hearthplane](https://github.com/CodeDriveRepeat/Hearthplane), a separate project.
+
+Start with the [VM workflow](user/vm-workflow.md): create or import → configure → run and connect → protect and recover → automate.
+
 ## Illustrated user guides
 
 - [English](user/en.md)
@@ -16,6 +20,8 @@ Each guide covers creating and importing VMs, creating/restoring/deleting powere
 
 | Page | What you will find |
 | --- | --- |
+| [Product scope](product-scope.md) | VM-focused boundaries and the separate Hearthplane cloud platform. |
+| [VM workflow](user/vm-workflow.md) | The VM lifecycle and the boundary between VirtuFold and Hearthplane. |
 | [Current features](features.md) | Available VM, storage, network and viewing features, with platform support. |
 | [Release notes](../RELEASES.md) | What is included in each release and where to download it. |
 | [Snapshot recovery](user/snapshot-recovery.md) | Recovering a direct-QEMU VM after an interrupted restore. |

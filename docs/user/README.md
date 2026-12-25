@@ -1,5 +1,7 @@
 # VirtuFold user guides
 
+Start with the [VM workflow](vm-workflow.md): create or import, configure, run and connect, protect and recover, then automate. VirtuFold’s networks, disks and OS images serve your VMs; broader cloud services live in the separate [Hearthplane](https://github.com/CodeDriveRepeat/Hearthplane) project.
+
 Choose your language. Each guide follows the same illustrated workflows. Button names stay in English to match the app. Available controls depend on your host and installed components.
 
 - [English](en.md)
@@ -10,7 +12,7 @@ Choose your language. Each guide follows the same illustrated workflows. Button 
 
 All five guides cover source selection, destination settings and review for VirtualBox/Hyper-V/VMware imports; powered-off snapshot creation, restore and deletion; supported formats, backend limits and recovery precautions.
 
-The screenshots use example resources in the English interface. Host-specific controls may differ.
+The screenshots use example resources in the English interface. Older screenshots may label **VM overview** as **Lab Overview**. Host-specific controls may differ.
 
 Installed guides are available at `/opt/virtufold/help` on Linux, `<installation>/user` on Windows and `VirtuFold.app/Contents/Resources/user` on macOS.
 

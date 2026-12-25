@@ -34,7 +34,7 @@ export function OsLibrary({useIso}:{useIso:(file:string)=>void}){
  return <section className="os-library" aria-label="Download operating systems">
   <h2>Download operating systems</h2>
   <p>Discover the latest stable x86-64 installer images. Downloads start only when selected. Each ISO must match its release SHA-256 checksum before it can be used. This verifies download integrity; it does not verify a detached release signature.</p>
-  <p>Download folder: {snapshot.directory||'The service host’s Downloads/VirtuFold/ISOs folder'}</p>
+  <p>Download folder: {snapshot.directory||'This computer’s Downloads/VirtuFold/ISOs folder'}</p>
   {error&&<p role="alert">{error}</p>}
   <button disabled={Boolean(busy)} onClick={()=>void catalog()}>{busy==='catalog'?'Checking releases…':'Find latest releases'}</button>
   {releases.map(release=><div key={release.id} className="os-release"><h3>{release.name}{release.version?' '+release.version:''}</h3>{release.error?<p role="alert">{release.error}</p>:<><p>{release.arch}{release.size?` · ${(release.size/2**30).toFixed(1)} GiB`:''}</p><button disabled={Boolean(busy)||snapshot.downloads.some(d=>d.name===release.name&&['downloading','verifying'].includes(d.status))} onClick={()=>void mutate(release.id)}>Download {release.name}</button></>}</div>)}

@@ -1,5 +1,7 @@
 # OpenTofu samples
 
+These samples automate VM deployments and the networks they use. They do not provision Hearthplane managed services. Applications installed by a guest setup script run inside your VM and remain yours to manage. See the [VM workflow and product scope](../vm-workflow.md).
+
 These configurations use **VirtuFold provider 0.3.0** from the bundled local mirror. OpenTofu 1.13.13+virtufold.1 is included in the installer. Choose **Open terminal → Sample configuration → Start terminal**. The app copies the selected sample into a new persistent workspace and supplies the provider mirror and owner session through environment variables. Do not put that session in `.tf` or `.tfvars` files, logs, version control or shared terminal output.
 
 - **network-only**: a VNet and NAT subnet, usable with direct QEMU or Linux libvirt.

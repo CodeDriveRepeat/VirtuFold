@@ -1,5 +1,11 @@
 # Current features
 
+VirtuFold provides a cloud-style workflow for VMs on your computer: create or import, configure, run and connect, protect and recover, then automate. Networks, storage, OS installers and host capacity are resources supporting those VMs. See the [workflow guide](user/vm-workflow.md).
+
+Managed databases, containers, Kubernetes, App Services, application catalogs and platform-wide secret or identity services belong to [Hearthplane](https://github.com/CodeDriveRepeat/Hearthplane). They are outside VirtuFold’s product scope. Guest applications you install yourself remain yours to manage.
+
+This page describes the source tree. Downloaded installers may predate these features; consult the [release notes](../RELEASES.md).
+
 ## Virtual machines
 
 Create a VM from an ISO and start installation immediately, or save it before starting. Open its console during firmware boot, installation and login. Start, shut down, restart or remove managed VMs from their VM page.
@@ -34,7 +40,7 @@ The two-VM Ubuntu lab uses direct QEMU to set up guest accounts, static lab netw
 
 ## Host capacity
 
-View CPU, memory and storage budgets on **Lab Overview → Host capacity**. Configure **Settings → Minimum host reserve** to leave headroom for the host. VirtuFold checks resources before allocation and startup. See the [host reserve guide](user/host-reserve.md).
+View CPU, memory and storage budgets on **VM overview → Host capacity**. Configure **Settings → Minimum host reserve** to leave headroom for the host. VirtuFold checks resources before allocation and startup. See the [host reserve guide](user/host-reserve.md).
 
 ## Platforms
 
