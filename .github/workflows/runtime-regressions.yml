@@ -43,7 +43,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Exercise backup, recovery, update and desktop lifecycle
-        run: node --test tests/owned-lock.test.mjs tests/session.test.mjs tests/network-isolation.test.mjs tests/app-instance.test.mjs tests/direct.test.mjs tests/nics.test.mjs tests/networks.test.mjs tests/snapshots.test.mjs tests/security.test.mjs tests/startup-error.test.mjs tests/vm-backups.test.mjs tests/direct-backups.test.mjs tests/libvirt-backups.test.mjs tests/backup-qemu.test.mjs tests/application-update.test.mjs tests/update-evidence.test.mjs tests/application-health.test.mjs tests/update-quiescence.test.mjs
+        run: node --test tests/owned-lock.test.mjs tests/session.test.mjs tests/network-isolation.test.mjs tests/app-instance.test.mjs tests/direct.test.mjs tests/nics.test.mjs tests/networks.test.mjs tests/snapshots.test.mjs tests/security.test.mjs tests/startup-error.test.mjs tests/vm-backups.test.mjs tests/direct-backups.test.mjs tests/libvirt-backups.test.mjs tests/backup-qemu.test.mjs tests/application-update.test.mjs tests/update-evidence.test.mjs tests/application-health.test.mjs tests/update-quiescence.test.mjs tests/host-reboot-qualification.test.mjs
       - name: Verify Linux isolation against a separate account
         if: runner.os == 'Linux'
         run: sudo "$(command -v node)" --test tests/network-isolation.test.mjs
