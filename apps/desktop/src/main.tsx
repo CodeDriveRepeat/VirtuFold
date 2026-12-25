@@ -144,6 +144,8 @@ function App() {
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const [pendingVMs,setPendingVMs]=useState<string[]>([]);
+  const [inventoryError,setInventoryError]=useState('');
+  const [refreshing,setRefreshing]=useState(true);
   function changeTheme(t: Theme) {
     localStorage.setItem("virtufold-preview-theme", t);
     setTheme(t);
@@ -152,6 +154,7 @@ function App() {
   const refreshSequence=useRef(0);
   async function refresh() {
     const sequence=++refreshSequence.current;
+    setRefreshing(true);
     try {
       const response = await apiFetch("/api/host/inventory");
       if (!response.headers.get("content-type")?.includes("application/json"))
@@ -159,9 +162,11 @@ function App() {
       const data = await response.json();
       if (!response.ok || !data.machines || data.capabilities?.schemaVersion!==1 || !data.capabilities?.operations)
         throw Error(data.error || "Host inventory unavailable");
-      if(sequence===refreshSequence.current){setHost(data);setError("");}
+      if(sequence===refreshSequence.current){setHost(data);setInventoryError("");}
     } catch (e) {
-      if(sequence===refreshSequence.current)setError(String(e));
+      if(sequence===refreshSequence.current)setInventoryError(e instanceof Error?e.message:String(e));
+    } finally {
+      if(sequence===refreshSequence.current)setRefreshing(false);
     }
   }
   React.useEffect(() => {
@@ -188,6 +193,7 @@ function App() {
       );
       const result=await r.json();
       if (!r.ok) throw Error(result.error);
+      setError('');
       await refresh();
       return result;
     } catch (e) {
@@ -224,7 +230,7 @@ function App() {
           <Server />
           <span>
             <b>Local workstation</b>
-            <small>{capabilities?.label||"Checking host…"}</small>
+            <small>{capabilities?.label||(inventoryError?"Host unavailable":"Checking host…")}</small>
           </span>
         </div>
         <nav aria-label="Resource navigation">
@@ -250,8 +256,8 @@ function App() {
           <nav className="breadcrumbs" aria-label="Workspace breadcrumb"><button disabled={vmWorkflowBusy} onClick={()=>navigate('Lab Overview')}>Local workstation</button><ChevronRight size={14} aria-hidden="true"/><span aria-current="page">{page}</span></nav>
           <div className="top-actions">
             <button className="icon-button terminal-trigger" id="open-cloud-shell" aria-label="Open terminal" title="Open terminal" aria-controls="local-terminal" aria-expanded={shellOpen} onClick={()=>setShellOpen(true)}><SquareTerminal size={18} aria-hidden="true"/></button>
-            <button className="secondary-button" onClick={refresh}>
-              <RefreshCw size={14} aria-hidden="true"/> Refresh host
+            <button className="secondary-button host-refresh" disabled={refreshing} onClick={()=>void refresh()}>
+              <RefreshCw className={refreshing?'refreshing':''} size={14} aria-hidden="true"/> {refreshing?'Refreshing…':'Refresh host'}
             </button>
             <ThemeMenu
               theme={theme}
@@ -264,6 +270,7 @@ function App() {
         <section className="content" id="workspace" tabIndex={-1}>
           {vmWorkflowBusy&&<p className="portal-notice">Import in progress on this host. Keep VirtuFold open until it finishes.</p>}
           {error && <p className="portal-notice error-notice" role="alert">{error}</p>}
+          {inventoryError && <div className="portal-notice error-notice inventory-notice" role="alert"><div><b>Could not refresh host inventory</b><p>{inventoryError}</p><p>{capabilities?'Showing the last successful inventory. Resource states may have changed.':'Check that the VirtuFold service is running on this workstation, then try again.'}</p></div><button className="secondary-button" disabled={refreshing} onClick={()=>void refresh()}>{refreshing?'Retrying…':'Retry connection'}</button></div>}
           <fieldset className="live">
             {overview && (
               <>
@@ -280,55 +287,119 @@ function App() {
                     ['Running VMs',host.machines.filter(m=>m.state==='running').length,Monitor,'Virtual Machines'],
                     ['Virtual networks',host.vnets?.length??host.networks.length,Network,'Virtual Networks'],
                     ['Attached disks',host.disks.filter(d=>d.kind==='disk').length,HardDrive,'Disks'],
-                  ] as const).map(([label,count,Icon,destination])=><button className="metric-card" key={label} onClick={()=>destination==='Virtual Machines'?openVM():go(destination)}><span><span className="metric-icon"><Icon size={18} aria-hidden="true"/></span>{label}<ArrowUpRight size={15} aria-hidden="true"/></span><strong>{capabilities?count:'—'}</strong><small>{capabilities?'View resources':'Waiting for host inventory'}</small></button>)}
+                  ] as const).map(([label,count,Icon,destination])=><button className="metric-card" key={label} disabled={!capabilities} onClick={()=>destination==='Virtual Machines'?openVM():go(destination)}><span><span className="metric-icon"><Icon size={18} aria-hidden="true"/></span>{label}<ArrowUpRight size={15} aria-hidden="true"/></span><strong>{capabilities?count:'—'}</strong><small>{capabilities?(inventoryError?'Last known inventory':'View resources'):(inventoryError?'Host unavailable':'Waiting for host inventory')}</small></button>)}
                 </div>
-                <HostCapacity capacity={host.capacity} refresh={refresh}/>
-                <section className="lab-overview dashboard-grid">
+                {!capabilities&&<div className="portal-empty workspace-status" role="status">{refreshing?<span className="progress-spinner" aria-hidden="true"/>:<Server size={30} aria-hidden="true"/>}<h2>{inventoryError?'Workspace unavailable':'Loading your workspace'}</h2><p>{inventoryError?'Your resources will appear after reconnecting to the local host.':'Reading virtual machines, networks and storage from your workstation.'}</p></div>}
+                {capabilities && (
+                  <>
+                    <div className="section-heading inventory-heading"><div><h2>Virtual machines</h2><p>{host.machines.length} total · {host.machines.filter((m) => m.state === "running").length} running</p></div><button className="text-button" onClick={()=>openVM()}>View all VMs<ChevronRight size={15} aria-hidden="true"/></button></div>
+                    {host.machines.length>0&&<div className="resource-table-wrap">
+                      <table className="resource-table">
+                        <caption className="sr-only">Virtual machines on this workstation</caption>
+                        <thead>
+                          <tr>
+                            {[
+                              "VM name",
+                              "State",
+                              "vCPU",
+                              "RAM (MiB)",
+                              "Network",
+                              "Action",
+                            ].map((k) => (
+                              <th scope="col" key={k}>{k}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {machines.map((m) => (
+                            <tr key={m.id} onDoubleClick={() => {if(m.state==="running" && capabilities?.operations.vm.includes("console")) void run("vms/"+m.id+"/console",{});}}>
+                              <td><button className="resource-link" onClick={()=>openVM(m.id)}>{m.name}</button></td>
+                              <td>
+                                <span className={"state-badge " + m.state}>
+                                  {m.state}
+                                </span>
+                              </td>
+                              <td>{m.cpu}</td>
+                              <td>{m.ram}</td>
+                              <td>{m.networks.map(id=>host.networks.find(n=>n.id===id)?.label||id).join(", ")}</td>
+                              <td>
+                                {m.state==="running" && capabilities?.operations.vm.includes("console") && <button disabled={pendingVMs.includes(m.id)} onClick={()=>void run("vms/"+m.id+"/console",{})}>Open desktop</button>}
+                                {["running", "shut off"].includes(m.state) && (
+                                  <button
+                                    disabled={pendingVMs.includes(m.id) || !capabilities?.operations.vm.includes(m.state==="running"?"shutdown":"start")}
+                                    onClick={() => {
+                                      const action =
+                                        m.state === "running"
+                                          ? "shutdown"
+                                          : "start";
+                                      if (confirm(action + " " + m.name + "?"))
+                                        void run("vms/" + m.id + "/" + action, {});
+                                    }}
+                                  >
+                                    {m.state === "running"
+                                      ? "Request shutdown"
+                                      : "Start"}
+                                  </button>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>}
+                    {!host.machines.length&&<div className="portal-empty"><Server size={30} aria-hidden="true"/><h3>Your workspace starts here</h3><p>Create a new VM or import a disk from another virtualization environment.</p><div className="page-actions"><button className="primary" disabled={!capabilities.operations.vm.includes('create')} onClick={()=>openVM('create')}><Plus size={16} aria-hidden="true"/>Create your first VM</button><button className="secondary-button" disabled={!capabilities.operations.vm.includes('import')} onClick={()=>openVM('import')}><Upload size={16} aria-hidden="true"/>Import an existing VM</button></div></div>}
+                  </>
+                )}
+                {capabilities&&<>
+                  <HostCapacity capacity={host.capacity} refresh={refresh}/>
+                  <section className="lab-overview dashboard-grid">
 
-                  <section className="dashboard-card" aria-labelledby="topology-title">
-                    <header className="dashboard-card-header"><span className="dashboard-icon"><Network size={20} aria-hidden="true"/></span><div><h2 id="topology-title">Network topology</h2><p>How your virtual machines connect</p></div></header>
-                    {host.machines.some(m=>m.networks.length===0)&&<div className="branch"><b>Disconnected VMs</b><p>{host.machines.filter(m=>m.networks.length===0).map(m=>m.name+" ("+m.state+")").join(" · ")}</p></div>}
-                    {host.networks.map((n) => (
-                      <div className="branch" key={n.id}>
-                        <b>
-                          <Network size={17} /> {n.label||n.name}
-                        </b>{" "}
-                        · {n.mode} {n.ranges.map((r) => r.cidr).join(", ")}
-                        {n.nic&&<p>Connection: {n.nic}</p>}
-                        <p>
-                          {networkConnections(host,n.name)}
-                        </p>
-                      </div>
-                    ))}
+                    <section className="dashboard-card" aria-labelledby="topology-title">
+                      <header className="dashboard-card-header"><span className="dashboard-icon"><Network size={20} aria-hidden="true"/></span><div><h2 id="topology-title">Network topology</h2><p>How your virtual machines connect</p></div></header>
+                      {!host.networks.length&&!host.machines.length&&<div className="topology-empty"><Network size={28} aria-hidden="true"/><h3>No connections yet</h3><p>Networks and VM connections will appear here as you build your lab.</p><button className="secondary-button" onClick={()=>navigate('Virtual Networks')}>Explore virtual networks<ChevronRight size={15} aria-hidden="true"/></button></div>}
+                      {host.machines.some(m=>m.networks.length===0)&&<div className="branch"><b>Disconnected VMs</b><p>{host.machines.filter(m=>m.networks.length===0).map(m=>m.name+" ("+m.state+")").join(" · ")}</p></div>}
+                      {host.networks.map((n) => (
+                        <div className="branch" key={n.id}>
+                          <b>
+                            <Network size={17} /> {n.label||n.name}
+                          </b>{" "}
+                          · {n.mode} {n.ranges.map((r) => r.cidr).join(", ")}
+                          {n.nic&&<p>Connection: {n.nic}</p>}
+                          <p>
+                            {networkConnections(host,n.name)}
+                          </p>
+                        </div>
+                      ))}
+                    </section>
+                    <section className="lab-summary dashboard-card" aria-labelledby="host-summary-title">
+                      <header className="dashboard-card-header"><span className="dashboard-icon"><Boxes size={20} aria-hidden="true"/></span><div><h2 id="host-summary-title">Host summary</h2><p>Resources on this workstation</p></div></header>
+                      {pages.filter(([name])=>['Virtual Machines','Virtual Networks','Subnets','Disks','Images'].includes(name)).map(([p, Icon], i) => (
+                        <button
+                          key={p}
+                          className="summary-row"
+                          onClick={() => p==='Virtual Machines'?openVM():go(p)}
+                        >
+                          <Icon />
+                          {p}
+                          <strong>
+                            {
+                              [
+                                host.machines.length,
+                                host.vnets?.length ?? host.networks.length,
+                                host.subnets?.length ?? host.networks.flatMap((n) => n.ranges).length,
+                                host.disks.filter((d) => d.kind === "disk")
+                                  .length,
+                                host.volumes.filter((v) =>
+                                  v.name.endsWith(".iso"),
+                                ).length,
+                              ][i]
+                            }
+                          </strong>
+                        </button>
+                      ))}
+                    </section>
                   </section>
-                  <section className="lab-summary dashboard-card" aria-labelledby="host-summary-title">
-                    <header className="dashboard-card-header"><span className="dashboard-icon"><Boxes size={20} aria-hidden="true"/></span><div><h2 id="host-summary-title">Host summary</h2><p>Resources on this workstation</p></div></header>
-                    {pages.filter(([name])=>['Virtual Machines','Virtual Networks','Subnets','Disks','Images'].includes(name)).map(([p, Icon], i) => (
-                      <button
-                        key={p}
-                        className="summary-row"
-                        onClick={() => p==='Virtual Machines'?openVM():go(p)}
-                      >
-                        <Icon />
-                        {p}
-                        <strong>
-                          {
-                            [
-                              host.machines.length,
-                              host.vnets?.length ?? host.networks.length,
-                              host.subnets?.length ?? host.networks.flatMap((n) => n.ranges).length,
-                              host.disks.filter((d) => d.kind === "disk")
-                                .length,
-                              host.volumes.filter((v) =>
-                                v.name.endsWith(".iso"),
-                              ).length,
-                            ][i]
-                          }
-                        </strong>
-                      </button>
-                    ))}
-                  </section>
-                </section>
+                </>}
               </>
             )}
             {vmPage && capabilities && (
@@ -337,69 +408,6 @@ function App() {
                 networks={capabilities.networkSelection==="mode" ? (host.networkModes??[]).map(mode=>({id:mode,name:host.networks.find(n=>n.id===mode)?.label||mode})) : host.networks
                   .filter(n=>n.active).map(n=>({id:n.id,name:n.name+" · "+n.mode}))}
               />
-            )}
-            {overview && (
-              <>
-                <h2>
-                  Virtual machines ·{" "}
-                  {host.machines.filter((m) => m.state === "running").length}{" "}
-                  running
-                </h2>
-                <div className="resource-table-wrap">
-                  <table className="resource-table">
-                    <thead>
-                      <tr>
-                        {[
-                          "VM name",
-                          "State",
-                          "vCPU",
-                          "RAM (MiB)",
-                          "Network",
-                          "Action",
-                        ].map((k) => (
-                          <th key={k}>{k}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {machines.map((m) => (
-                        <tr key={m.id} onDoubleClick={() => {if(m.state==="running" && capabilities?.operations.vm.includes("console")) void run("vms/"+m.id+"/console",{});}}>
-                          <td><button className="resource-link" onClick={()=>openVM(m.id)}>{m.name}</button></td>
-                          <td>
-                            <span className={"state-badge " + m.state}>
-                              {m.state}
-                            </span>
-                          </td>
-                          <td>{m.cpu}</td>
-                          <td>{m.ram}</td>
-                          <td>{m.networks.map(id=>host.networks.find(n=>n.id===id)?.label||id).join(", ")}</td>
-                          <td>
-                            {m.state==="running" && capabilities?.operations.vm.includes("console") && <button disabled={pendingVMs.includes(m.id)} onClick={()=>void run("vms/"+m.id+"/console",{})}>Open desktop</button>}
-                            {["running", "shut off"].includes(m.state) && (
-                              <button
-                                disabled={pendingVMs.includes(m.id) || !capabilities?.operations.vm.includes(m.state==="running"?"shutdown":"start")}
-                                onClick={() => {
-                                  const action =
-                                    m.state === "running"
-                                      ? "shutdown"
-                                      : "start";
-                                  if (confirm(action + " " + m.name + "?"))
-                                    void run("vms/" + m.id + "/" + action, {});
-                                }}
-                              >
-                                {m.state === "running"
-                                  ? "Request shutdown"
-                                  : "Start"}
-                              </button>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                {!host.machines.length&&<div className="portal-empty"><Server size={30} aria-hidden="true"/><h3>{capabilities?"Your workspace starts here":"Loading your workspace"}</h3><p>{capabilities?"Create a new VM or import a disk from another virtualization environment.":"Waiting for inventory from the local host."}</p></div>}
-              </>
             )}
 
             {vmPage&&capabilities?.operations.temporaryVM.includes('POST')&&<details><summary>Temporary VMs</summary><TemporaryVMs/></details>}

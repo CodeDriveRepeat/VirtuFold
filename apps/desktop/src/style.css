@@ -497,3 +497,37 @@ button.resource-link { color:var(--blue) !important; text-align:left; text-decor
 .host-capacity .dashboard-card-header > div { flex:1; min-width:150px; }
 .host-capacity input { min-width:0; width:100%; box-sizing:border-box; }
 @media(max-width:400px) { .capacity-grid { grid-template-columns:minmax(0,1fr); } .host-capacity { padding:12px; } }
+
+/* Keep dashboard recovery and first-use actions alongside the resources they affect. */
+.inventory-notice { justify-content:space-between; flex-wrap:wrap; }
+.inventory-notice > div { flex:1 1 320px; min-width:0; }
+.inventory-notice > button { flex:none; }
+.host-refresh { min-width:124px; }
+.host-refresh:disabled { cursor:progress; }
+.live .portal-metrics button.metric-card:disabled { opacity:1; cursor:default; }
+.metric-card:disabled > span > svg:last-child { visibility:hidden; }
+.workspace-status h2 { margin:0; font-size:19px; }
+.inventory-heading { margin:28px 0 14px; }
+.inventory-heading h2 { font-size:19px; margin-bottom:5px; }
+.inventory-heading p { font-size:12px; }
+.live .inventory-heading button.text-button { display:inline-flex; align-items:center; gap:5px; background:transparent; border-color:transparent; color:var(--blue); }
+.portal-empty .page-actions { justify-content:center; margin-top:8px; }
+.topology-empty { display:flex; align-items:flex-start; flex-direction:column; gap:10px; padding:18px; border:1px dashed var(--line); border-radius:7px; background:var(--bg); }
+.topology-empty > svg { color:var(--blue); }
+.topology-empty h3 { font-size:15px; margin:0; }
+.topology-empty p { margin:0; color:var(--muted); line-height:1.6; max-width:46ch; font-size:13px; }
+.topology-empty button { margin-top:4px; }
+.capacity-grid > div { border-top:2px solid var(--line); padding-top:12px; }
+.capacity-grid h3 { margin:0 0 12px; font-size:13px; color:var(--muted); font-weight:500; }
+.capacity-grid p { color:var(--muted); font-size:12px; line-height:1.6; }
+.host-capacity > small { display:block; color:var(--muted); font-size:11px; line-height:1.6; margin-top:12px; }
+@media(prefers-reduced-motion:no-preference) { .host-refresh .refreshing { animation:portal-spin 1s linear infinite; } }
+@media(max-width:720px) {
+ .inventory-heading { gap:8px; flex-wrap:wrap; }.inventory-heading > div { flex:1 1 150px; }
+ .portal-empty .page-actions { flex-direction:column; align-items:stretch; }
+ .portal-empty .page-actions button { width:100%; }
+ .topology-empty { padding:16px; }
+ .host-capacity .dashboard-card-header { align-items:flex-start; gap:12px; }
+ .host-capacity .dashboard-card-header > div { flex-basis:100%; }
+ .capacity-grid { gap:18px; }
+}
