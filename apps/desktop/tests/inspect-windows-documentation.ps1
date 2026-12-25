@@ -45,8 +45,10 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Signed package terminal/OpenTofu smoke test failed' }
     & "$inspection/node.exe" tests/packaged-qemu.mjs "$inspection/qemu"
     if ($LASTEXITCODE -ne 0) { throw 'Signed package QEMU smoke test failed' }
+    & "$inspection/node.exe" ../../native/tests/windows-installed-health.mjs $inspection
+    if ($LASTEXITCODE -ne 0) { throw 'Fresh installed candidate manager readiness failed' }
   }
-  $report = @{ scope = 'Native installer execution and exact installed documentation comparison; not full platform qualification'; sourceRevision = $env:GITHUB_SHA; installer = $installer.Name; installerSha256 = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant(); files = $records }
+  $report = @{ scope = 'Native installer execution and exact installed documentation comparison; not full platform qualification'; freshManagerReadinessChecked = [bool]$VerifyRuntime; sourceRevision = $env:GITHUB_SHA; installer = $installer.Name; installerSha256 = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant(); files = $records }
   $destination = if ($ReportPath) { $ReportPath } else { Join-Path $installer.DirectoryName 'packaged-documentation.json' }
   $report | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 $destination
 } finally {
