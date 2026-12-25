@@ -23,6 +23,15 @@ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function run(binary,args,extra={}){return execute(binary,args,{env,timeout:900000,maxBuffer:4*1024*1024,...extra});}
 async function packageVersion(){return (await run('/usr/bin/dpkg-query',['-W','-f=${Version}','virtufold'])).stdout;}
 async function apt(action,file,downgrade=false){return run('/usr/bin/sudo',['-n','/usr/bin/env','DEBIAN_FRONTEND=noninteractive','/usr/bin/apt-get',action,'-y','--no-remove',...(baselineKind==='released'?['--reinstall']:[]),...(downgrade?['--allow-downgrades']:[]),file]);}
+async function requireActiveProcessRefusal(){
+ let failure;try{await apt('install',options.candidate);}catch(error){failure=error;}
+ assert.ok(failure,'Package replacement unexpectedly accepted an active manager/guest');
+ assert.equal(failure.code,100,'Expected apt/dpkg refusal, not a launcher, timeout or infrastructure error');
+ const diagnostic=(failure.stdout??'')+'\n'+(failure.stderr??'');
+ const active=diagnostic.match(/Quit every VirtuFold manager and shut down QEMU\/TPM guests on all local accounts before changing the package \(active PIDs: ([\d, ]+)\)\. Guest files have not been changed\./);
+ assert.ok(active,'Missing the embedded Python package-maintenance active-process refusal: '+diagnostic.slice(-4096));
+ return {passed:true,reason:'package-maintenance-active-processes',activePids:active[1].split(', ').map(Number)};
+}
 async function start(){
  assert.ok(!service);service=spawn('/usr/bin/virtufold',['--backend=direct','--no-open'],{env,stdio:['ignore','pipe','pipe']});serviceExit=once(service,'close');let errors='';service.stderr.on('data',bytes=>{errors=(errors+bytes).slice(-4096);});
  let timer;try{await Promise.race([once(service.stdout,'data'),serviceExit.then(([code])=>{throw Error('Installed launcher exited '+code+': '+errors);}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Installed launcher did not become ready')),60000);})]);}finally{clearTimeout(timer);}
@@ -51,9 +60,9 @@ try{
  const iso=path.join(evidence,'blank-installer.iso'),bytes=Buffer.alloc(65536);bytes.write('CD001',32769);await writeFile(iso,bytes);
  ({id:vmId}=await api('/api/persistent-vms',{name:'LifecycleGuest',guestProfile:'linux-bios',iso,cpu:1,ram:512,size:1,network:'Offline',accelerator:'tcg'}));
  await api('/api/host/vnet',{name:'LifecycleLab',cidr:'10.88.0.0/16'});await api('/api/host/disk',{size:1});await mkdir(path.join(home,'VirtuFold'),{recursive:true});await writeFile(path.join(home,'VirtuFold','user-workspace.txt'),'preserve the user workspace');
- await assert.rejects(apt('install',options.candidate));assert.equal(await packageVersion(),result.artifacts.baselineDeb.version);assert.equal(await fileDigest('/opt/virtufold/scripts/serve.mjs'),baselineServe);checks.runningManagerUpgradeRefused={passed:true};
+ checks.runningManagerUpgradeRefused=await requireActiveProcessRefusal();assert.equal(await packageVersion(),result.artifacts.baselineDeb.version);assert.equal(await fileDigest('/opt/virtufold/scripts/serve.mjs'),baselineServe);
  await api('/api/persistent-vms/'+vmId+'/start',{});assert.equal((await api('/api/persistent-vms')).find(vm=>vm.id===vmId).state,'running');
- await stop();await assert.rejects(apt('install',options.candidate));assert.equal(await packageVersion(),result.artifacts.baselineDeb.version);assert.equal(await fileDigest('/opt/virtufold/scripts/serve.mjs'),baselineServe);checks.detachedQemuUpgradeRefused={passed:true};
+ await stop();checks.detachedQemuUpgradeRefused=await requireActiveProcessRefusal();assert.equal(await packageVersion(),result.artifacts.baselineDeb.version);assert.equal(await fileDigest('/opt/virtufold/scripts/serve.mjs'),baselineServe);
  await stopOwnedBlankGuest();checks.nativeGuest={passed:true,guestOsBooted:false,stopMethod:'SIGTERM of exact-owned blank BIOS fixture, not a guest OS shutdown test'};
  const before=await userDataDigest();await apt('install',options.candidate);assert.equal(await packageVersion(),result.artifacts.candidateDeb.version);const candidateServe=await fileDigest('/opt/virtufold/scripts/serve.mjs');result.artifacts.candidateDeb.installedServeSha256=candidateServe;if(baselineKind==='released')assert.notEqual(candidateServe,baselineServe,'Released baseline code must actually be replaced');assert.equal(await userDataDigest(),before);await start();assert.ok((await api('/api/persistent-vms')).some(vm=>vm.id===vmId));await stop();checks.packageUpgrade={passed:true,baselineKind:baselineKind==='released'?'pinned-released-artifact':'same-source-lower-dpkg-version-fixture',method:baselineKind==='released'?'native dpkg same-version replacement of older-source released bytes':'native dpkg lower-to-higher-version upgrade',dataBeforeSha256:before,dataAfterSha256:await userDataDigest()};
  if(baselineKind==='same-source'){
