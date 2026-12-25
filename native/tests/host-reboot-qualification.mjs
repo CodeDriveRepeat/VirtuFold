@@ -7,6 +7,8 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {pathToFileURL} from 'node:url';
 import {userInfo} from 'node:os';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
 
 export function requireActualHostRestart(before,after){
  assert.ok(before.machine && before.boot && after.machine && after.boot,'Reliable host and kernel boot identities are required');
@@ -25,6 +27,11 @@ export async function hostRestartQualification({phase,evidence,app,files=[],sour
  assert.ok(['prepare','verify'].includes(phase),'Expected prepare or verify');
  assert.ok(path.isAbsolute(evidence)&&path.isAbsolute(app),'Use absolute evidence and installed application paths');
  assert.ok(!process.getuid||process.getuid()!==0,'Run as the ordinary installed account');
+ if(process.platform==='win32'){
+  const shell=path.join(process.env.SystemRoot||'C:\\Windows','System32/WindowsPowerShell/v1.0/powershell.exe');
+  const {stdout}=await promisify(execFile)(shell,['-NoProfile','-NonInteractive','-Command','([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)'],{windowsHide:true,timeout:10000});
+  assert.equal(stdout.trim(),'False','Run as the ordinary installed account, not an elevated administrator');
+ }
  const ownership=await import(pathToFileURL(path.join(app,'scripts/owned-lock.mjs')).href);
  const current={platform:process.platform,uid:process.getuid?.()??userInfo().username,machine:await ownership.machineIdentity(),boot:await ownership.hostBootIdentity()};
  const manifest=path.join(app,'application-update.json');
