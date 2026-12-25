@@ -40,6 +40,11 @@ await removalAttempt('cancelled-uninstall',false);await removalAttempt('confirme
 assert.ok(process.env.WINDOWS_SYNTAX_INSTALLER);const installedFixture=path.join(output,'inno-fixture');
 await execute(process.env.WINDOWS_SYNTAX_INSTALLER,['/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/TASKS=','/DIR='+installedFixture,'/LOG='+path.join(output,'fixture-install.log')],{timeout:120000,windowsHide:true,maxBuffer:65536});
 assert.equal((await installerState(installedFixture)).phase,'committed');
+const liveFixture=spawn(path.join(installedFixture,'node.exe'),['-e',"process.stdout.write('ready\\n');setInterval(()=>{},1000);"],{windowsHide:true,stdio:['ignore','pipe','pipe']}),fixtureClosed=once(liveFixture,'close');
+try{await once(liveFixture.stdout,'data');
+ await assert.rejects(execute(path.join(installedFixture,'unins000.exe'),['/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LOG='+path.join(output,'fixture-uninstall-refused.log')],{timeout:45000,windowsHide:true,maxBuffer:65536}),error=>Number.isInteger(error.code)&&error.code>0&&!error.killed);
+ assert.match(await readFile(path.join(output,'fixture-uninstall-refused.log'),'utf8'),/application processes are still running/i);assert.equal(liveFixture.exitCode,null);await assertInstallerLaunchAllowed(installedFixture);
+}finally{if(liveFixture.exitCode===null)liveFixture.kill();await fixtureClosed;}
 await execute(path.join(installedFixture,'unins000.exe'),['/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LOG='+path.join(output,'fixture-uninstall.log')],{timeout:120000,windowsHide:true,maxBuffer:65536});
 await assert.rejects(readFile(path.join(installedFixture,'node.exe')));
-await writeFile(path.join(output,'standard-smoke.json'),JSON.stringify({schemaVersion:1,platform:'win32',administrator:false,liveImageRefused:true,stoppedImageAccepted:true,cancelledUninstallLeavesApplicationUsable:true,confirmedRemovalPersistsOwner:true,actualInnoFixtureInstallAndUninstall:true,hostReboot:false}));
+await writeFile(path.join(output,'standard-smoke.json'),JSON.stringify({schemaVersion:1,platform:'win32',administrator:false,liveImageRefused:true,stoppedImageAccepted:true,cancelledUninstallLeavesApplicationUsable:true,confirmedRemovalPersistsOwner:true,actualInnoFixtureInstallAndUninstall:true,silentUninstallRefusesLiveImageWithoutDialog:true,hostReboot:false}));
