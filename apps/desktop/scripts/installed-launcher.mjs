@@ -7,6 +7,7 @@ import {once} from 'node:events';
 import {installedApplication,rollbackApplication,checkApplicationHealth} from './update-management.mjs';
 import {selectedBackend} from './backend.mjs';
 import {reportStartupError} from './startup-error.mjs';
+import {assertPackageMaintenanceIdle} from './package-maintenance.mjs';
 const base=fileURLToPath(new URL('../',import.meta.url));
 async function launch(root){
  const child=spawn(path.join(root,process.platform==='win32'?'node.exe':'node'),[path.join(root,'scripts/serve.mjs'),...process.argv.slice(2)],{cwd:root,windowsHide:true,stdio:'inherit',env:{...process.env,VIRTUFOLD_INSTALLED_BASE:base,PYTHONDONTWRITEBYTECODE:'1'}});
@@ -14,6 +15,7 @@ async function launch(root){
  return (await once(child,'close'))[0]??1;
 }
 try{
+ await assertPackageMaintenanceIdle();
  const rollback=()=>rollbackApplication({base,checkHealth:root=>checkApplicationHealth(root,{backend:selectedBackend()})});
  let active;
  try{active=await installedApplication({base});}
