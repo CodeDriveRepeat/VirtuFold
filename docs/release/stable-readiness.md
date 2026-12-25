@@ -42,6 +42,34 @@ the continuation from that same installed account. Restarting Node, restarting a
 guest, changing the system clock, and injecting a different boot ID into a unit
 test do not establish a host restart.
 
+### Recording a real host restart
+
+`native/tests/host-reboot-qualification.mjs` is a two-stage helper. Run it as the
+ordinary installed account on a dedicated test host, using an unused evidence
+directory outside temporary storage. It never restarts the machine itself.
+Pass one `--data` argument for each stopped disposable guest disk, firmware,
+TPM or configuration file whose bytes must survive the restart. For example:
+
+```sh
+node native/tests/host-reboot-qualification.mjs prepare \
+  --evidence /home/tester/qualification/restart-01 \
+  --app /opt/virtufold --source-revision EXACT_SOURCE_SHA \
+  --data /home/tester/VMs/VirtuFold/DISPOSABLE_UUID/disk.qcow2
+# Restart the dedicated test OS normally, then sign in as the same account.
+node native/tests/host-reboot-qualification.mjs verify \
+  --evidence /home/tester/qualification/restart-01 --app /opt/virtufold
+```
+
+On Windows use the installed `node.exe`, the per-user installed application
+directory, and absolute Windows paths. Preparation records native machine and
+kernel boot identities, the installed application manifest digest, selected
+file hashes, and real mutation/worker ownership locks. Verification refuses a
+same-boot or different-account/host continuation before reclaiming those locks.
+Retain `host-restart-before.json` and `host-restart-result.json` with the native
+lifecycle report. This helper qualifies only host restart, previous-boot lock
+recovery and selected file preservation: it explicitly leaves installed
+application relaunch and guest boot unqualified until those are tested too.
+
 ## Publisher and release decision
 
 Follow [publisher signing and notarization](signing.md) for the protected signing
