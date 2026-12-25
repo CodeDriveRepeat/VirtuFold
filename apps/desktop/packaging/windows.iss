@@ -16,8 +16,8 @@ Source: "ensure-ssh.ps1"; Flags: dontcopy
 Name: "login"; Description: "Open VirtuFold when I sign in"; Flags: unchecked
 Name: "ssh"; Description: "Enable remote viewing: install/start Windows OpenSSH Server (administrator approval; Private/Domain local subnet)"; Flags: unchecked
 [Icons]
-Name: "{userprograms}\VirtuFold"; Filename: "{app}\node.exe"; Parameters: """{app}\scripts\serve.mjs"""; Flags: runminimized
-Name: "{userstartup}\VirtuFold"; Filename: "{app}\node.exe"; Parameters: """{app}\scripts\serve.mjs"""; Tasks: login; Flags: runminimized
+Name: "{userprograms}\VirtuFold"; Filename: "{app}\node.exe"; Parameters: """{app}\scripts\installed-launcher.mjs"""; Flags: runminimized
+Name: "{userstartup}\VirtuFold"; Filename: "{app}\node.exe"; Parameters: """{app}\scripts\installed-launcher.mjs"""; Tasks: login; Flags: runminimized
 
 [Code]
 var

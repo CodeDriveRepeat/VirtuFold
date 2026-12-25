@@ -1,4 +1,5 @@
 import {CloudShell} from './CloudShell';
+import {UpdateSettings} from './UpdateSettings';
 import {ConsoleViewer} from './RemoteConsole';
 import {TemporaryVMs} from './TemporaryVMs';
 import {IsoChooser} from './IsoChooser';
@@ -283,7 +284,7 @@ function App() {
           </div>
         </header>
         <section className="content" id="workspace" tabIndex={-1}>
-          {vmWorkflowBusy&&<p className="portal-notice">Import in progress on this host. Keep VirtuFold open until it finishes.</p>}
+          {vmWorkflowBusy&&<p className="portal-notice">A VM operation is in progress on this host. Keep VirtuFold open until it finishes.</p>}
           {error && <p className="portal-notice error-notice" role="alert">{error}</p>}
           {inventoryError && <div className="portal-notice error-notice inventory-notice" role="alert"><div><b>Could not refresh host inventory</b><p>{inventoryError}</p><p>{capabilities?'Showing the last successful inventory. Resource states may have changed.':'Check that the VirtuFold service is running on this workstation, then try again.'}</p></div><button className="secondary-button" disabled={refreshing} onClick={()=>void refresh()}>{refreshing?'Retrying…':'Retry connection'}</button></div>}
           <fieldset className="live">
@@ -494,6 +495,7 @@ function App() {
                     </button>
                   ))}
                 </div>
+                <UpdateSettings/>
                 <h2>Application</h2>
                 <p>Quit the manager to close its consoles and host terminals. Running VMs continue in the background; shut them down before updating or uninstalling.</p>
                 <button disabled={quitting||vmWorkflowBusy} onClick={()=>void quitManager()}>{quitting?'Quitting…':'Quit VirtuFold manager'}</button>

@@ -3,6 +3,7 @@ import {cloudImage,copyCloudImage} from './cloud-images.mjs';
 import {cloudConfig,provisionSeed,waitForGuest} from './cloud-provisioning.mjs';
 import {readImport,convertImport} from './vm-import.mjs';
 import {directSnapshots} from './snapshots.mjs';
+import {directBackups} from './direct-backups.mjs';
 import {rdpClientStatus} from './rdp-client.mjs';
 import {nativeTpmStatus,provisionTpm,tpmArgs,removeTpm} from './tpm.mjs';
 import {runtimeEnvironment} from './runtime-env.mjs';
@@ -103,6 +104,7 @@ async function launch(row,dir){
 export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=cachedWindowsBridgeStatus){
  requireOperation(contracts.direct,['inventory','network','remove-network','vnet','remove-vnet','subnet','remove-subnet','disk','attach','detach','remove-disk','nic','update-nic','remove-nic','attach-nic','detach-nic'].includes(action)?'host':'vm',action);
  const rows=await list();
+ if(action==='backup-create'||action==='backup-restore')return directBackups(home,action,id,data,{list,qemuImg:binary('qemu-img')});
  if(action==='list')return rows;
  if(['network','remove-network','vnet','remove-vnet','subnet','remove-subnet'].includes(action))return withNicRegistry(home,async()=>{
   if(['remove-network','remove-subnet'].includes(action)&&(await readNics(home)).some(n=>n.network==='shared:'+String(data.id).replace(/^shared:/,'')))throw operationError('conflict','Detach or edit all independent NIC resources using this network first.');

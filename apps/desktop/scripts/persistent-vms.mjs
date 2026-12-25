@@ -1,5 +1,7 @@
 import {requireCapacity,libvirtMachines} from './host-capacity.mjs';
 import {libvirtSnapshots} from './libvirt-snapshots.mjs';
+import {libvirtBackups} from './libvirt-backups.mjs';
+import {acquireOwnedLock,releaseOwnedLock} from './owned-lock.mjs';
 import {readImport,convertImport} from './vm-import.mjs';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -159,7 +161,7 @@ async function create(config, vir, registry, imported=null) {
   }
 }
 
-export async function persistentVMs(action, id, data, vir, options = {}) {
+async function persistentOperation(action, id, data, vir, options = {}) {
   requireOperation(contracts.libvirt,"vm",action);
   const registry = options.registry || defaultRegistry;
   const storageCheck = options.storageCheck || (async (paths, owner, allowOwnerSnapshots=false) => promisify(execFile)(
@@ -167,6 +169,7 @@ export async function persistentVMs(action, id, data, vir, options = {}) {
   const vmSettings = options.vmSettings || (async data => JSON.parse((await promisify(execFile)(
     '/usr/bin/python3', [fileURLToPath(new URL('./host.py', import.meta.url)), 'vm-settings', JSON.stringify(data)], {timeout:30000})).stdout));
   await mkdir(registry, { recursive: true, mode: 0o700 });
+  if(action==='backup-create'||action==='backup-restore')return libvirtBackups(action,id,data,vir,{...options,registry,storageCheck});
   if (action === "create") return create(data, vir, registry);
   if(action==='import'){
     const candidate=await readImport(data,'/usr/bin/qemu-img');
@@ -277,4 +280,12 @@ export async function persistentVMs(action, id, data, vir, options = {}) {
     else throw Error("Unsupported action");
   }
   return { accepted: true };
+}
+
+export async function persistentVMs(action,id,data,vir,options={}){
+ const registry=options.registry||defaultRegistry;
+ if(action==='list'||action==='snapshots')return persistentOperation(action,id,data,vir,options);
+ await mkdir(registry,{recursive:true,mode:0o700});
+ const lock=path.join(registry,'.operations.lock'),lease=await acquireOwnedLock(lock);
+ try{return await persistentOperation(action,id,data,vir,options);}finally{await releaseOwnedLock(lock,lease.token);}
 }

@@ -55,6 +55,8 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'Packaged terminal smoke test failed' }
   & "$payload/node.exe" tests/packaged-qemu.mjs "$payload/qemu"
   if ($LASTEXITCODE -ne 0) { throw 'QEMU smoke test failed' }
+  & "$payload/node.exe" scripts/update-manifest.mjs $payload $version
+  if ($LASTEXITCODE -ne 0) { throw 'Application update manifest generation failed' }
   if (!$CompilerPath) { $CompilerPath = Join-Path $cache 'inno-7.1.1/ISCC.exe' }
   $compilerSignature = Get-AuthenticodeSignature -LiteralPath $CompilerPath
   if ($compilerSignature.Status -ne 'Valid' -or $compilerSignature.SignerCertificate.Subject -notmatch 'Pyrsys B.V.') { throw 'Use the verified official Inno Setup 7.1.1 compiler' }
@@ -65,6 +67,8 @@ try {
   $candidate = Join-Path $PWD "installers/$version-$([Guid]::NewGuid())"
   New-Item -ItemType Directory $candidate | Out-Null
   Move-Item "$stage/output/VirtuFold-$version-Windows-x64.exe" $candidate
+  & "$payload/node.exe" scripts/export-update.mjs $payload (Join-Path $candidate "VirtuFold-$version-win32-x64-update.tar.gz")
+  if ($LASTEXITCODE -ne 0) { throw 'Local application update bundle export failed' }
   $installer = Join-Path $candidate "VirtuFold-$version-Windows-x64.exe"
   [ordered]@{schemaVersion=1;createdAt=[DateTime]::UtcNow.ToString('o');nodeVersion=$nodeVersion;qemuVersion=$manifest.qemuVersion;runtimeManifestSha256=(Get-FileHash -LiteralPath "$payload/qemu/virtufold-runtime.json" -Algorithm SHA256).Hash;installerSha256=(Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash;signed=$false;installedAcceptance=$false;windows11InstallationVerified=($manifest.windows11InstallationVerified -eq $true)} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $candidate 'windows-candidate.json') -Encoding utf8
   Write-Output "Created unsigned candidate: $installer"

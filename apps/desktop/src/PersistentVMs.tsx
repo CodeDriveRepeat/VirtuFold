@@ -1,5 +1,6 @@
 import {VmImport} from './VmImport';
 import {VmSnapshots} from './VmSnapshots';
+import {VmBackups} from './VmBackups';
 import {RemoteConsole,RemoteAccess} from './RemoteConsole';
 import {VmBladeMenu} from './VmBladeMenu';
 import {Play,Power,RotateCcw,Trash2,Monitor,Disc3} from 'lucide-react';
@@ -8,7 +9,7 @@ import {CreateHardware,initialHardware} from './CreateHardware';
 import {IsoChooser} from './IsoChooser';
 import {CpuMemoryEditor, HardwareEditor, type Hardware} from "./HardwareEditor";
 import {apiFetch} from "./local";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type {Capabilities} from "./Host";
 
 type Machine = {
@@ -72,6 +73,8 @@ export function PersistentVMs({
   const creating = pending.includes("create");
   const [error, setError] = useState("");
   const [importNotice,setImportNotice]=useState('');
+  const [backupBusy,setBackupBusy]=useState(false);
+  const backupBusyChanged=useCallback((busy:boolean)=>{setBackupBusy(busy);workflowBusy?.(busy);},[workflowBusy]);
 
   const active = useRef(new Map<string,AbortController>());
   const reads = useRef(0);
@@ -176,8 +179,9 @@ export function PersistentVMs({
   useEffect(()=>{const update=()=>{void run();};window.addEventListener('virtufold:resources-changed',update);return()=>window.removeEventListener('virtufold:resources-changed',update);},[]);
   const current=all.find(vm=>vm.id===view),chosen=all.find(vm=>vm.id===selected);
   const visible=all.filter(vm=>(!filter||vm.state===filter)&&[vm.name,vm.state,vm.managed?'Managed by VirtuFold':'Not managed by VirtuFold',vm.guestProfile??'',...(vm.networks??vm.hardware?.nics.map(n=>n.network)??[])].join(' ').toLowerCase().includes(query.toLowerCase()));
-  function open(id:string){setView(id);setSection('Overview');}
+  function open(id:string){if(backupBusy)return;setView(id);setSection('Overview');}
   function act(vm:Machine,action:string){
+    if(backupBusy)return;
     if(action==='console'&&capabilities.consoleMode==='browser'){setView(vm.id);setSelected(vm.id);setSection('Connect');return;}
     if(action==='remove'&&!window.confirm(`Permanently delete ${vm.name}, all owned disks, snapshots, the installer copy and private firmware/TPM state? Original ISOs and independent disks remain. Save TPM recovery information first; retained encrypted data disks may depend on it.`))return;
     if(action==='reboot'&&capabilities.reboot==='hard-reset'&&!window.confirm('Reset this VM immediately? Unsaved work will be lost.'))return;
@@ -185,7 +189,7 @@ export function PersistentVMs({
   }
   function command(vm:Machine|undefined,action:string,label:string){
     const Icon=({start:Play,shutdown:Power,reboot:RotateCcw,remove:Trash2,console:Monitor,eject:Disc3,mount:Disc3} as Record<string,typeof Play>)[action]??Monitor;
-    const unsafe=!vm||pending.includes('refresh')||Boolean(vm.error)||!['running','shut off'].includes(vm.state);
+    const unsafe=backupBusy||!vm||pending.includes('refresh')||Boolean(vm.error)||!['running','shut off'].includes(vm.state);
     const stateAllowed=vm&&(action==='start'?vm.state==='shut off':['remove','mount','eject','configure'].includes(action)?vm.state==='shut off':vm.state==='running');
     const foreignAllowed=vm?.managed!==false||['start','shutdown','console'].includes(action);
     return <button className="blade-command" title={!foreignAllowed?'VirtuFold does not own this resource':!stateAllowed?'Requires the appropriate running or shut-off state':label} disabled={unsafe||!stateAllowed||!foreignAllowed||pending.includes(vm?.id??'')||!capabilities.operations.vm.includes(action)||(action==='rdp'&&rdpClient?.available===false)} onClick={()=>vm&&act(vm,action)}><Icon aria-hidden="true" size={15}/>{label}</button>;
@@ -195,12 +199,12 @@ export function PersistentVMs({
     if(dirty&&!confirm('Discard the unsaved create form? No VM will be created by cancelling.'))return;
     setDirty(false);setReview({});setGuestProfile('linux-bios');setHardware(initialHardware('linux-bios'));setIso('');setAccelerator('');setStep('Basics');setCreateGeneration(previous=>previous+1);setView('list');
   }
-  const back=()=>{if(view==='create')cancelCreate();else setView('list');};
+  const back=()=>{if(backupBusy)return;if(view==='create')cancelCreate();else setView('list');};
   return <section className="host-resources persistent">
     {importNotice&&<p className="portal-notice success-notice" role="status">{importNotice}</p>}
     {view==='list'&&<>
       <div className="page-heading"><div><span className="eyebrow">COMPUTE</span><h1>Virtual machines</h1><p>Manage compute, connections and recovery points.</p></div><span className="resource-count">{all.length} {all.length===1?'resource':'resources'}</span></div><details className="portal-help"><summary>Host prerequisites</summary><p>{guestRequirements?.windows11.reason}</p><p>{firmware?.reason}</p><p>{rdpClient?.reason}</p></details>
-      <div className="command-bar" aria-label="VM inventory commands"><button className="primary" disabled={!capabilities.operations.vm.includes('create')} onClick={()=>setView('create')}>Create</button>{capabilities.operations.vm.includes('import')&&<button onClick={()=>setView('import')}>Import</button>}<button onClick={()=>{void run();refresh();}}>Refresh VMs</button>{command(chosen,'start','Start')}{command(chosen,'shutdown','Shut down')}{command(chosen,'reboot',capabilities.reboot==='hard-reset'?'Reset VM':'Reboot VM')}{command(chosen,'remove','Delete')}</div>
+      <div className="command-bar" aria-label="VM inventory commands"><button className="primary" disabled={!capabilities.operations.vm.includes('create')} onClick={()=>setView('create')}>Create</button>{capabilities.operations.vm.includes('import')&&<button onClick={()=>setView('import')}>Import</button>}{capabilities.operations.vm.includes('backup-restore')&&<button disabled={backupBusy} onClick={()=>setView('restore')}>Restore backup</button>}<button onClick={()=>{void run();refresh();}}>Refresh VMs</button>{command(chosen,'start','Start')}{command(chosen,'shutdown','Shut down')}{command(chosen,'reboot',capabilities.reboot==='hard-reset'?'Reset VM':'Reboot VM')}{command(chosen,'remove','Delete')}</div>
       <div className="resource-toolbar"><label>Filter for any field<input aria-label="Search machines" value={query} onChange={e=>{setQuery(e.target.value);setSelected('');}} placeholder="Filter for any field..."/></label><label>State<select aria-label="Filter by state" value={filter} onChange={e=>{setFilter(e.target.value);setSelected('');}}><option value="">All states</option>{[...new Set(all.map(vm=>vm.state))].map(state=><option key={state}>{state}</option>)}</select></label></div>
       <div className="resource-table-wrap"><table className="resource-table"><thead><tr>{['Select','Name','Status','Ownership','Guest profile','Size','Network','Media'].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{visible.map(vm=><tr key={vm.id} aria-selected={selected===vm.id} onDoubleClick={()=>{if(vm.state==='running'&&!vm.error&&capabilities.operations.vm.includes('console')&&!pending.includes(vm.id))act(vm,'console');}}><td><input type="radio" name="vm-selection" aria-label={`Select ${vm.name}`} checked={selected===vm.id} onChange={()=>setSelected(vm.id)}/></td><td><button className="resource-link" onClick={()=>open(vm.id)}>{vm.name}</button></td><td>{vm.state}</td><td>{vm.managed?'Managed by VirtuFold':'Not managed by VirtuFold'}</td><td>{vm.guestProfile??'Unknown'}</td><td>{vm.cpu??'?'} vCPU / {vm.ram??'?'} MiB</td><td>{(vm.networks??vm.hardware?.nics.map(n=>n.network)??[]).map(id=>networks.find(n=>n.id===id)?.name??id).join(', ')||'None'}</td><td>{vm.managed?(vm.media?'ISO mounted':'ISO ejected'):'Unknown'}</td></tr>)}</tbody></table></div>
       {pending.includes('refresh')&&<p role="status">Loading VM inventory...</p>}{!pending.includes('refresh')&&!visible.length&&<p role="status">{all.length?'No VMs match these filters.':'No local virtual machines. Choose Create to install one.'}</p>}
@@ -334,15 +338,17 @@ export function PersistentVMs({
       </form>
       <div className="command-bar"><button disabled={steps.indexOf(step)===0} onClick={()=>setStep(steps[steps.indexOf(step)-1])}>Previous</button><button disabled={steps.indexOf(step)===steps.length-1} onClick={()=>setStep(steps[steps.indexOf(step)+1])}>Next</button><button disabled={creating} onClick={cancelCreate}>Cancel</button></div>
     </ResourcePage></div>
+    {view==='restore'&&<ResourcePage kind="Backup recovery" title="Restore a virtual machine" trail="Virtual machines" back={back}><VmBackups existingIds={all.map(vm=>vm.id)} busyChanged={backupBusyChanged} restored={id=>{setImportNotice('Backup restored. Review Configuration before starting your VM.');setView(id);setSection('Overview');void run();refresh();}}/></ResourcePage>}
     {view==='import'&&<VmImport capabilities={capabilities} networks={networks} accelerators={accelerators} busyChanged={workflowBusy} dirtyChanged={workflowDirty} cancel={back} complete={id=>{setImportNotice('Import completed. Review Configuration before starting your VM.');setView(id);setSection('Overview');void run();refresh();}}/>}
-    {view!=='list'&&view!=='create'&&view!=='import'&&<ResourcePage kind="Virtual machine" title={current?.name??view} testId={current?"persistent-vm":undefined} trail="Virtual machines" back={back} commands={<><button disabled={current?.state!=='running'||Boolean(current?.error)} onClick={()=>setSection('Connect')}>Connect</button>{command(current,'start',current?.media?'Continue setup':'Start VM')}{command(current,'shutdown','Shut down')}{current?.managed!==false&&command(current,'reboot',capabilities.reboot==='hard-reset'?'Reset VM':'Reboot VM')}{current?.managed&&command(current,'remove','Remove VM')}<button onClick={()=>{void run();refresh();}}>Refresh VMs</button></>} menu={<VmBladeMenu section={section} select={setSection} managed={Boolean(current?.managed)} running={current?.state==='running'&&!current.error&&!pending.includes(current.id)} consoleAvailable={capabilities.operations.vm.includes('console')} rdpAvailable={Boolean(current?.rdpPort)&&capabilities.operations.vm.includes('rdp')&&rdpClient?.available!==false} connect={action=>current&&act(current,action)}/>}>
+    {view!=='list'&&view!=='create'&&view!=='import'&&view!=='restore'&&<ResourcePage kind="Virtual machine" title={current?.name??view} testId={current?"persistent-vm":undefined} trail="Virtual machines" back={back} commands={<><button disabled={current?.state!=='running'||Boolean(current?.error)} onClick={()=>setSection('Connect')}>Connect</button>{command(current,'start',current?.media?'Continue setup':'Start VM')}{command(current,'shutdown','Shut down')}{current?.managed!==false&&command(current,'reboot',capabilities.reboot==='hard-reset'?'Reset VM':'Reboot VM')}{current?.managed&&command(current,'remove','Remove VM')}<button onClick={()=>{void run();refresh();}}>Refresh VMs</button></>} menu={<VmBladeMenu section={section} select={name=>{if(!backupBusy)setSection(name);}} managed={Boolean(current?.managed)} running={current?.state==='running'&&!current.error&&!pending.includes(current.id)} consoleAvailable={capabilities.operations.vm.includes('console')} rdpAvailable={Boolean(current?.rdpPort)&&capabilities.operations.vm.includes('rdp')&&rdpClient?.available!==false} connect={action=>current&&act(current,action)}/>}>
       {!current&&<p role="status">VM identity retained. Refresh VMs to load its current details.</p>}
       {current&&<article>
-       {section!=='Snapshots'&&<><h2>{section}</h2><span>{current.state} · {current.media?'ISO mounted':'ISO ejected'}</span></>}
+       {!['Snapshots','Backups'].includes(section)&&<><h2>{section}</h2><span>{current.state} · {current.media?'ISO mounted':'ISO ejected'}</span></>}
        {current.error&&<p role="alert">{current.error} Lifecycle and removal controls are disabled. Refresh VMs and inspect ownership.</p>}
        {current.recoverableRemoval&&<button disabled={pending.includes(current.id)} onClick={()=>{if(confirm('Resume permanent removal of '+current.name+' and its owned firmware/TPM state? Independent disks and original ISOs remain.'))void run('/'+current.id+'/remove');}}>Resume removal</button>}
        {section==='Overview'&&<Essentials values={[["Host","Local workstation"],["Ownership",current.managed?'Managed by VirtuFold':'Not managed by VirtuFold'],['Status',current.state],['Guest profile',current.guestProfile],['Backend',capabilities.label],['Size',`${current.cpu??'?'} vCPU / ${current.ram??'?'} MiB`],['Firmware',current.firmwareConfig?.mode??(current.guestProfile==='linux-bios'?'BIOS':current.guestProfile==='windows10-uefi'?'UEFI':'Unknown')]]}/>}
        {section==='Connect'&&<>{capabilities.operations.vm.includes('configure-console')&&current.managed&&current.state==='shut off'&&(!current.remoteConsoleAvailable||current.consolePointerConfigured===false)&&<button onClick={()=>void run('/'+current.id+'/configure-console')}>{current.remoteConsoleAvailable?'Update console input (requires shutdown)':'Enable browser console (requires shutdown)'}</button>}{capabilities.operations.vm.includes('remote-console')&&<><RemoteConsole id={current.id} active={current.state==='running'&&current.remoteConsoleAvailable===true} reason={current.state!=='running'?'Start the VM to use its browser console.':'Restart this VM with the current VNC-enabled runtime to enable browser viewing. Native console access remains available.'}/>{current.state==='running'&&current.remoteConsoleAvailable&&<RemoteAccess id={current.id}/>}</>}<p>Open console and Open desktop use the QEMU display or Linux viewer. Firmware, installation and guest login do not require guest networking. VirtuFold stores no guest credentials.</p>{current.rdpPort&&command(current,'rdp','Open enhanced session')}{rdpClient&&<p>{rdpClient.reason}</p>}</>}
+       {section==='Backups'&&current.managed&&capabilities.operations.vm.includes('backup-create')&&<VmBackups id={current.id} name={current.name} existingIds={all.map(vm=>vm.id)} stopped={current.state==='shut off'&&!current.error&&!pending.includes(current.id)} busyChanged={backupBusyChanged}/>}
        {section==='Snapshots'&&current.managed&&capabilities.operations.vm.includes('snapshots')&&<VmSnapshots key={current.id} id={current.id} stopped={current.state==='shut off'&&!current.error&&!pending.includes(current.id)} changed={()=>{void run();refresh();}}/>}
        {section==='Operating system'&&<><Essentials values={[["Guest profile",current.guestProfile],["Firmware",current.firmwareConfig?.mode??(current.guestProfile==='linux-bios'?'BIOS':current.guestProfile==='windows10-uefi'?'UEFI':'Unknown')],["TPM",current.hardware?.tpm??'Not reported']]}/><p>The guest profile describes configured hardware. The guest's installed OS version and security readiness are not reported by inventory.</p></>}
        {section==='Resource visualizer'&&<><p>Actual VM device connections from the saved profile. This is not a guest network-discovery result.</p><div className="vm-resource-graph"><strong>{current.name}</strong>{current.hardware?.nics.map((nic,i)=><div className="branch" key={nic.id??i}>NIC {i+1} · {nic.model}<p>{networks.find(n=>n.id===nic.network)?.name??nic.network}</p><small>{nic.mac??'Identity assigned by VM'}</small></div>)}<div className="branch">System disk<p>{current.disk}</p></div>{current.ownedDisks?.filter(disk=>current.hardware?.disks?.some(d=>d.id===disk.id)).map(disk=><div className="branch" key={disk.id}>Owned data disk · {disk.size} GiB<p>{disk.id}</p></div>)}{current.hardware?.externalDisks?.map(id=><div className="branch" key={id}>Independent data disk<p>{id}</p></div>)}</div></>}

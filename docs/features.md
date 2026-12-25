@@ -46,3 +46,7 @@ View CPU, memory and storage budgets on **Lab Overview → Host capacity**. Conf
 | Apple Silicon Mac | x86-64 guests through software emulation, UEFI, software TPM and browser viewing. Software emulation takes longer than hardware acceleration. |
 
 Windows 11 creation requires the supported Windows x64 runtime and settings. Configure host SSH access separately on Linux and macOS. The app shows available options and missing prerequisites.
+
+## Verified offline backup and managed application rollback
+
+Create independent backups of supported stopped managed VMs, verify their contents and restore their original identity without overwriting existing resources. New Windows/Linux packages support explicit local update bundles, retained application versions and health-checked rollback. See [scope, instructions and limitations](user/backup-and-updates.md).

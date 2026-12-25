@@ -19,3 +19,5 @@ Terminal and OpenTofu: each guide includes the terminal workflow and the complet
 Version **0.3.8-beta.3** adds dashboard capacity budgets and configurable host reserves. Read [host capacity and minimum reserve](host-reserve.md) before allocating VMs; defaults are 2048 MiB RAM, 0 logical CPUs and 5 GiB disk. Capacity is checked before allocation and startup. Leave extra headroom for other applications while guests run.
 
 Read [reopening, quitting and recovering the manager](runtime-recovery.md) for desktop relaunch, host-restart recovery and Linux shared-network access behavior.
+
+Read [VM backup, restore and application rollback](backup-and-updates.md) for independent offline copies and managed Windows/Linux application updates.

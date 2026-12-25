@@ -50,7 +50,7 @@ Description: VirtuFold local virtualization manager
 CONTROL
 cat > "$stage/usr/bin/virtufold" <<'LAUNCH'
 #!/bin/sh
-exec /opt/virtufold/node /opt/virtufold/scripts/serve.mjs "$@"
+exec /opt/virtufold/node /opt/virtufold/scripts/installed-launcher.mjs "$@"
 LAUNCH
 chmod 755 "$stage/usr/bin/virtufold"
 cat > "$stage/usr/share/applications/virtufold.desktop" <<'ENTRY'
@@ -72,5 +72,7 @@ Terminal=false
 Categories=System;
 Comment=Hardware, NIC, VNet and browser console workflows using direct QEMU
 ENTRY
+node scripts/update-manifest.mjs "$app" "$version"
 find "$stage" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
+node scripts/export-update.mjs "$app" "$output/VirtuFold-$version-linux-x64-update.tar.gz"
 dpkg-deb --root-owner-group -Zgzip -z6 --build "$stage" "$output/virtufold_${deb_version}_amd64.deb"
