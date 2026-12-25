@@ -8,6 +8,7 @@ import path from 'node:path';
 import {homedir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {manifestName,fileDigest,verifyUpdateBundle} from './update-manifest.mjs';
+import {assertInstallerLaunchAllowed} from './windows-installer-state.mjs';
 import {acquireOwnedLock,releaseOwnedLock} from './owned-lock.mjs';
 import {assertUpdateQuiescent,withUpdateMaintenance} from './update-quiescence.mjs';
 const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/,digest=/^[a-f0-9]{64}$/;
@@ -70,8 +71,14 @@ export async function updateStatus({base=process.env.VIRTUFOLD_INSTALLED_BASE||f
  return {supported:true,version,active,previous,pending,overlayApplicable,rollbackAvailable:Boolean(active&&overlayApplicable&&!pending),requiresManagerQuit:true};
 }
 export async function applicationStatus({base,home=homedir()}={}){return locked(home,async root=>{await recover(root);const active=await readPointer(root),previous=await readPointer(root,'previous.json'),baseManifestSha256=await identity(base);return {base,baseManifestSha256,active,previous,overlayApplicable:Boolean(active&&active.baseManifestSha256===baseManifestSha256),journal:await readJson(path.join(root,'journal.json'))};});}
-export async function installedApplication({base,home=homedir()}={}){return locked(home,async root=>{await recover(root);const active=await readPointer(root);if(!active||active.baseManifestSha256!==await identity(base))return base;const release=releasePath(root,active);await verifyUpdateBundle(release,active.manifestSha256);return release;});}
+export async function installedApplication({base,home=homedir()}={}){return locked(home,async root=>{
+ let baseHash;
+ try{baseHash=await identity(base);await verifyUpdateBundle(base,baseHash,{installed:true});}
+ catch(cause){const error=Error('Installed application files are incomplete or changed. Repair or reinstall VirtuFold with the native installer. '+cause.message,{cause});error.code='ERR_VIRTUFOLD_INSTALLED_BASE';throw error;}
+ await recover(root);const active=await readPointer(root);if(!active||active.baseManifestSha256!==baseHash)return base;const release=releasePath(root,active);await verifyUpdateBundle(release,active.manifestSha256);return release;
+});}
 export async function applyApplicationUpdate({base,candidate,expectedManifestSha256,home=homedir(),checkHealth=checkApplicationHealth,assertQuiescent=quiet,withMaintenance=withUpdateMaintenance,spaceAvailable=availableSpace,checkpoint=async()=>{}}={}){return locked(home,root=>withMaintenance(home,async()=>{
+ if(process.platform==='win32')await assertInstallerLaunchAllowed(base);
  await assertQuiescent(home);await recover(root);const baseManifestSha256=await identity(base);await verifyUpdateBundle(base,baseManifestSha256,{installed:true});
  const manifest=await verifyUpdateBundle(candidate,expectedManifestSha256),manifestMode=(await lstat(path.join(candidate,manifestName))).mode&0o777;
  const free=await spaceAvailable(path.join(root,'releases')),required=Object.values(manifest.files).reduce((total,file)=>total+BigInt(file.bytes),BigInt((await lstat(path.join(candidate,manifestName))).size))+64n*1024n*1024n;
@@ -86,6 +93,7 @@ export async function applyApplicationUpdate({base,candidate,expectedManifestSha
  await writePointer(root,previous,'previous.json');await checkpoint('previous-saved');await atomic(path.join(root,'journal.json'),{...j,phase:'committed'});await checkpoint('committed');return {version:manifest.version,release,manifestSha256:expectedManifestSha256};
 }));}
 export async function rollbackApplication({base,home=homedir(),checkHealth=checkApplicationHealth,assertQuiescent=quiet,withMaintenance=withUpdateMaintenance}={}){return locked(home,root=>withMaintenance(home,async()=>{
+ if(process.platform==='win32')await assertInstallerLaunchAllowed(base);
  await assertQuiescent(home);await recover(root);const previous=await readPointer(root,'previous.json'),current=await readPointer(root),baseHash=await identity(base);if(!current)throw Error('No active managed application update to roll back');
  if(current.baseManifestSha256!==baseHash||previous&&previous.baseManifestSha256!==baseHash)throw Error('The OS package changed; old overlays are not applied to the new package');const target=previous?releasePath(root,previous):base;await verifyUpdateBundle(target,previous?.manifestSha256??baseHash,{installed:!previous});await checkHealth(target);await assertQuiescent(home);
  const j={schemaVersion:1,id:randomUUID(),phase:'activating',previous:current,next:previous,rollbackBefore:previous};await atomic(path.join(root,'journal.json'),j);await writePointer(root,previous);await writePointer(root,current,'previous.json');await atomic(path.join(root,'journal.json'),{...j,phase:'committed'});return {restored:target};

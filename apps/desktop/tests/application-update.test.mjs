@@ -92,3 +92,21 @@ test('the installed launcher automatically returns to the retained base after a 
  await promisify(execFile)(process.execPath,[path.join(base,'scripts/installed-launcher.mjs')],{env:{...process.env,CI:'true',HOME:home,USERPROFILE:home,UPDATE_TEST_RESULT:result},timeout:15000});
  assert.equal(path.resolve(await readFile(result,'utf8')),path.resolve(base));assert.equal(await installedApplication({base,home}),base);
 });
+for(const overlay of [false,true])test('interrupted native package files block launch without changing user data'+(overlay?' even with an applicable overlay':''),async t=>{
+ const {root,home}=await fixture(t),base=path.join(root,'base'),candidate=path.join(root,'candidate');await bundle(base,'1.0.0');
+ if(overlay){const next=await bundle(candidate,'1.1.0');await applyApplicationUpdate({base,candidate,expectedManifestSha256:next.sha256,home,...quiescent});}
+ const before=await updateStatus({base,home}),data=path.join(home,'guest-data');await writeFile(data,'retain VM disks and TPM state');
+ const original=await readFile(path.join(base,'scripts/serve.mjs'));await writeFile(path.join(base,'scripts/serve.mjs'),'mixed old and new package payload');
+ await assert.rejects(installedApplication({base,home}),{code:'ERR_VIRTUFOLD_INSTALLED_BASE'});
+ assert.equal(await readFile(data,'utf8'),'retain VM disks and TPM state');assert.deepEqual((await updateStatus({base,home})).active,before.active);
+ await writeFile(path.join(base,'scripts/serve.mjs'),original);assert.ok(await installedApplication({base,home}));
+});
+test('a damaged native base reports repair instead of masking it as a missing managed rollback',async t=>{
+ const {root,home}=await fixture(t),base=path.join(root,'base'),executed=path.join(home,'must-not-run');await bundle(base,'1.0.0',{realNode:true});
+ await cp(fileURLToPath(new URL('../scripts/',import.meta.url)),path.join(base,'scripts'),{recursive:true});
+ await writeFile(path.join(base,'scripts/serve.mjs'),"await (await import('node:fs/promises')).writeFile(process.env.UPDATE_TEST_RESULT,'unexpected launch');");await createUpdateManifest(base,'1.0.0');await rm(path.join(base,'dist/LICENSE'));
+ await assert.rejects(promisify(execFile)(process.execPath,[path.join(base,'scripts/installed-launcher.mjs'),'--no-open'],{env:{...process.env,CI:'true',HOME:home,USERPROFILE:home,UPDATE_TEST_RESULT:executed},timeout:15000}),error=>{
+  assert.match(error.stderr,/Repair or reinstall VirtuFold/);assert.doesNotMatch(error.stderr,/No active managed application update/);return true;
+ });
+ await assert.rejects(readFile(executed),{code:'ENOENT'});
+});

@@ -6,6 +6,7 @@ import {mkdir,writeFile,readFile,readdir,readlink,access,realpath} from 'node:fs
 import {setTimeout as delay} from 'node:timers/promises';
 import {createServer} from 'node:net';
 import path from 'node:path';
+import {hostIdentity} from './host-identity.mjs';
 import {chromium} from '../../apps/desktop/node_modules/playwright/index.mjs';
 assert.ok(['linux','darwin'].includes(process.platform));assert.notEqual(process.getuid(),0);
 const home=process.env.HOME;assert.ok(home.includes('virtufold-linux-qualification-20261221/home')||home.startsWith('/tmp/virtufold-macos-accept-'));
@@ -18,7 +19,8 @@ const hook=path.join(home,'browser-hook.mjs');
 if(mac)await writeFile(hook,`import cp from 'node:child_process';import {promisify} from 'node:util';import {syncBuiltinESMExports} from 'node:module';import {writeFile} from 'node:fs/promises';const original=cp.execFile;const replacement=(...args)=>original(...args);replacement[promisify.custom]=async(binary,args,options)=>{if(binary==='open'){await writeFile(process.env.VIRTUFOLD_ACCEPT_HOME+'/launch.private.json',JSON.stringify({url:args[0]}),{mode:0o600});return {stdout:'',stderr:''};}return promisify(original)(binary,args,options);};cp.execFile=replacement;syncBuiltinESMExports();`);
 const service=spawn(mac?app+'/MacOS/VirtuFold':'/usr/bin/virtufold',mac?[]:['--backend=direct','--no-open'],{env:{...process.env,VIRTUFOLD_PORT:String(port),DISPLAY:'',WAYLAND_DISPLAY:'',...(mac?{VIRTUFOLD_ACCEPT_HOME:home,NODE_OPTIONS:'--import '+hook}:{})},stdio:['ignore','pipe','pipe']});
 const exited=once(service,'exit');let diagnostic='',ready=false;service.stdout.on('data',()=>{ready=true;});service.stderr.on('data',b=>diagnostic=(diagnostic+b).slice(-4096));
-const result={host:mac?'macOS '+process.arch:'Ubuntu 24.04 WSL2 x64',backend:'direct-qemu',installedLauncher:true,guestOsBooted:false,physicalRemoteComputerVerified:false};
+const osIdentity=await hostIdentity();
+const result={host:osIdentity.prettyName+' '+osIdentity.kernel+' '+osIdentity.architecture,os:osIdentity,backend:'direct-qemu',installedLauncher:true,guestOsBooted:false,physicalRemoteComputerVerified:false};
 let token,browser,id,vnet,nic,disk;
 async function api(route,body){const response=await fetch(base+route,{...(body?{method:'POST',body:JSON.stringify(body)}:{}),headers:{Origin:base,'Content-Type':'application/json','X-VirtuFold-Key':token??'','X-VirtuFold-Token':token??''}});const data=await response.json();assert.ok(response.ok,data.error);return data;}
 async function stopOwned(key){

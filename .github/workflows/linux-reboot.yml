@@ -1,0 +1,78 @@
+name: Linux disposable host kernel reboot
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['apps/desktop/**', 'native/tests/linux-reboot-*.mjs', 'native/tests/host-reboot-qualification.mjs', 'native/tests/host-identity.mjs', '.github/workflows/linux-reboot.yml']
+permissions:
+  contents: read
+concurrency:
+  group: linux-disposable-reboot-${{ github.event.pull_request.number || github.ref }}
+  # Preserve expensive native evidence; keep only the newest pending run.
+  cancel-in-progress: false
+jobs:
+  ubuntu-kernel-restart:
+    name: Actual Ubuntu kernel restart inside disposable QEMU VM
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - name: Extract exact source revision
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QUALIFICATION_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$QUALIFICATION_SOURCE" =~ ^([a-f0-9]{40}|[a-f0-9]{64})$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$QUALIFICATION_SOURCE" > "$RUNNER_TEMP/source.tar.gz"
+          tar xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1
+          echo "QUALIFICATION_SOURCE=$QUALIFICATION_SOURCE" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 26.15.1
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version: 1.27.5
+          cache-dependency-path: providers/virtufold/go.sum
+      - name: Build exact candidate Debian package
+        run: |
+          npm ci
+          npm run build
+          npm run build:provider
+          bash packaging/linux.sh
+      - name: Install disposable VM test infrastructure only
+        run: |
+          sudo -n /usr/bin/apt-get update
+          sudo -n /usr/bin/apt-get install -y --no-remove qemu-system-x86 qemu-utils cloud-image-utils openssh-client
+      - name: Reboot only the explicitly identified disposable Ubuntu VM
+        run: |
+          set -euo pipefail
+          mkdir -p test-evidence
+          candidate=$(find "$PWD/installers" -name '*.deb' -type f | head -1)
+          test -n "$candidate"
+          set +e
+          node ../../native/tests/linux-reboot-host.mjs --package "$candidate" \
+            --evidence "$PWD/test-evidence/linux-reboot" --source-sha "$QUALIFICATION_SOURCE" \
+            > test-evidence/linux-reboot-driver.log 2>&1
+          status=$?
+          set -e
+          tail -n 180 test-evidence/linux-reboot-driver.log
+          exit "$status"
+      - name: Upload scoped kernel-restart evidence without keys or disks
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: VirtuFold-linux-disposable-kernel-restart-${{ env.QUALIFICATION_SOURCE }}
+          path: |
+            apps/desktop/test-evidence/linux-reboot-driver.log
+            apps/desktop/test-evidence/linux-reboot/result.json
+            apps/desktop/test-evidence/linux-reboot/guest-result.json
+            apps/desktop/test-evidence/linux-reboot/host-helper-result.json
+            apps/desktop/test-evidence/linux-reboot/prepare.stdout.log
+            apps/desktop/test-evidence/linux-reboot/verify.stdout.log
+            apps/desktop/test-evidence/linux-reboot/serial.log
+            apps/desktop/test-evidence/linux-reboot/qemu.stderr.log
+          if-no-files-found: warn
+          retention-days: 90

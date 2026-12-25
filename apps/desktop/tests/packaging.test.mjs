@@ -29,6 +29,8 @@ test('Linux packages use beta metadata and reproduce bytes; failed preflight pre
   assert.equal(await hash(files[0]),await hash(files[1]));
   assert.match(spawnSync('dpkg-deb',['-f',files[0],'Version'],{encoding:'utf8'}).stdout,/0.3.0~beta1/);
   assert.equal(spawnSync('dpkg-deb',['-f',files[0],'Package'],{encoding:'utf8'}).stdout.trim(),'virtufold');
+  // Node 26 needs libatomic.so.1 even on a clean minimal Ubuntu host.
+  assert.match(spawnSync('dpkg-deb',['-f',files[0],'Depends'],{encoding:'utf8'}).stdout,/(?:^|,\s*)libatomic1(?:\s*\([^)]*\))?(?:,|\s*$)/);
   const extracted=join(root,'extracted');
   assert.equal(spawnSync('dpkg-deb',['-x',files[0],extracted]).status,0);
   assert.match(await readFile(join(extracted,'usr/bin/virtufold'),'utf8'),/exec \/opt\/virtufold\/node \/opt\/virtufold\/scripts\/installed-launcher\.mjs/);

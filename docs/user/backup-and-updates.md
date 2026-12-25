@@ -68,3 +68,43 @@ Updates live in the profile's `.virtufold/application/` directory. They do not o
 Rollback validates and health-checks the retained version first. It can refuse if old code cannot read current guest configuration or ownership is unresolved. It never rewrites guest data to force compatibility. Interrupted transactions recover to the last committed application before launch; invalid journals and ambiguous resources remain protected.
 
 These checks do not replace native installed-guest, upgrade/reboot or signing qualification. Keep independent backups and qualify downloaded packages on supported hosts before broad deployment.
+
+### Preparing a native installer upgrade or removal
+
+Shut down guests, finish operations and quit every manager before replacing or
+removing the installed application. With a current package, run the installed
+CLI as your ordinary account to stop authenticated idle network workers and
+check that your profile is ready:
+
+```sh
+/opt/virtufold/node /opt/virtufold/scripts/update-cli.mjs prepare-package
+```
+
+For the direct-QEMU backend add `--backend direct`. On Windows run `node.exe`
+and `scripts/update-cli.mjs` from your installed application directory. This
+command refuses live or unresolved guest ownership; it does not stop guests.
+It does not reserve the installation indefinitely: keep the application closed
+while running the native installer afterward.
+
+The installed launcher verifies the base package before selecting an application
+version. If an interrupted upgrade leaves incomplete or changed package files,
+startup asks you to repair or reinstall with the native installer. Preserve your
+guest data and backups while repairing the application; the launcher does not
+activate an overlay to hide a damaged base installation.
+
+The Linux package manager checks processes across local accounts, including
+distribution QEMU and TPM processes. Other users may also need to stop their
+guests. While a package transaction holds `/run/virtufold-package-maintenance`,
+new managers and managed updates refuse to start. Let the package manager
+finish or retry its failed transaction; do not delete that marker to bypass it.
+
+On Windows, current installers retain a registered, stopped previous application
+tree in a hidden sibling directory named `.VirtuFold.previous-<UUID>` (using your
+chosen installation directory's name). An interrupted installation is journaled
+outside the application directory; rerun Setup for that same directory to
+recover it. A failed new payload may be retained as `.VirtuFold.failed-<UUID>`.
+Unknown files in these trees are preserved. These retained trees consume disk
+space and are not automatically pruned. They are recovery material: do not run
+an old uninstaller from inside a retained tree. Use the current registered
+uninstaller for normal removal. Application trees are separate from VM backups;
+retain independent guest backups before package maintenance.

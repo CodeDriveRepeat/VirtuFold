@@ -57,12 +57,17 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'QEMU smoke test failed' }
   & "$payload/node.exe" scripts/update-manifest.mjs $payload $version
   if ($LASTEXITCODE -ne 0) { throw 'Application update manifest generation failed' }
+  $updateManifestPath = Join-Path $payload 'application-update.json'
+  $updateManifestHash = (Get-FileHash -LiteralPath $updateManifestPath -Algorithm SHA256).Hash.ToLowerInvariant()
+  $updateManifest = Get-Content -LiteralPath $updateManifestPath -Raw | ConvertFrom-Json
+  [long]$payloadBytes = (Get-Item -LiteralPath $updateManifestPath).Length
+  foreach ($entry in $updateManifest.files.PSObject.Properties) { $payloadBytes += [long]$entry.Value.bytes }
   if (!$CompilerPath) { $CompilerPath = Join-Path $cache 'inno-7.1.1/ISCC.exe' }
   $compilerSignature = Get-AuthenticodeSignature -LiteralPath $CompilerPath
   if ($compilerSignature.Status -ne 'Valid' -or $compilerSignature.SignerCertificate.Subject -notmatch 'Pyrsys B.V.') { throw 'Use the verified official Inno Setup 7.1.1 compiler' }
   $compilerVersion = (& $CompilerPath --version | Out-String).Trim()
   if ($LASTEXITCODE -ne 0 -or $compilerVersion -notmatch '(?m)^7\.1\.1(?:\s|$)') { throw 'Inno Setup 7.1.1 is required' }
-  & $CompilerPath --quiet "/DStageDir=$payload" "/DOutputDir=$stage/output" "/DAppVersion=$version" "/DNumericVersion=$numericVersion" packaging/windows.iss
+  & $CompilerPath --quiet "/DStageDir=$payload" "/DOutputDir=$stage/output" "/DAppVersion=$version" "/DNumericVersion=$numericVersion" "/DUpdateManifestSha256=$updateManifestHash" "/DPayloadBytes=$payloadBytes" packaging/windows.iss
   if ($LASTEXITCODE -ne 0) { throw 'Compiler failed' }
   $candidate = Join-Path $PWD "installers/$version-$([Guid]::NewGuid())"
   New-Item -ItemType Directory $candidate | Out-Null

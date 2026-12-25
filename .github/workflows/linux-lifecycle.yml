@@ -1,0 +1,129 @@
+name: Linux native package lifecycle
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['apps/desktop/**', 'native/tests/**', '.github/workflows/linux-lifecycle.yml']
+permissions:
+  contents: read
+concurrency:
+  group: linux-lifecycle-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  linux-package-lifecycle:
+    name: Ubuntu 24.04 native lifecycle (${{ matrix.baseline }}, no reboot)
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        baseline: [same-source, released]
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - name: Extract exact source revision
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QUALIFICATION_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$QUALIFICATION_SOURCE" =~ ^([a-f0-9]{40}|[a-f0-9]{64})$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$QUALIFICATION_SOURCE" > "$RUNNER_TEMP/source.tar.gz"
+          tar xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1
+          echo "QUALIFICATION_SOURCE=$QUALIFICATION_SOURCE" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 26.15.1
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version: 1.27.5
+          cache-dependency-path: providers/virtufold/go.sum
+      - name: Check isolated package-maintenance guard
+        run: |
+          python3 tests/linux-maintenance.test.py
+          bash -n packaging/linux.sh
+      - name: Build the complete candidate package
+        run: |
+          npm ci
+          npm run build
+          npm run build:provider
+          bash packaging/linux.sh
+      - name: Prepare explicitly same-source lower-version Debian fixture
+        if: matrix.baseline == 'same-source'
+        run: |
+          set -euo pipefail
+          candidate=$(find "$PWD/installers" -name '*.deb' -type f | head -1)
+          test -n "$candidate"
+          stage=$(mktemp -d "$RUNNER_TEMP/lower-version.XXXXXX")
+          dpkg-deb --raw-extract "$candidate" "$stage"
+          python3 - "$stage/DEBIAN/control" <<'PY'
+          import pathlib,sys
+          file=pathlib.Path(sys.argv[1])
+          lines=file.read_text().splitlines()
+          file.write_text('\n'.join(line+'~qualification0' if line.startswith('Version: ') else line for line in lines)+'\n')
+          PY
+          # Test-only pause in the lower-version fixture, never the candidate:
+          # holds a real dpkg transaction open to test launch admission safely.
+          cat >> "$stage/DEBIAN/preinst" <<'GATE_TEST'
+          if [ -d /run/virtufold-lifecycle-pause ]; then
+            /usr/bin/touch /run/virtufold-lifecycle-pause/entered
+            attempts=0
+            while [ ! -f /run/virtufold-lifecycle-pause/release ]; do
+              attempts=$((attempts + 1))
+              [ "$attempts" -lt 900 ] || exit 1
+              /usr/bin/sleep 0.1
+            done
+          fi
+          GATE_TEST
+          baseline="$RUNNER_TEMP/virtufold-lower-same-source.deb"
+          dpkg-deb --root-owner-group -Zgzip -z6 --build "$stage" "$baseline"
+          for script in preinst prerm postinst postrm; do sh -n "$stage/DEBIAN/$script"; done
+          echo "QUALIFICATION_BASELINE=$baseline" >> "$GITHUB_ENV"
+          echo "QUALIFICATION_BASELINE_SHA256=$(sha256sum "$baseline" | cut -d' ' -f1)" >> "$GITHUB_ENV"
+          echo "QUALIFICATION_CANDIDATE=$candidate" >> "$GITHUB_ENV"
+      - name: Download pinned published Linux baseline for compatibility only
+        if: matrix.baseline == 'released'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          candidate=$(find "$PWD/installers" -name '*.deb' -type f | head -1)
+          test -n "$candidate"
+          mkdir -p "$RUNNER_TEMP/released-baseline"
+          gh release download 'v0.3.8-beta.3+installers.1' --repo CodeDriveRepeat/VirtuFold \
+            --pattern 'virtufold_0.3.8-beta.3_amd64.deb' --dir "$RUNNER_TEMP/released-baseline"
+          baseline="$RUNNER_TEMP/released-baseline/virtufold_0.3.8-beta.3_amd64.deb"
+          expected=da70b37dfa0814c9035b7372f607d57b052a4058e50713dc4a43ed6a1e586ef2
+          test "$(sha256sum "$baseline" | cut -d' ' -f1)" = "$expected"
+          echo "QUALIFICATION_BASELINE=$baseline" >> "$GITHUB_ENV"
+          echo "QUALIFICATION_BASELINE_SHA256=$expected" >> "$GITHUB_ENV"
+          echo "QUALIFICATION_CANDIDATE=$candidate" >> "$GITHUB_ENV"
+      - name: Real native install upgrade downgrade and managed rollback
+        run: |
+          sudo -n /usr/bin/apt-get update
+          mkdir -p test-evidence/linux-lifecycle
+          set +e
+          node ../../native/tests/linux-package-lifecycle.mjs \
+            --baseline "$QUALIFICATION_BASELINE" \
+            --candidate "$QUALIFICATION_CANDIDATE" \
+            --baseline-kind '${{ matrix.baseline }}' \
+            --expected-baseline-sha256 "$QUALIFICATION_BASELINE_SHA256" \
+            --source-sha "$QUALIFICATION_SOURCE" \
+            --evidence "$PWD/test-evidence/linux-lifecycle" \
+            > test-evidence/linux-lifecycle/run.log 2>&1
+          status=$?
+          set -e
+          tail -n 160 test-evidence/linux-lifecycle/run.log
+          exit "$status"
+      - name: Upload scoped lifecycle evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: VirtuFold-linux-package-lifecycle-${{ matrix.baseline }}-${{ env.QUALIFICATION_SOURCE }}
+          path: |
+            apps/desktop/installers/**
+            apps/desktop/test-evidence/linux-lifecycle/result.json
+            apps/desktop/test-evidence/linux-lifecycle/run.log
+          if-no-files-found: warn
+          retention-days: 90

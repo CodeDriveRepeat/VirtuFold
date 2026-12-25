@@ -9,6 +9,7 @@ import {homedir} from 'node:os';
 import {acquireOwnedLock,releaseOwnedLock,recoverOwnedLock} from './owned-lock.mjs';
 import {contact} from './session.mjs';
 import {operationError} from './capabilities.mjs';
+import {assertPackageMaintenanceIdle} from './package-maintenance.mjs';
 const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 const execute=promisify(execFile);
 async function entries(directory){try{return await readdir(directory,{withFileTypes:true});}catch(error){if(error.code==='ENOENT')return [];throw error;}}
@@ -22,11 +23,13 @@ export async function applicationState(home=homedir()){
  return root;
 }
 export async function withUpdateMaintenance(home,operation){
+ await assertPackageMaintenanceIdle();
  const root=await applicationState(home),lock=path.join(root,'maintenance.lock');
  const lease=await acquireOwnedLock(lock).catch(error=>{if(error.code==='EEXIST')throw operationError('conflict','Application maintenance is already running or its ownership is unresolved.');throw error;});
  try{return await operation();}finally{await releaseOwnedLock(lock,lease.token);}
 }
 export async function registerManager(home=homedir(),{health=false}={}){
+ await assertPackageMaintenanceIdle();
  const register=async()=>{
   const root=await applicationState(home),directory=path.join(root,'managers');await privateDirectory(directory);
   if(!health){for(const entry of await entries(directory))if(/^health-[a-f0-9-]{36}\.lock$/.test(entry.name))await requireNoLock(path.join(directory,entry.name),'An update health process');}
