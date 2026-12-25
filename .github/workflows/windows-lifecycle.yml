@@ -6,7 +6,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: windows-native-${{ github.head_ref || github.ref }}
+  # The current installer protocol qualifies independently of older queued jobs.
+  group: windows-native-v2-${{ github.head_ref || github.ref }}
   # Preserve expensive native evidence; keep only the newest pending run.
   cancel-in-progress: false
 jobs:
