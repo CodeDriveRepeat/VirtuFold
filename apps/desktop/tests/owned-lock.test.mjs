@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
-import {mkdtemp,mkdir,writeFile,readFile,rm,lstat,symlink} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,readFile,rm,lstat,symlink,rename} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
@@ -129,4 +129,12 @@ test('a lock symlink cannot redirect recovery or cleanup',{skip:process.platform
  await writeFile(path.join(target,'disk'),'preserve');await symlink(target,lock);
  assert.equal(await recoverOwnedLock(lock),false);await assert.rejects(acquireOwnedLock(lock),{code:'EEXIST'});
  assert.equal(await readFile(path.join(target,'disk'),'utf8'),'preserve');
+});
+
+test('cleanup at a missing resource path preserves a relocated restore lock',async t=>{
+ const root=await directory(t),dir=path.join(root,'vm'),recovery=path.join(root,'before-restore');
+ await mkdir(dir);const lease=await acquireOwnedLock(path.join(dir,'running.lock'));
+ await rename(dir,recovery);
+ await releaseOwnedLock(path.join(dir,'running.lock'),lease.token);
+ assert.equal(JSON.parse(await readFile(path.join(recovery,'running.lock','owner.json'),'utf8')).token,lease.token);
 });

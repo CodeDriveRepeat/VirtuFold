@@ -175,6 +175,9 @@ export async function adoptOwnedLock(lock,token){
  });
 }
 export async function releaseOwnedLock(lock,token){
+ // A failed snapshot rollback can leave the resource directory at its journaled
+ // recovery path. Preserve that original diagnostic and the relocated lock.
+ try{await lstat(lock);}catch(error){if(error.code==='ENOENT')return;throw error;}
  return gated(lock,async()=>{
   let record;try{record=await readOwner(lock);}catch(error){if(error.code==='ENOENT')return;throw error;}
   if(record.token!==token)throw Error('Resource lock ownership changed; refusing cleanup');
