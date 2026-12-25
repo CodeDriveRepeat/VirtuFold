@@ -26,3 +26,7 @@ test('replaced retained directory cannot redirect a committed native package rol
  assert.equal(await readFile(path.join(fixture.appRoot,'node.exe'),'utf8'),'new payload');assert.equal((await installerState(fixture.appRoot)).phase,'committed');
  assert.equal(await readFile(path.join(fixture.prior+'.saved','user-notes'),'utf8'),'retained user content');
 });
+test('modified retained files do not disable the intact current application',async t=>{
+ const fixture=await upgraded(t);await writeFile(path.join(fixture.prior,'node.exe'),'modified previous executable');
+ await assert.rejects(rollbackCommittedInstallerState(fixture),/contents changed/);assert.equal((await installerState(fixture.appRoot)).phase,'committed');assert.equal(await readFile(path.join(fixture.appRoot,'node.exe'),'utf8'),'new payload');
+});

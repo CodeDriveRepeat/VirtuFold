@@ -63,5 +63,6 @@ export async function rollbackCommittedInstallerState({appRoot,restoreRegistrati
  const state=await installerState(appRoot);if(state?.phase!=='committed'||!state.rollbackAvailable)throw Error('No committed prior Windows application payload is available');
  await assertRecoveryAllowed(state);
  const prior=retained(appRoot,state.id,'previous');if(!sameIdentity(await identity(prior),state.previousIdentity))throw Error('The retained application identity changed; rollback refused');
+ if(await fingerprint(prior)!==state.previousDigest)throw Error('The retained application contents changed; rollback refused');
  await atomic(journalPath(appRoot),{...state,phase:'quarantined'});return recoverInstallerState({appRoot,restoreRegistration,assertRecoveryAllowed});
 }
