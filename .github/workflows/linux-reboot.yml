@@ -7,7 +7,8 @@ permissions:
   contents: read
 concurrency:
   group: linux-disposable-reboot-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # Preserve expensive native evidence; keep only the newest pending run.
+  cancel-in-progress: false
 jobs:
   ubuntu-kernel-restart:
     name: Actual Ubuntu kernel restart inside disposable QEMU VM
