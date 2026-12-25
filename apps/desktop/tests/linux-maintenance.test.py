@@ -97,6 +97,12 @@ class PackageMaintenance(unittest.TestCase):
         guard.release(self.gate, configure, os.getuid(), self.proc)
         self.assertFalse(self.gate.exists())
 
+    def test_dangling_gate_symlink_is_not_silently_released(self):
+        self.gate.symlink_to(self.root / 'missing')
+        with self.assertRaisesRegex(RuntimeError, 'Unsafe'):
+            guard.release(self.gate, self.owner, os.getuid(), self.proc)
+        self.assertTrue(self.gate.is_symlink())
+
 
 if __name__ == '__main__':
     unittest.main()

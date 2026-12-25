@@ -98,7 +98,7 @@ def previous_transaction_alive(previous, proc):
 
 
 def release(gate, owner, expected_uid=0, proc=Path('/proc')):
-    if not gate.exists():
+    if not gate.exists() and not gate.is_symlink():
         return
     previous = validate_gate(gate, expected_uid)
     if not same_transaction(previous, owner) and previous_transaction_alive(previous, proc):

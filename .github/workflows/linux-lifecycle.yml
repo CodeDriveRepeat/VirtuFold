@@ -10,8 +10,12 @@ concurrency:
   cancel-in-progress: true
 jobs:
   linux-package-lifecycle:
-    name: Ubuntu 24.04 install upgrade rollback (no host reboot)
+    name: Ubuntu 24.04 native lifecycle (${{ matrix.baseline }}, no reboot)
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        baseline: [same-source, released]
     timeout-minutes: 90
     defaults:
       run:
@@ -46,6 +50,7 @@ jobs:
           npm run build:provider
           bash packaging/linux.sh
       - name: Prepare explicitly same-source lower-version Debian fixture
+        if: matrix.baseline == 'same-source'
         run: |
           set -euo pipefail
           candidate=$(find "$PWD/installers" -name '*.deb' -type f | head -1)
@@ -75,21 +80,47 @@ jobs:
           dpkg-deb --root-owner-group -Zgzip -z6 --build "$stage" "$baseline"
           for script in preinst prerm postinst postrm; do sh -n "$stage/DEBIAN/$script"; done
           echo "QUALIFICATION_BASELINE=$baseline" >> "$GITHUB_ENV"
+          echo "QUALIFICATION_BASELINE_SHA256=$(sha256sum "$baseline" | cut -d' ' -f1)" >> "$GITHUB_ENV"
+          echo "QUALIFICATION_CANDIDATE=$candidate" >> "$GITHUB_ENV"
+      - name: Download pinned published Linux baseline for compatibility only
+        if: matrix.baseline == 'released'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          candidate=$(find "$PWD/installers" -name '*.deb' -type f | head -1)
+          test -n "$candidate"
+          mkdir -p "$RUNNER_TEMP/released-baseline"
+          gh release download 'v0.3.8-beta.3+installers.1' --repo CodeDriveRepeat/VirtuFold \
+            --pattern 'virtufold_0.3.8-beta.3_amd64.deb' --dir "$RUNNER_TEMP/released-baseline"
+          baseline="$RUNNER_TEMP/released-baseline/virtufold_0.3.8-beta.3_amd64.deb"
+          expected=da70b37dfa0814c9035b7372f607d57b052a4058e50713dc4a43ed6a1e586ef2
+          test "$(sha256sum "$baseline" | cut -d' ' -f1)" = "$expected"
+          echo "QUALIFICATION_BASELINE=$baseline" >> "$GITHUB_ENV"
+          echo "QUALIFICATION_BASELINE_SHA256=$expected" >> "$GITHUB_ENV"
           echo "QUALIFICATION_CANDIDATE=$candidate" >> "$GITHUB_ENV"
       - name: Real native install upgrade downgrade and managed rollback
         run: |
+          sudo -n /usr/bin/apt-get update
           mkdir -p test-evidence/linux-lifecycle
+          set +e
           node ../../native/tests/linux-package-lifecycle.mjs \
             --baseline "$QUALIFICATION_BASELINE" \
             --candidate "$QUALIFICATION_CANDIDATE" \
+            --baseline-kind '${{ matrix.baseline }}' \
+            --expected-baseline-sha256 "$QUALIFICATION_BASELINE_SHA256" \
             --source-sha "$QUALIFICATION_SOURCE" \
             --evidence "$PWD/test-evidence/linux-lifecycle" \
             > test-evidence/linux-lifecycle/run.log 2>&1
+          status=$?
+          set -e
+          tail -n 160 test-evidence/linux-lifecycle/run.log
+          exit "$status"
       - name: Upload scoped lifecycle evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: VirtuFold-linux-package-lifecycle-${{ env.QUALIFICATION_SOURCE }}
+          name: VirtuFold-linux-package-lifecycle-${{ matrix.baseline }}-${{ env.QUALIFICATION_SOURCE }}
           path: |
             apps/desktop/test-evidence/linux-lifecycle/result.json
             apps/desktop/test-evidence/linux-lifecycle/run.log
