@@ -11,6 +11,10 @@ publisher verification using the final signed bundle.
 Retain command output, machine identity, installer and update-manifest digests,
 start/end times, and a JSON result for each test host. A failed or unavailable
 check remains a release blocker; a skipped check does not count as a pass.
+Test upgrades from a previously published package with representative saved
+guests. A lower package-version fixture built from the candidate source tests
+package-manager mechanics, but does not establish compatibility with an older
+released application's data and startup behavior.
 
 | Gate | Required observation |
 | --- | --- |
