@@ -122,6 +122,7 @@ jobs:
         with:
           name: VirtuFold-linux-package-lifecycle-${{ matrix.baseline }}-${{ env.QUALIFICATION_SOURCE }}
           path: |
+            apps/desktop/installers/**
             apps/desktop/test-evidence/linux-lifecycle/result.json
             apps/desktop/test-evidence/linux-lifecycle/run.log
           if-no-files-found: warn
