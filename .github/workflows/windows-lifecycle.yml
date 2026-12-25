@@ -1,0 +1,69 @@
+name: Native Windows installer and rollback qualification
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['apps/desktop/**', 'native/tests/windows-*', '.github/workflows/windows-lifecycle.yml']
+permissions:
+  contents: read
+concurrency:
+  group: windows-native-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows-native:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - name: Extract exact qualification source
+        shell: bash
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE" =~ ^([a-f0-9]{40}|[a-f0-9]{64})$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$SOURCE" > source.tar.gz
+          sha256sum source.tar.gz > source-archive.sha256
+          tar -xzf source.tar.gz --strip-components=1
+          rm source.tar.gz
+          echo "QUALIFICATION_SOURCE=$SOURCE" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 26.15.1
+      - name: Parse native helpers and compile installer syntax first
+        run: ../../native/tests/windows-build-candidate.ps1 -Phase syntax
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version: 1.27.5
+          cache-dependency-path: providers/virtufold/go.sum
+      - run: npm ci
+      - run: npm run build
+      - run: npm run build:provider
+      - name: Build exact native candidate with verified runtime and older baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ../../native/tests/windows-build-candidate.ps1 -Phase build
+      - name: Exercise real installers and rollback as a fresh standard user
+        run: |
+          ../../native/tests/windows-standard-user.ps1 -NodePath (Get-Command node).Source -Script ([IO.Path]::GetFullPath('../../native/tests/windows-lifecycle-qualification.mjs')) -ArgumentsJson "$env:WINDOWS_NATIVE_EVIDENCE/arguments.json" -Evidence $env:WINDOWS_NATIVE_EVIDENCE
+      - name: Inspect installed documentation and runtime as a standard user
+        run: |
+          $env:GITHUB_SHA = $env:QUALIFICATION_SOURCE
+          ./tests/inspect-windows-documentation.ps1 -VerifyRuntime
+      - name: Upload native scope and logs without private launch URLs or VM contents
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-native-lifecycle-${{ env.QUALIFICATION_SOURCE }}
+          path: |
+            apps/desktop/test-evidence/windows-native-*/result.json
+            apps/desktop/test-evidence/windows-native-*/standard-user.json
+            apps/desktop/test-evidence/windows-native-*/*.log
+            apps/desktop/test-evidence/windows-documentation-*/packaged-documentation.json
+            apps/desktop/test-evidence/windows-documentation-*/standard-user.json
+            apps/desktop/test-evidence/windows-documentation-*/*.log
+            source-archive.sha256
+          if-no-files-found: warn

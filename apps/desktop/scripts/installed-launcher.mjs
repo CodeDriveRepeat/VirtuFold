@@ -7,6 +7,7 @@ import {once} from 'node:events';
 import {installedApplication,rollbackApplication,checkApplicationHealth} from './update-management.mjs';
 import {selectedBackend} from './backend.mjs';
 import {reportStartupError} from './startup-error.mjs';
+import {assertInstallerLaunchAllowed} from './windows-installer-state.mjs';
 import {assertPackageMaintenanceIdle} from './package-maintenance.mjs';
 const base=fileURLToPath(new URL('../',import.meta.url));
 async function launch(root){
@@ -15,6 +16,7 @@ async function launch(root){
  return (await once(child,'close'))[0]??1;
 }
 try{
+ if(process.platform==='win32')await assertInstallerLaunchAllowed(base);
  await assertPackageMaintenanceIdle();
  const rollback=()=>rollbackApplication({base,checkHealth:root=>checkApplicationHealth(root,{backend:selectedBackend()})});
  let active;

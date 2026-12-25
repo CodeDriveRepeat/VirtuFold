@@ -8,10 +8,26 @@ ArchitecturesAllowed=x64compatible
 OutputDir={#OutputDir}
 OutputBaseFilename=VirtuFold-{#AppVersion}-Windows-x64
 Compression=lzma2/fast
+CloseApplications=no
+RestartApplications=no
+UninstallLogMode=new
+ExtraDiskSpaceRequired={#PayloadBytes}
 [Files]
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 Source: "ensure-rdp.ps1"; Flags: dontcopy
 Source: "ensure-ssh.ps1"; Flags: dontcopy
+Source: "{#StageDir}\node.exe"; Flags: dontcopy
+Source: "{#StageDir}\scripts\owned-lock.mjs"; Flags: dontcopy
+Source: "{#StageDir}\scripts\session.mjs"; Flags: dontcopy
+Source: "{#StageDir}\scripts\capabilities.mjs"; Flags: dontcopy
+Source: "{#StageDir}\scripts\capabilities.json"; Flags: dontcopy
+Source: "{#StageDir}\scripts\update-quiescence.mjs"; Flags: dontcopy
+Source: "{#StageDir}\scripts\package-maintenance.mjs"; Flags: dontcopy
+Source: "{#StageDir}\scripts\update-manifest.mjs"; Flags: dontcopy
+Source: "{#StageDir}\scripts\windows-installer-state.mjs"; Flags: dontcopy
+Source: "{#StageDir}\scripts\windows-installer-worker.mjs"; Flags: dontcopy
+Source: "{#StageDir}\scripts\windows-installer-guard.ps1"; Flags: dontcopy
+Source: "{#StageDir}\scripts\windows-installer-controller.ps1"; Flags: dontcopy
 [Tasks]
 Name: "login"; Description: "Open VirtuFold when I sign in"; Flags: unchecked
 Name: "ssh"; Description: "Enable remote viewing: install/start Windows OpenSSH Server (administrator approval; Private/Domain local subnet)"; Flags: unchecked
@@ -22,6 +38,57 @@ Name: "{userstartup}\VirtuFold"; Filename: "{app}\node.exe"; Parameters: """{app
 [Code]
 var
   SshInformation: TOutputMsgWizardPage;
+  PayloadPrepared, PayloadCommitted, UninstallPrepared: Boolean;
+  HelperState: String;
+
+function CurrentSetupProcessId: LongWord;
+  external 'GetCurrentProcessId@kernel32.dll stdcall';
+
+procedure StageHelperFile(Name: String; Installed: Boolean);
+begin
+  if Installed then
+  begin
+    if not FileCopy(ExpandConstant('{app}\scripts\') + Name, ExpandConstant('{tmp}\') + Name, False) then
+      RaiseException('Cannot copy the installed maintenance helper. Repair VirtuFold before uninstalling.');
+  end
+  else ExtractTemporaryFile(Name);
+end;
+
+procedure StageHelpers(Installed: Boolean);
+begin
+  if Installed then
+  begin
+    if not FileCopy(ExpandConstant('{app}\node.exe'), ExpandConstant('{tmp}\node.exe'), False) then
+      RaiseException('Cannot stage a neutral Node runtime for uninstall.');
+  end
+  else ExtractTemporaryFile('node.exe');
+  StageHelperFile('owned-lock.mjs', Installed);
+  StageHelperFile('session.mjs', Installed);
+  StageHelperFile('capabilities.mjs', Installed);
+  StageHelperFile('capabilities.json', Installed);
+  StageHelperFile('update-quiescence.mjs', Installed);
+  StageHelperFile('package-maintenance.mjs', Installed);
+  StageHelperFile('update-manifest.mjs', Installed);
+  StageHelperFile('windows-installer-state.mjs', Installed);
+  StageHelperFile('windows-installer-worker.mjs', Installed);
+  StageHelperFile('windows-installer-guard.ps1', Installed);
+  StageHelperFile('windows-installer-controller.ps1', Installed);
+  HelperState := ExpandConstant('{tmp}\virtufold-maintenance.json');
+end;
+
+function Maintenance(Action: String): Boolean;
+var Parameters: String; ExitCode: Integer; Message: AnsiString;
+begin
+  Parameters := '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + ExpandConstant('{tmp}\windows-installer-controller.ps1') +
+    '" -Action ' + Action + ' -AppRoot "' + ExpandConstant('{app}') + '" -DataHome "' + ExpandConstant('{userprofile}') +
+    '" -InstallerPid ' + IntToStr(CurrentSetupProcessId) + ' -StateFile "' + HelperState +
+    '" -ExpectedManifestSha256 {#UpdateManifestSha256} -PayloadBytes {#PayloadBytes}';
+  Result := Exec(ExpandConstant('{sysnative}\WindowsPowerShell\v1.0\powershell.exe'), Parameters, ExpandConstant('{tmp}'), SW_HIDE, ewWaitUntilTerminated, ExitCode) and (ExitCode = 0);
+  if not Result then
+  begin
+    if LoadStringFromFile(HelperState + '.message', Message) then Log(String(Message));
+  end;
+end;
 
 procedure InitializeWizard;
 begin
@@ -38,7 +105,7 @@ begin
   Result := (PageID = SshInformation.ID) and not WizardIsTaskSelected('ssh');
 end;
 
-function PrepareToInstall(var NeedsRestart: Boolean): String;
+function PreparePrerequisites(var NeedsRestart: Boolean): String;
 var
   PowerShellPath, ClientPath, Parameters: String;
   ExitCode: Integer;
@@ -79,4 +146,47 @@ begin
     NeedsRestart := True
   else if (ExitCode <> 0) or not FileExists(ClientPath) then
     Result := 'Remote Desktop Connection could not be installed. Check the Microsoft download connection and the file %TEMP%\VirtuFold-RdpPrerequisite.log, then rerun setup.';
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Result := PreparePrerequisites(NeedsRestart);
+  if Result <> '' then Exit;
+  if not PayloadPrepared then
+  begin
+    StageHelpers(False);
+    if not Maintenance('Prepare') then
+    begin
+      Result := 'Safe installation preparation failed. Shut down all VMs, quit VirtuFold, check free disk space and rerun setup without elevation. No prior application payload is deleted. See the setup log for details.';
+      Exit;
+    end;
+    PayloadPrepared := True;
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+  begin
+    if not Maintenance('Commit') then RaiseException('The installed payload did not pass integrity validation. Setup will restore the retained previous application.');
+    PayloadCommitted := True;
+  end;
+end;
+
+procedure DeinitializeSetup;
+begin
+  if PayloadPrepared and not PayloadCommitted then Maintenance('Rollback');
+end;
+
+function InitializeUninstall: Boolean;
+begin
+  StageHelpers(True);
+  Result := Maintenance('UninstallPrepare');
+  UninstallPrepared := Result;
+  if not Result then MsgBox('Shut down all VMs and quit every VirtuFold manager before uninstalling. Unresolved ownership is preserved; no guest is killed.', mbError, MB_OK);
+end;
+
+procedure DeinitializeUninstall;
+begin
+  if UninstallPrepared then Maintenance('Release');
 end;
