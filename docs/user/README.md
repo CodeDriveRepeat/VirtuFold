@@ -17,3 +17,5 @@ Installed guides are available at `/opt/virtufold/help` on Linux, `<installation
 Terminal and OpenTofu: each guide includes the terminal workflow and the complete two-VM lab with OS setup, networking and readiness checks. [Runnable VM and networking samples](examples/README.md) are bundled with the local VirtuFold provider mirror. OpenTofu is bundled. New two-VM workspaces automatically pin the latest supported Ubuntu LTS for verified download on apply.
 
 Version **0.3.8-beta.3** adds dashboard capacity budgets and configurable host reserves. Read [host capacity and minimum reserve](host-reserve.md) before allocating VMs; defaults are 2048 MiB RAM, 0 logical CPUs and 5 GiB disk. Capacity is checked before allocation and startup. Leave extra headroom for other applications while guests run.
+
+Read [reopening, quitting and recovering the manager](runtime-recovery.md) for desktop relaunch, host-restart recovery and Linux shared-network access behavior.

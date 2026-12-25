@@ -3,21 +3,32 @@
 import {createServer} from 'node:net';
 import {once} from 'node:events';
 import {randomBytes,randomUUID} from 'node:crypto';
-import {writeFile,unlink,rmdir} from 'node:fs/promises';
+import {writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {line,sign,verify} from './session.mjs';
 import {startGateway} from './network-gateway.mjs';
 import {windowsBridgeStatus} from './windows-bridge.mjs';
+import {localPeer} from './local-peer.mjs';
+import {adoptOwnedLock,releaseOwnedLock} from './owned-lock.mjs';
 
-process.once('message',async({dir,id,generation,binary,args})=>{
- let gateway;const network=args?.[0];
- const peers=new Set(),lock=path.join(dir,'running.lock');
- const file=path.join(lock,'session.json');
- const session={id,generation,secret:randomBytes(32).toString('hex')};
- const data=createServer(socket=>{
-  if(peers.size>=64){socket.destroy();return;}
+export function createNetworkDataServer({platform=process.platform,peerOwner=localPeer}={}){
+ const peers=new Set(),connections=new Set();
+ let closing=false;
+ const server=createServer(async socket=>{
+  socket.on('error',()=>socket.destroy());
+  if(closing||connections.size>=64){socket.destroy();return;}
+  connections.add(socket);
+  socket.on('close',()=>{connections.delete(socket);peers.delete(socket);});
+  // QEMU speaks raw Ethernet framing, so validate its Linux socket owner before
+  // reading or relaying any bytes. Loopback alone does not isolate local users.
+  socket.pause();
+  socket.setTimeout(3000,()=>socket.destroy());
+  try{
+   if(platform==='linux'&&!(await peerOwner(socket))){socket.destroy();return;}
+  }catch{socket.destroy();return;}
+  if(closing||socket.destroyed)return;
+  socket.setTimeout(0);
   peers.add(socket);let buffer=Buffer.alloc(0);
-  socket.on('error',()=>socket.destroy());socket.on('close',()=>peers.delete(socket));
   socket.on('data',chunk=>{
    buffer=Buffer.concat([buffer,chunk]);
    while(buffer.length>=4){
@@ -33,7 +44,17 @@ process.once('message',async({dir,id,generation,binary,args})=>{
    }
    if(buffer.length>65540)socket.destroy();
   });
+  socket.resume();
  });
+ return {server,disconnect(){closing=true;for(const socket of connections)socket.destroy();}};
+}
+
+process.once('message',async({dir,id,generation,binary,args,lockToken})=>{
+ let gateway;const network=args?.[0];
+ const lock=path.join(dir,'running.lock');
+ const file=path.join(lock,'session.json');
+ const session={id,generation,secret:randomBytes(32).toString('hex')};
+ const {server:data,disconnect}=createNetworkDataServer();
  const control=createServer(async socket=>{
   socket.on('error',()=>socket.destroy());socket.setEncoding('utf8');socket.setTimeout(3000,()=>socket.destroy());
   try{
@@ -43,15 +64,16 @@ process.once('message',async({dir,id,generation,binary,args})=>{
    if(action==='status'){const error=gateway?.error();result={state:error?'error':'running',dataPort:session.dataPort,...(network?.mode==='bridged'?{bridgeAdapterId:network.bridgeAdapterId}:{}),...(error?{error}:{})};}
    else if(action==='shutdown'){
     await gateway?.stop();
-    for(const peer of peers)peer.destroy();
+    disconnect();
     await new Promise(resolve=>data.close(resolve));control.close();
-    await unlink(file);await rmdir(lock);result={accepted:true};
+    await releaseOwnedLock(lock,lockToken);result={accepted:true};
    }else result={outcome:'unsupported',error:'Unavailable network action'};
    socket.end(JSON.stringify({result,proof:sign(session,'result',nonce,request,result)})+'\n');
   }catch{socket.destroy();}
  });
  control.maxConnections=16;
  try{
+  await adoptOwnedLock(lock,lockToken);
   data.listen(0,'127.0.0.1');await once(data,'listening');session.dataPort=data.address().port;
   if(network?.mode==='bridged'){
    const bridge=await windowsBridgeStatus(binary),adapter=bridge.adapters.find(item=>item.id===network.bridgeAdapterId&&item.available);
@@ -63,8 +85,8 @@ process.once('message',async({dir,id,generation,binary,args})=>{
   process.send?.({ready:true});
  }catch(error){
   await gateway?.abort();
-  for(const peer of peers)peer.destroy();
-  data.close();control.close();await unlink(file).catch(()=>{});await rmdir(lock).catch(()=>{});
+  disconnect();
+  data.close();control.close();await releaseOwnedLock(lock,lockToken).catch(()=>{});
   process.send?.({error:error.message});
  }
 });

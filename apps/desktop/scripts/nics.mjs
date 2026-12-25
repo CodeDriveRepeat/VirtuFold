@@ -1,4 +1,5 @@
-import {readFile,writeFile,rename,mkdir,rmdir} from 'node:fs/promises';
+import {readFile,writeFile,rename} from 'node:fs/promises';
+import {acquireOwnedLock,releaseOwnedLock} from './owned-lock.mjs';
 import {randomUUID} from 'node:crypto';
 import path from 'node:path';
 import {validateHardware,macFor} from './hardware.mjs';
@@ -8,8 +9,8 @@ const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 const hardware=nic=>({version:1,controller:'virtio',display:'VGA',bootOrder:'c',nics:[nic]});
 export async function withNicRegistry(home,operation){
  const lock=path.join(home,'.nics.lock');
- await mkdir(lock).catch(error=>{if(error.code==='EEXIST')throw operationError('conflict','Another manager is changing network interfaces. Retry after it completes; do not remove an unresolved lock.');throw error;});
- try{return await operation();}finally{await rmdir(lock);}
+ const lease=await acquireOwnedLock(lock).catch(error=>{if(error.code==='EEXIST')throw operationError('conflict','Another manager is changing network interfaces, or lock ownership cannot be verified. Retry after it completes; preserve unresolved locks.');throw error;});
+ try{return await operation();}finally{await releaseOwnedLock(lock,lease.token);}
 }
 export async function readNics(home){
  let registry;try{registry=JSON.parse(await readFile(path.join(home,'nics.json'),'utf8'));}catch(error){if(error.code==='ENOENT')return [];throw error;}

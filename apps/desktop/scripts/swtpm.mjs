@@ -1,6 +1,7 @@
 // Standard libtpms/swtpm integration. State is manufactured only at explicit creation.
 import {stat,lstat,mkdir,mkdtemp,readFile,writeFile,rename,readdir,unlink,rmdir} from 'node:fs/promises';
 import {spawn,execFile} from 'node:child_process';
+import {acquireOwnedLock,releaseOwnedLock,recoverOwnedLock} from './owned-lock.mjs';
 import {promisify} from 'node:util';
 import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
@@ -45,10 +46,10 @@ export async function provisionSwtpm(dir,id,status,run=promisify(execFile)){
 }
 export async function startSwtpm(dir,id,runtime,binary){
  await checkSwtpmState(dir,id);const status=await swtpmStatus(runtime,binary);if(!status.available)throw Error(status.reason);
- const lock=path.join(dir,'tpm-state','.active');await mkdir(lock,{mode:0o700});
+ const lock=path.join(dir,'tpm-state','.active');const lease=await acquireOwnedLock(lock,'worker');
  let temporary,child,closed;let errorText='';let released=false;
  const close=async()=>{if(released)return;released=true;if(child&&child.exitCode===null&&child.signalCode===null){child.kill();const timer=setTimeout(()=>child.kill('SIGKILL'),5000);try{await closed;}finally{clearTimeout(timer);}}
-  if(temporary){await unlink(path.join(temporary,'control.sock')).catch(e=>{if(e.code!=='ENOENT')throw e;});await rmdir(temporary);}await rmdir(lock);};
+  if(temporary){await unlink(path.join(temporary,'control.sock')).catch(e=>{if(e.code!=='ENOENT')throw e;});await rmdir(temporary);}await releaseOwnedLock(lock,lease.token);};
  try{
   // Private short socket path also works within macOS's Unix socket length limit.
   temporary=await mkdtemp('/tmp/vf-tpm-');const socket=path.join(temporary,'control.sock');
@@ -62,7 +63,7 @@ export async function startSwtpm(dir,id,runtime,binary){
 export async function removeSwtpm(dir,id){
  const record=JSON.parse(await readFile(path.join(dir,'tpm.json'),'utf8'));
  if(!validId(id)||record.owner!==id||record.version!==1||record.backend!=='swtpm')throw Error('TPM ownership mismatch; deletion blocked.');
- const state=path.join(dir,'tpm-state'),directory=await lstat(state).catch(()=>null);
+ const state=path.join(dir,'tpm-state');await recoverOwnedLock(path.join(state,'.active'));const directory=await lstat(state).catch(()=>null);
  if(directory){
   if(!directory.isDirectory()||directory.isSymbolicLink())throw Error('TPM directory identity changed.');
   const names=await readdir(state);

@@ -2,13 +2,14 @@ import {fork} from 'node:child_process';
 import {operationError} from './capabilities.mjs';
 import {createHmac,randomUUID,timingSafeEqual} from 'node:crypto';
 import {once} from 'node:events';
-import {mkdir,readFile,rmdir} from 'node:fs/promises';
+import {readFile} from 'node:fs/promises';
+import {acquireOwnedLock,releaseOwnedLock} from './owned-lock.mjs';
 import {connect} from 'node:net';
 import path from 'node:path';
 
 export async function launchSupervisor(dir,id,binary,args,worker='./supervisor.mjs',environment){
  const lock=path.join(dir,'running.lock');
- await mkdir(lock,{mode:0o700});
+ const lease=await acquireOwnedLock(lock,'worker');
  let supervisor;
  try{
   supervisor=fork(new URL(worker,import.meta.url),[],{
@@ -16,7 +17,7 @@ export async function launchSupervisor(dir,id,binary,args,worker='./supervisor.m
   });
   await once(supervisor,'spawn');
  }catch(error){
-  await rmdir(lock);
+  await releaseOwnedLock(lock,lease.token);
   throw error;
  }
  supervisor.unref();
@@ -27,7 +28,7 @@ export async function launchSupervisor(dir,id,binary,args,worker='./supervisor.m
    supervisor.once('message',message=>{clearTimeout(timer);resolve(message)});
    supervisor.once('disconnect',()=>{clearTimeout(timer);reject(Error('Supervisor disconnected during startup'))});
    supervisor.on('error',error=>{clearTimeout(timer);reject(error)});
-   supervisor.send({dir,id,binary,args,generation:randomUUID()});
+   supervisor.send({dir,id,binary,args,generation:randomUUID(),lockToken:lease.token});
   });
   if(result.error)throw Error(result.error);
  }finally{

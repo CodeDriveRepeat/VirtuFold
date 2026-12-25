@@ -1,5 +1,6 @@
 import {launchSupervisor,contact} from './session.mjs';
-import {readFile,writeFile,rename,mkdir,rmdir} from 'node:fs/promises';
+import {readFile,writeFile,rename,mkdir} from 'node:fs/promises';
+import {acquireOwnedLock,releaseOwnedLock,recoverOwnedLock} from './owned-lock.mjs';
 import {randomUUID} from 'node:crypto';
 import path from 'node:path';
 import {operationError} from './capabilities.mjs';
@@ -40,7 +41,7 @@ export async function readNetworks(home){
 export async function changeNetwork(home,action,data,machines,{bridgeAdapters=[]}={}){
  if(action==='remove-network'&&typeof data.id==='string')data={...data,id:data.id.replace(/^shared:/,'')};
  const lock=path.join(home,'.networks.lock');
- await mkdir(lock).catch(error=>{if(error.code==='EEXIST')throw operationError('conflict','Another manager is editing shared networks. Retry after it completes.');throw error;});
+ const lease=await acquireOwnedLock(lock).catch(error=>{if(error.code==='EEXIST')throw operationError('conflict','Another manager is editing shared networks, or lock ownership cannot be verified. Retry after it completes.');throw error;});
  try{
   let rows=await readNetworks(home);
   const vnets=await readVNets(home);
@@ -82,12 +83,13 @@ export async function changeNetwork(home,action,data,machines,{bridgeAdapters=[]
    if(!rows.some(n=>n.id===data.id))throw Error('Unknown shared network');
    if(machines.some(m=>m.state==='unknown'||m.hardware?.nics.some(n=>n.network==='shared:'+data.id)))throw operationError('conflict','Detach this network from all VMs first. Unknown VM profiles also block removal.');
    const dir=path.join(home,'networks',data.id);
+   await recoverOwnedLock(path.join(dir,'running.lock'));
    await contact(dir,data.id,'shutdown').catch(error=>{if(error.code!=='ENOENT')throw error;});
    rows=rows.filter(n=>n.id!==data.id);
   }
   await save(home,'networks',rows);
   return {accepted:true,...(['network','subnet'].includes(action)?{id:rows.at(-1).id}:{})};
- }finally{await rmdir(lock);}
+ }finally{await releaseOwnedLock(lock,lease.token);}
 }
 export function resolveNetworks(hardware,networks){
  const resolved={};

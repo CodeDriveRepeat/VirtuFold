@@ -146,6 +146,7 @@ function App() {
   const [pendingVMs,setPendingVMs]=useState<string[]>([]);
   const [inventoryError,setInventoryError]=useState('');
   const [refreshing,setRefreshing]=useState(true);
+  const [quitting,setQuitting]=useState(false),[managerStopped,setManagerStopped]=useState(false);
   function changeTheme(t: Theme) {
     localStorage.setItem("virtufold-preview-theme", t);
     setTheme(t);
@@ -170,10 +171,23 @@ function App() {
     }
   }
   React.useEffect(() => {
+    if(managerStopped)return;
     void refresh();
     if(page!=="Lab Overview")return;
     const timer=setInterval(()=>void refresh(),10000);return()=>clearInterval(timer);
-  }, [page]);
+  }, [page,managerStopped]);
+  async function quitManager(){
+    if(quitting||vmWorkflowBusy||!confirm('Quit the VirtuFold manager? Console connections and host terminals will close, and terminal commands may be interrupted. Running VMs will keep running. Shut down VMs separately before updating or uninstalling.'))return;
+    setQuitting(true);
+    try{
+      const session=await apiFetch('/api/session');const {token}=await session.json();
+      if(!session.ok)throw Error('Could not authorize manager shutdown.');
+      const response=await apiFetch('/api/application/quit',{method:'POST',headers:{'X-VirtuFold-Token':token}});
+      if(!response.ok)throw Error((await response.json()).error||'Could not quit the manager.');
+      setManagerStopped(true);setShellOpen(false);
+    }catch(error){setError(error instanceof Error?error.message:String(error));}
+    finally{setQuitting(false);}
+  }
   async function run(action: string, data: object) {
     const vm=action.startsWith("vms/")?action.split("/")[1]:null;
     if(vm){if(pendingVMs.includes(vm))return;setPendingVMs(previous=>[...previous,vm]);}
@@ -213,6 +227,7 @@ function App() {
   const volumes = host.volumes.filter(
     (v) => v.name.toLowerCase().endsWith(".iso") === (page === "Images"),
   );
+  if(managerStopped)return <div className={"app theme-"+theme}><main className="content"><h1>VirtuFold manager stopped</h1><p role="status">You can close this tab. Running VMs continue in the background.</p><p>Reopen VirtuFold from its application shortcut to manage them again. Shut down VMs before updating or uninstalling.</p></main></div>;
   return (
     <div className={"app theme-" + theme}>
       <a className="skip-link" href="#workspace">Skip to workspace</a>
@@ -479,6 +494,9 @@ function App() {
                     </button>
                   ))}
                 </div>
+                <h2>Application</h2>
+                <p>Quit the manager to close its consoles and host terminals. Running VMs continue in the background; shut them down before updating or uninstalling.</p>
+                <button disabled={quitting||vmWorkflowBusy} onClick={()=>void quitManager()}>{quitting?'Quitting…':'Quit VirtuFold manager'}</button>
               </section>
             )}
           </fieldset>

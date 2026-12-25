@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import os from 'node:os';
 import {syncBuiltinESMExports} from 'node:module';
 import path from 'node:path';
+import {acquireOwnedLock} from '../scripts/owned-lock.mjs';
 import {mkdtemp, mkdir, writeFile, rm, rmdir, readFile} from 'node:fs/promises';
 
 test('a surviving QEMU lock protects its disk and media after manager restart',async t=>{
@@ -32,6 +33,13 @@ test('a surviving QEMU lock protects its disk and media after manager restart',a
  await rmdir(lock);
  await direct('eject',id);
  assert.equal((await direct('list'))[0].media,false);
+ if(['linux','win32'].includes(process.platform)){
+  const lease=await acquireOwnedLock(lock,'worker');
+  await writeFile(path.join(lock,'owner.json'),JSON.stringify({...lease,boot:lease.boot.startsWith('linux:')?'linux:00000000-0000-0000-0000-000000000000':'win32:00000000-0000-0000-0000-000000000000'}));
+  assert.equal((await direct('list'))[0].state,'shut off','verified old-boot ownership reconciles during inventory');
+  assert.equal(await readFile(disk,'utf8'),'keep','inventory recovery cannot alter guest storage');
+ }
+
  const broken='22345678-1234-4321-8765-123456789abc';
  const badDir=path.join(path.dirname(dir),broken);
  await mkdir(badDir);
