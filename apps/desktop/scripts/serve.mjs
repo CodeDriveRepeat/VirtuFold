@@ -41,6 +41,10 @@ const updateHealth=process.argv.includes('--update-health');
 let instancePath,releaseManager;
 try{
   if(process.getuid?.()===0)throw Error('Run VirtuFold as your desktop user.');
+  if(process.platform==='win32'){
+    const {assertInstallerLaunchAllowed}=await import('./windows-installer-state.mjs');
+    await assertInstallerLaunchAllowed(process.env.VIRTUFOLD_INSTALLED_BASE||fileURLToPath(new URL('../',import.meta.url)));
+  }
   instancePath=await instanceFile(port);
   if(updateHealth&&(!process.send||!process.argv.includes('--no-open')))throw Error('Update health checks require the updater IPC channel and --no-open.');
   if(!updateHealth&&await contactInstance({file:instancePath,port,backend,action:quitting?'quit':'open'}))process.exit(0);
