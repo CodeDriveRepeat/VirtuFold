@@ -91,3 +91,14 @@ distribution QEMU and TPM processes. Other users may also need to stop their
 guests. While a package transaction holds `/run/virtufold-package-maintenance`,
 new managers and managed updates refuse to start. Let the package manager
 finish or retry its failed transaction; do not delete that marker to bypass it.
+
+On Windows, current installers retain a registered, stopped previous application
+tree in a hidden sibling directory named `.VirtuFold.previous-<UUID>` (using your
+chosen installation directory's name). An interrupted installation is journaled
+outside the application directory; rerun Setup for that same directory to
+recover it. A failed new payload may be retained as `.VirtuFold.failed-<UUID>`.
+Unknown files in these trees are preserved. These retained trees consume disk
+space and are not automatically pruned. They are recovery material: do not run
+an old uninstaller from inside a retained tree. Use the current registered
+uninstaller for normal removal. Application trees are separate from VM backups;
+retain independent guest backups before package maintenance.
