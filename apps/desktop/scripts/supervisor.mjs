@@ -3,7 +3,8 @@ import {openConsole,initializeRemoteConsole} from './console.mjs';
 import {spawn} from 'node:child_process';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {once} from 'node:events';
-import {rmdir,unlink,writeFile} from 'node:fs/promises';
+import {writeFile} from 'node:fs/promises';
+import {adoptOwnedLock,releaseOwnedLock} from './owned-lock.mjs';
 import {createServer} from 'node:net';
 import path from 'node:path';
 import {monitor,forwardedSshPort} from './qmp.mjs';
@@ -11,7 +12,7 @@ import {operationError} from './capabilities.mjs';
 import {line,sign,verify} from './session.mjs';
 import {holdWindowsPower} from './windows-power.mjs';
 
-process.once('message',async ({dir,id,binary,args,generation})=>{
+process.once('message',async ({dir,id,binary,args,generation,lockToken})=>{
  const lock=path.join(dir,'running.lock');
  const file=path.join(lock,'session.json');
  const session={id,generation,secret:randomBytes(32).toString('hex')};
@@ -54,10 +55,10 @@ process.once('message',async ({dir,id,binary,args,generation})=>{
   await tpm?.close();
   await power?.close();
   server.close();
-  await unlink(file);
-  await rmdir(lock);
+  await releaseOwnedLock(lock,lockToken);
  }
  try{
+  await adoptOwnedLock(lock,lockToken);
   server.listen(0,'127.0.0.1');
   await once(server,'listening');
   session.port=server.address().port;
@@ -78,8 +79,7 @@ process.once('message',async ({dir,id,binary,args,generation})=>{
    await tpm?.close();
   await power?.close();
    server.close();
-   if(session.port)await unlink(file).catch(()=>{});
-   await rmdir(lock).catch(()=>{});
+   await releaseOwnedLock(lock,lockToken).catch(()=>{});
   }
  }
  if(process.connected)process.send({error:failure},()=>{});

@@ -11,6 +11,8 @@ import {contracts,requireOperation,failure,failureStatus} from './capabilities.m
 import {direct} from './direct.mjs';
 import {OsLibrary} from './os-library.mjs';
 import {selectedBackend} from './backend.mjs';
+import {instanceFile,contactInstance,publishInstance,removeInstance,instanceRequest} from './app-instance.mjs';
+import {reportStartupError} from './startup-error.mjs';
 const native = selectedBackend()==='direct';
 import { localPeer } from './local-peer.mjs';
 import { persistentVMs } from "./persistent-vms.mjs";
@@ -23,12 +25,21 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
-if (process.getuid?.() === 0) throw Error("Run VirtuFold as your desktop user.");
 const exec = promisify(execFile);
 const root = path.resolve(fileURLToPath(new URL("../dist/", import.meta.url)));
 const port = Number(process.env.VIRTUFOLD_PORT || 1422),
   origin = `http://127.0.0.1:${port}`,
   token = randomBytes(32).toString("hex");
+const backend=native?'direct':'libvirt';
+const quitting=process.argv.includes('--quit');
+let instancePath;
+try{
+  if(process.getuid?.()===0)throw Error('Run VirtuFold as your desktop user.');
+  instancePath=await instanceFile(port);
+  if(await contactInstance({file:instancePath,port,backend,action:quitting?'quit':'open'}))process.exit(0);
+  if(quitting)throw Error('No running VirtuFold manager was found for this account and port.');
+}catch(error){await reportStartupError(error);process.exit(1);}
+let instance;
 async function virsh(...args) {
   if (process.platform !== "linux")
     throw new Error("Live VM control currently requires Linux and libvirt.");
@@ -47,6 +58,13 @@ const osLibrary=new OsLibrary();
 const isoChooser=new IsoChooser();
 const consoles=new RemoteConsoles({origin,ownerKey:token,sshPrerequisite:sshServerPrerequisite(),describe:id=>native?direct('remote-console',id):describeLibvirtConsole(id),connectEndpoint:connectLibvirtConsole});
 const cloudShell=new CloudShell({origin,ownerKey:token});
+const pendingChanges=new Set();
+let quitRequested=false;
+const cannotQuit=()=>pendingChanges.size?'A resource operation is still running. Wait for it to finish before quitting the manager.':'';
+function requestQuit(){
+  const error=cannotQuit();if(error)return error;
+  quitRequested=true;return '';
+}
 const server = http.createServer(async (req, res) => {
   const styleNonce=randomBytes(16).toString('base64');
   res.setHeader('X-Frame-Options','DENY');
@@ -68,13 +86,29 @@ const server = http.createServer(async (req, res) => {
     req.headers["sec-fetch-site"] === "cross-site"
   )
     return json(403, { error: "Local requests only" });
+  const changing=req.url?.startsWith('/api/')&&req.method!=='GET'&&req.url!=='/api/application/quit';
+  if(changing)pendingChanges.add(req);
   try {
+    if(quitRequested||stopping)return json(503,{error:'VirtuFold is stopping. Wait for it to close, then reopen the application.'});
+    if(req.url?.startsWith('/instance/')){
+      if(!instance)return json(503,{error:'The manager is still starting. Retry the launcher.'});
+      const reply=await instanceRequest(req,instance,{open:openBrowser,requestQuit});
+      if(req.url==='/instance/quit'&&reply.status===200)res.once('finish',stop);
+      return json(reply.status,reply.body);
+    }
     if (req.url?.startsWith('/api/')) {
       if ((process.platform==='linux'&&!(await localPeer(req.socket))&&!consoles.viewerAccess(req.url,req.headers['x-virtufold-key']))||(native&&process.platform!=='linux'&&req.headers['x-virtufold-key']!==token&&!consoles.viewerAccess(req.url,req.headers['x-virtufold-key']))) return json(403,{error:native?'Open VirtuFold with a valid launch or viewing link.':'The browser and VirtuFold must use the same Linux account.'});
       if (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin')
         return json(403,{error:'Open VirtuFold directly.'});
       if (req.method !== 'GET' && req.headers.origin !== origin)
         return json(403,{error:'Invalid request origin'});
+    }
+    if(req.url==='/api/application/quit'){
+      if(req.method!=='POST')return json(405,{error:'Unsupported method'});
+      if(req.headers['x-virtufold-token']!==token)return json(403,{error:'Invalid owner session'});
+      const error=requestQuit();if(error)return json(409,{error});
+      res.once('finish',stop);
+      return json(200,{accepted:true});
     }
     if(req.url==='/api/host/reserve'||req.url==='/api/host/preflight'){
       if(req.method!=='POST')return json(405,{error:'Unsupported method'});
@@ -337,11 +371,23 @@ const server = http.createServer(async (req, res) => {
   } catch (error) {
     const result=failure(error);
     json(failureStatus[result.outcome]||500,result);
-  }
+  }finally{if(changing)pendingChanges.delete(req);}
 });
 consoles.attach(server);
 cloudShell.attach(server);
-function stop(){cloudShell.close();consoles.close();server.close();}
+let stopping=false;
+async function stop(){
+  if(stopping)return;stopping=true;
+  // Remove our handoff while we still own the listening port, before another
+  // launcher can publish a replacement descriptor on the same port.
+  if(instance)await removeInstance(instancePath,instance).catch(error=>console.error('Instance cleanup:',error.message));
+  for(const {job} of osLibrary.active.values())osLibrary.cancel(job.id);
+  cloudShell.close();consoles.close();server.close();
+  // Do not terminate detached VM supervisors. The manager's idle HTTP clients
+  // must not prevent an explicit quit or upgrade shutdown from completing.
+  server.closeIdleConnections();
+  const timer=setTimeout(()=>server.closeAllConnections(),1000);timer.unref();
+}
 process.once('SIGTERM',stop);process.once('SIGINT',stop);
 function openBrowser() {
   const url = native ? origin + "/#" + token : origin;
@@ -351,15 +397,24 @@ function openBrowser() {
       : process.platform === "darwin"
         ? ["open", [url]]
         : ["xdg-open", [origin]];
-  exec(bin, args).catch((error) =>
+  return exec(bin, args).catch((error) =>
     console.error("Open", origin, error.message),
   );
 }
-server.on("error", (error) => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
-server.listen(port, "127.0.0.1", () => {
+async function startManager(){try{
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
+  instance=await publishInstance({file:instancePath,port,backend,secret:token});
   console.log(`VirtuFold: ${origin}`);
-  if (!process.argv.includes("--no-open")) openBrowser();
-});
+  if(!process.argv.includes('--no-open'))await openBrowser();
+}catch(error){
+  if(error.code==='EADDRINUSE'){
+    // A concurrent first launch may be between bind and descriptor publication.
+    let handedOff=false;
+    for(let attempt=0;attempt<5&&!handedOff;attempt++){
+      await new Promise(resolve=>setTimeout(resolve,100));
+      handedOff=await contactInstance({file:instancePath,port,backend});
+    }
+    if(!handedOff)throw Error(`Port ${port} is already occupied. No authenticated VirtuFold manager was found for this account. Close the conflicting application or set another VIRTUFOLD_PORT.`);
+  }else{if(server.listening)stop();throw error;}
+}}
+try{await startManager();}catch(error){await reportStartupError(error);process.exitCode=1;}

@@ -1,4 +1,5 @@
 import {requireCapacity} from './host-capacity.mjs';
+import {acquireOwnedLock,releaseOwnedLock} from './owned-lock.mjs';
 import {mkdir,readdir,readFile,writeFile,lstat,cp,rename,rm} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {constants} from 'node:fs';
@@ -34,7 +35,7 @@ export async function directSnapshots(home,row,action,data={},machines=[]){
  if(action==='snapshots')return Promise.all((await readdir(root)).filter(id=>uuid.test(id)).map(read));
  if(row.state!=='shut off'||row.error)throw operationError('conflict','Shut down the VM before changing snapshots.');
  if(row.hardware.externalDisks.length||row.hardware.nics.some(n=>n.resourceId))throw operationError('unsupported','Detach independent disks and NIC resources before snapshot operations; their state is managed separately.');
- await mkdir(path.join(dir,'running.lock')).catch(()=>{throw operationError('conflict','VM is busy or ownership is unresolved.');});
+ let lease=await acquireOwnedLock(path.join(dir,'running.lock')).catch(()=>{throw operationError('conflict','VM is busy or ownership is unresolved.');});
  try{
   if(action==='snapshot-create'){
    if(typeof data.name!=='string'||!data.name.trim()||data.name.length>100)throw Error('Enter a snapshot name of 1–100 characters.');
@@ -52,12 +53,12 @@ export async function directSnapshots(home,row,action,data={},machines=[]){
   const staging=path.join(home,'.restoring-'+randomUUID()),recovery=path.join(home,'.before-restore-'+randomUUID());
   let moved=false,journaled=false;
   try{
-   await copyState(saved,staging,home,machines);await mkdir(path.join(staging,'running.lock'));
+   await copyState(saved,staging,home,machines);const restoredLease=await acquireOwnedLock(path.join(staging,'running.lock'));
    await writeFile(journal,JSON.stringify({version:1,id:row.id,staging,recovery}),{flag:'wx',mode:0o600});journaled=true;
    await rename(dir,recovery);moved=true;
-   try{await rename(staging,dir);}catch(error){await rename(recovery,dir);moved=false;throw error;}
+   try{await rename(staging,dir);lease=restoredLease;}catch(error){await rename(recovery,dir);moved=false;throw error;}
    await rm(recovery,{recursive:true});await rm(journal);journaled=false;return {accepted:true};
   }catch(error){if(moved)throw Error('Restore needs recovery; preserve the journal and any remaining recovery files at '+recovery+'. '+error.message);throw error;}
   finally{if(!moved){await rm(staging,{recursive:true,force:true});if(journaled)await rm(journal);}}
- }finally{await rm(path.join(dir,'running.lock'),{recursive:true,force:true});}
+ }finally{await releaseOwnedLock(path.join(dir,'running.lock'),lease.token);}
 }

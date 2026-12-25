@@ -1,0 +1,46 @@
+name: Runtime recovery and desktop lifecycle
+on:
+  pull_request:
+    paths:
+      - 'apps/desktop/**'
+      - 'native/tests/**'
+      - '.github/workflows/runtime-regressions.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - name: Extract exact runtime source
+        shell: bash
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VIRTUFOLD_RUNTIME_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$VIRTUFOLD_RUNTIME_SOURCE" =~ ^([a-f0-9]{40}|[a-f0-9]{64})$ ]] || { echo 'Exact source SHA required' >&2; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$VIRTUFOLD_RUNTIME_SOURCE" > runtime-source.tar.gz
+          tar -xzf runtime-source.tar.gz --strip-components=1
+          rm runtime-source.tar.gz
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 26.15.1
+      - run: npm ci
+      - run: npm run build
+      - name: Exercise real local processes, ownership recovery and app relaunch
+        run: node --test tests/owned-lock.test.mjs tests/session.test.mjs tests/network-isolation.test.mjs tests/app-instance.test.mjs tests/direct.test.mjs tests/nics.test.mjs tests/networks.test.mjs tests/snapshots.test.mjs tests/security.test.mjs
+      - name: Verify Linux isolation against a separate account
+        if: runner.os == 'Linux'
+        run: sudo "$(command -v node)" --test tests/network-isolation.test.mjs

@@ -18,6 +18,7 @@ import {execFile} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import {promisify} from 'node:util';
 import {launchSupervisor,contact} from './session.mjs';
+import {acquireOwnedLock,releaseOwnedLock,recoverOwnedLock} from './owned-lock.mjs';
 import {probeAccelerators,requireAccelerator} from './accelerators.mjs';
 import {mkdir,readFile,readdir,writeFile,rename,copyFile,unlink,rmdir,open,lstat,rm} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
@@ -63,6 +64,7 @@ async function list(){
    const rdpPort=validateRdpPort(profile.rdpPort??null);
    if(profile.id!==id || typeof accelerator!=='string' || !(modes.includes(network)||/^shared:[0-9a-f-]{36}$/.test(network)) || typeof media!=='boolean' || !Number.isSafeInteger(bytes) || bytes<0)
     throw Error('Invalid VM profile');
+   await recoverOwnedLock(path.join(dir,'running.lock'));
    const locked=await lstat(path.join(dir,'running.lock')).catch(error=>{
     if(error.code!=='ENOENT')throw error;
    });
@@ -151,7 +153,7 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
   const sharedNetworks=await readNetworks(home);
   const vnets=await readVNets(home);
   const statuses=await Promise.all(sharedNetworks.map(async n=>{
-   try{const status=await contact(path.join(home,'networks',n.id),n.id);return {active:status.state==='running',state:status.state==='running'?'Running':status.error||'Gateway unavailable'};}
+   try{await recoverOwnedLock(path.join(home,'networks',n.id,'running.lock'));const status=await contact(path.join(home,'networks',n.id),n.id);return {active:status.state==='running',state:status.state==='running'?'Running':status.error||'Gateway unavailable'};}
    catch(error){return {active:false,state:error.code==='ENOENT'?'Ready on demand':'Ownership unresolved'};}
   }));
   const bridgePrerequisites=await bridgePromise;
@@ -270,7 +272,7 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
  }else if(action==='start')await withNicRegistry(home,async()=>{const current=(await list()).find(vm=>vm.id===id);if(!current||current.state!=='shut off'||current.error)throw operationError('conflict','VM is busy or ownership is unresolved.');await launch(current,dir);});
  else if(action==='configure'||action==='mount'||action==='eject'||action==='remove'){
    const lock=path.join(dir,'running.lock');
-   await mkdir(lock);
+   const lease=await acquireOwnedLock(lock);
    try{
     if(action==='remove')await removeFiles(dir,false);
     else{
@@ -336,7 +338,7 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
    await writeFile(path.join(dir,'machine.tmp'),JSON.stringify(updated));
    await rename(path.join(dir,'machine.tmp'),path.join(dir,'machine.json'));
     }
-   }finally{await rmdir(lock)}
+   }finally{await releaseOwnedLock(lock,lease.token)}
    if(action==='remove')await rmdir(dir);
  }
  else throw Error('Unsupported VM action');
