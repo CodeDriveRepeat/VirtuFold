@@ -53,12 +53,13 @@ export class CloudShell{
   const ticket=randomBytes(32).toString('hex');this.tickets.set(ticket,{cwd,config,environment,expires:Date.now()+30000});
   return {socket:'/api/shell/socket?ticket='+ticket,workspaceId:cwd===this.root?'':path.basename(cwd),workspace:cwd,providerAvailable,tofuAvailable,...(image?{image}: {})};
  }
- attach(server){server.on('upgrade',(req,socket,head)=>{if(new URL(req.url,this.origin).pathname==='/api/shell/socket')void this.upgrade(req,socket,head);});}
+ attach(server){server.on('upgrade',(req,socket,head)=>{void this.upgrade(req,socket,head);});}
  async upgrade(req,socket,head){
-  const deny=()=>{if(!socket.destroyed)socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');};socket.on('error',()=>socket.destroy());
-  const key=new URL(req.url,this.origin).searchParams.get('ticket'),ticket=this.tickets.get(key);this.tickets.delete(key);
-  if(req.headers.origin!==this.origin||req.headers.host!==new URL(this.origin).host||!ticket||ticket.expires<=Date.now()||this.sessions.size>=4)return deny();
+  const deny=()=>{if(!socket.destroyed&&!socket.writableEnded)socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');};socket.on('error',()=>socket.destroy());
   try{
+   const url=new URL(req.url,this.origin);if(url.pathname!=='/api/shell/socket')return;
+   const key=url.searchParams.get('ticket'),ticket=this.tickets.get(key);this.tickets.delete(key);
+   if(req.headers.origin!==this.origin||req.headers.host!==new URL(this.origin).host||!ticket||ticket.expires<=Date.now()||this.sessions.size>=4)return deny();
    const spawn=this.spawn??(await import('node-pty')).spawn;
    this.websockets.handleUpgrade(req,socket,head,ws=>{
     let terminal,timer;const session={ws,kill:()=>terminal?.kill()};this.sessions.add(session);

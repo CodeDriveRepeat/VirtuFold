@@ -47,11 +47,11 @@ export class RemoteConsoles {
  }
  attach(server){server.on('upgrade',(req,socket,head)=>{void this.upgrade(req,socket,head);});}
  async upgrade(req,socket,head){
-  if(new URL(req.url,this.origin).pathname==='/api/shell/socket')return;
   socket.on('error',()=>socket.destroy());
-  const deny=()=>{if(!socket.destroyed)socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');};
+  const deny=()=>{if(!socket.destroyed&&!socket.writableEnded)socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');};
   try{
-   this.prune();const url=new URL(req.url,this.origin),match=url.pathname.match(socketRoute),key=url.searchParams.get('ticket'),ticket=this.tickets.get(key);
+   const url=new URL(req.url,this.origin);if(url.pathname==='/api/shell/socket')return;
+   this.prune();const match=url.pathname.match(socketRoute),key=url.searchParams.get('ticket'),ticket=this.tickets.get(key);
    if(req.headers.origin!==this.origin||req.headers.host!==new URL(this.origin).host||!match||!ticket||ticket.id!==match[1]||this.connections.size>=16)return deny();
    this.tickets.delete(key);
    const share=ticket.shareKey?this.shares.get(ticket.shareKey):undefined;
