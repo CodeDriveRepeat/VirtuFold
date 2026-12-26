@@ -1,3 +1,5 @@
+import {directExport} from './direct-export.mjs';
+import {cloneStoppedVm,growStoppedVm,recoverDiskGrowth,diskGrowthJournal,lifecycleProfile} from './vm-lifecycle.mjs';
 import {hostCapacity,requireCapacity} from './host-capacity.mjs';
 import {cloudImage,copyCloudImage} from './cloud-images.mjs';
 import {cloudConfig,provisionSeed,waitForGuest} from './cloud-provisioning.mjs';
@@ -49,6 +51,11 @@ async function list(){
   try{
    if(existsSync(path.join(home,'.restore-'+id+'.json')))throw Error('Interrupted snapshot restore requires recovery');
    if(!(await lstat(dir)).isDirectory())throw Error('Expected a VM directory');
+   if(existsSync(path.join(dir,diskGrowthJournal))){
+    await recoverOwnedLock(path.join(dir,'running.lock'));
+    const recoveryLease=await acquireOwnedLock(path.join(dir,'running.lock'));
+    try{await recoverDiskGrowth({directory:dir,binary:binary('qemu-img')});}finally{await releaseOwnedLock(path.join(dir,'running.lock'),recoveryLease.token);}
+   }
    const profile=JSON.parse(await readFile(path.join(dir,'machine.json'),'utf8'));
    const {name,cpu,ram,size,network,media,bytes,accelerator='tcg'}=profile;
    const hardware=validateHardware(hardwareFor(profile));
@@ -102,6 +109,7 @@ async function launch(row,dir){
  await launchSupervisor(dir,row.id,qemu,args,undefined,await runtimeEnvironment(qemu));
 }
 export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=cachedWindowsBridgeStatus){
+ if(action==='export-disk')return directExport(home,id,data,{list,qemuImg:binary('qemu-img')});
  requireOperation(contracts.direct,['inventory','network','remove-network','vnet','remove-vnet','subnet','remove-subnet','disk','attach','detach','remove-disk','nic','update-nic','remove-nic','attach-nic','detach-nic'].includes(action)?'host':'vm',action);
  const rows=await list();
  if(action==='backup-create'||action==='backup-restore')return directBackups(home,action,id,data,{list,qemuImg:binary('qemu-img')});
@@ -251,6 +259,25 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
  if(!row)throw Error('Unknown machine');
  const dir=path.join(home,id);
  if(row.error)throw operationError('conflict',row.error);
+ if(action==='clone'||action==='resize')return withNicRegistry(home,async()=>{
+  const current=(await list()).find(vm=>vm.id===id);lifecycleProfile(current,{clone:action==='clone',generalized:data.generalized});
+  const lease=await acquireOwnedLock(path.join(dir,'running.lock'));
+  try{
+   const machines=await list();
+   // The lease makes the selected row appear owned/busy; capacity uses its verified stopped profile.
+   const capacityRows=machines.map(vm=>vm.id===id?current:vm);
+   if(action==='clone'){
+    validate({...current,name:data.name,guestProfile:'linux-bios'});
+    if(current.name===data.name||machines.some(vm=>vm.name===data.name))throw operationError('conflict','Use a unique VM name.');
+    await requireCapacity({storagePath:home,machines:capacityRows},{cpu:current.cpu,ram:current.ram,size:current.size});
+    return cloneStoppedVm({home,row:current,name:data.name,generalized:data.generalized,binary:binary('qemu-img')});
+   }
+   if(!Number.isInteger(data.size)||data.size<=current.size||data.size>512)throw Error('Choose a larger whole-GiB system disk capacity.');
+   // A full independent staging image coexists with the original until commit.
+   await requireCapacity({storagePath:home,machines:capacityRows},{size:data.size});
+   return growStoppedVm({directory:dir,row:current,size:data.size,binary:binary('qemu-img')});
+  }finally{await releaseOwnedLock(path.join(dir,'running.lock'),lease.token);}
+ });
  if(action==='cloud-ready'){
   if(!row.provisioning)throw operationError('unsupported','This VM was not provisioned with cloud-init.');
   return waitForGuest({directory:dir,id,provisioning:row.provisioning,check:async()=>{const found=(await list()).find(vm=>vm.id===id);if(!found||found.error)throw Error('VM ownership is unresolved');return found;},endpoint:async current=>({host:'127.0.0.1',port:current.sshPort}),timeout:data.timeoutSeconds,httpUrl:data.httpUrl,httpContains:data.httpContains,signal:data.signal});

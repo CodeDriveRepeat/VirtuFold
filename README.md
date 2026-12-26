@@ -126,3 +126,5 @@ Each guide shows the steps for creating and importing VMs, creating/restoring/de
 Keep backups of important guests. Before removing a VM, save any data and recovery information you need: removal deletes its owned disks, firmware and TPM state. Independent data disks and the original ISO are retained.
 
 Project-owned code uses [Apache-2.0](LICENSE); [third-party components](licenses/third-party/README.md) retain their own terms.
+
+[VM lifecycle operations](docs/user/vm-operations.md) covers diagnostics, automated Ubuntu provisioning, cloning, disk growth, scheduled offline backups and disk portability in current source builds.

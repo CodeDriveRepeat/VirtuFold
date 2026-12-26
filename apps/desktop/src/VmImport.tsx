@@ -10,7 +10,7 @@ export function VmImport({capabilities,networks,accelerators,complete,cancel,bus
  const [file,setFile]=useState(''),[dirty,setDirty]=useState(false),[review,setReview]=useState<Record<string,string>>({});
  const mounted=useRef(false);
  const form=useRef<HTMLFormElement>(null),stepHeading=useRef<HTMLHeadingElement>(null),errorBox=useRef<HTMLParagraphElement>(null);
- const definition=/\.vbox$/i.test(file.trim());
+ const definition=/\.(vbox|ovf)$/i.test(file.trim());
  useEffect(()=>{if(mounted.current)stepHeading.current?.focus();else mounted.current=true;},[step]);
  useEffect(()=>{if(error)errorBox.current?.focus();},[error]);
  useEffect(()=>{dirtyChanged?.(dirty);return()=>dirtyChanged?.(false);},[dirty,dirtyChanged]);
@@ -55,14 +55,14 @@ export function VmImport({capabilities,networks,accelerators,complete,cancel,bus
    <fieldset className="workflow-fields" disabled={busy}>
     <section data-import-step="Source" hidden={step!=='Source'}>
      <div className="section-heading"><FileInput size={20} aria-hidden="true"/><div><h2 ref={step==='Source'?stepHeading:undefined} tabIndex={-1}>Choose your source</h2><p>Use a file on the workstation running VirtuFold.</p></div></div>
-     <div className="import-formats"><span><b>VirtualBox</b>.vbox · .vdi</span><span><b>Hyper-V</b>.vhd · .vhdx</span><span><b>VMware</b>Monolithic .vmdk</span></div>
-     <label>Source file on host<input name="file" value={file} onChange={e=>setFile(e.target.value)} required placeholder="Absolute path to .vbox or disk image"/></label>
+     <div className="import-formats"><span><b>VirtualBox</b>.vbox · .vdi</span><span><b>Hyper-V</b>.vhd · .vhdx</span><span><b>VMware</b>Monolithic .vmdk</span><span><b>Portable disks</b>.qcow2 · .raw · single-disk .ovf</span></div>
+     <label>Source file on host<input name="file" value={file} onChange={e=>setFile(e.target.value)} required placeholder="Absolute path to .vbox, .ovf or disk image"/></label>
      <label>Imported VM name<input aria-label="Imported VM name" aria-describedby="import-name-help" name="name" required pattern="[A-Za-z][A-Za-z0-9_\-]{0,62}" autoComplete="off"/><small id="import-name-help">Start with a letter. Use letters, numbers, underscores or hyphens.</small></label>
      <div className="portal-notice">Keep the source VM fully shut down throughout the import. Import supports one standalone disk.</div>
-     <details className="portal-help"><summary>Supported formats and migration limits</summary><p>VirtualBox .vbox definitions require BIOS firmware and one standalone VDI. Full VMware .vmx and Hyper-V .vmcx configuration imports are not available. Consolidate snapshot/checkpoint chains and saved states, or decrypt encrypted disk containers in the source application first.</p></details>
+     <details className="portal-help"><summary>Supported formats and migration limits</summary><p>VirtualBox .vbox definitions require BIOS firmware and one standalone VDI. OVF imports require one local standalone disk, BIOS firmware and supported CPU, memory and disk-controller settings; networks and guest identities are not migrated. Extract and review OVA archives before selecting their .ovf descriptor. Full VMware .vmx and Hyper-V .vmcx configuration imports are not available. Consolidate snapshot/checkpoint chains and saved states, or decrypt encrypted disk containers in the source application first.</p></details>
     </section>
     <section data-import-step="Destination" hidden={step!=='Destination'}>
-     <div className="section-heading"><div><h2 ref={step==='Destination'?stepHeading:undefined} tabIndex={-1}>Configure the destination</h2><p>{definition?'CPU, memory, BIOS firmware and IDE/SATA controller come from the .vbox definition.':'Choose settings compatible with the operating system on your disk.'}</p></div></div>
+     <div className="section-heading"><div><h2 ref={step==='Destination'?stepHeading:undefined} tabIndex={-1}>Configure the destination</h2><p>{definition?'CPU, memory, BIOS firmware and IDE/SATA controller come from the source definition.':'Choose settings compatible with the operating system on your disk.'}</p></div></div>
      <fieldset className="destination-settings" disabled={definition} hidden={definition}>
       <div className="portal-form-grid"><label>Virtual CPUs<input name="cpu" type="number" min="1" max="16" defaultValue="2" required/></label><label>Memory (MiB)<input name="ram" type="number" min="512" max="32768" defaultValue="2048" required/></label>
        <label>Destination firmware<select name="guestProfile" defaultValue="linux-bios"><option value="linux-bios">BIOS</option>{capabilities.acceleratorSelection&&<option value="windows10-uefi">UEFI (fresh variables, no TPM)</option>}</select></label>
@@ -75,8 +75,8 @@ export function VmImport({capabilities,networks,accelerators,complete,cancel,bus
      <div className="section-heading"><div><h2 ref={step==='Review + import'?stepHeading:undefined} tabIndex={-1}>Review your import</h2><p>Check the destination before creating your independent copy.</p></div></div>
      <Essentials values={[
       ['Name',review.name],['Source file',file],['Destination',capabilities.label],
-      ['CPU / memory',definition?'From .vbox definition':`${review.cpu} vCPU / ${review.ram} MiB`],
-      ['Firmware / controller',definition?'BIOS / from .vbox definition':`${review.guestProfile==='windows10-uefi'?'UEFI':'BIOS'} / ${review.controller==='virtio'?'VirtIO':review.controller?.toUpperCase()}`],
+      ['CPU / memory',definition?'From source definition':`${review.cpu} vCPU / ${review.ram} MiB`],
+      ['Firmware / controller',definition?'BIOS / from source definition':`${review.guestProfile==='windows10-uefi'?'UEFI':'BIOS'} / ${review.controller==='virtio'?'VirtIO':review.controller?.toUpperCase()}`],
       [capabilities.acceleratorSelection?'Accelerator':'Network',capabilities.acceleratorSelection?(review.accelerator==='tcg'?'Software emulation':`Hardware acceleration (${review.accelerator?.toUpperCase()})`):networks.find(n=>n.id===review.networkId)?.name],
      ]}/>
      <div className="portal-notice">Source files remain in place. Snapshot history and source TPM state are not migrated.</div>

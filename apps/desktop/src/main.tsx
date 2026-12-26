@@ -1,3 +1,4 @@
+import {VmDiagnostics} from './VmDiagnostics';
 import {CloudShell} from './CloudShell';
 import {UpdateSettings} from './UpdateSettings';
 import {ConsoleViewer} from './RemoteConsole';
@@ -372,7 +373,7 @@ function App() {
                         </tbody>
                       </table>
                     </div>}
-                    {!host.machines.length&&<div className="portal-empty"><Server size={30} aria-hidden="true"/><h3>Your workspace starts here</h3><p>Create a new VM or import a disk from another virtualization environment.</p><div className="page-actions"><button className="primary" disabled={!capabilities.operations.vm.includes('create')} onClick={()=>openVM('create')}><Plus size={16} aria-hidden="true"/>Create your first VM</button><button className="secondary-button" disabled={!capabilities.operations.vm.includes('import')} onClick={()=>openVM('import')}><Upload size={16} aria-hidden="true"/>Import an existing VM</button></div></div>}
+                    {!host.machines.length&&<div className="portal-empty"><Server size={30} aria-hidden="true"/><h3>Your workspace starts here</h3><p>Create a new VM or import a disk from another virtualization environment.</p><button className="secondary-button" onClick={()=>go('Settings')}>Check this computer</button><div className="page-actions"><button className="primary" disabled={!capabilities.operations.vm.includes('create')} onClick={()=>openVM('create')}><Plus size={16} aria-hidden="true"/>Create your first VM</button><button className="secondary-button" disabled={!capabilities.operations.vm.includes('import')} onClick={()=>openVM('import')}><Upload size={16} aria-hidden="true"/>Import an existing VM</button></div></div>}
                   </>
                 )}
                 {capabilities&&<>
@@ -428,7 +429,7 @@ function App() {
               </>
             )}
             {vmPage && capabilities && (
-              <PersistentVMs key={vmEntry.revision} initialView={vmEntry.view} workflowBusy={setVmWorkflowBusy} workflowDirty={setVmWorkflowDirty} capabilities={capabilities} accelerators={host.accelerators} firmware={host.firmware} isoExample={host.isoExample} rdpClient={host.rdpClient} guestRequirements={host.guestRequirements} nativeTpm={host.nativeTpm} selectedIso={selectedIso} hostMachines={host.machines} images={host.volumes.filter(v=>v.name.toLowerCase().endsWith('.iso')).map(v=>({file:v.file,name:v.name+' (host volume / VM private copy)'}))}
+              <PersistentVMs key={vmEntry.revision} initialView={vmEntry.view} workflowBusy={setVmWorkflowBusy} workflowDirty={setVmWorkflowDirty} automationNetworks={host.networks.map(n=>({id:n.id,name:n.label||n.name,cidr:n.ranges[0]?.cidr,mode:n.mode,managed:n.managed}))} capabilities={capabilities} accelerators={host.accelerators} firmware={host.firmware} isoExample={host.isoExample} rdpClient={host.rdpClient} guestRequirements={host.guestRequirements} nativeTpm={host.nativeTpm} selectedIso={selectedIso} hostMachines={host.machines} images={host.volumes.filter(v=>v.name.toLowerCase().endsWith('.iso')).map(v=>({file:v.file,name:v.name+' (host volume / VM private copy)'}))}
                 refresh={refresh}
                 networks={capabilities.networkSelection==="mode" ? (host.networkModes??[]).map(mode=>({id:mode,name:host.networks.find(n=>n.id===mode)?.label||mode})) : host.networks
                   .filter(n=>n.active).map(n=>({id:n.id,name:n.name+" · "+n.mode}))}
@@ -492,7 +493,7 @@ function App() {
             {page === "Settings" && (
               <section className="settings-panel">
                 <HostCapacity capacity={host.capacity} edit refresh={refresh}/>
-                <h1>Appearance</h1>
+                <h1>Appearance</h1><VmDiagnostics/>
                 <div className="theme-picker">
                   {(["dark", "light", "contrast"] as const).map((t) => (
                     <button

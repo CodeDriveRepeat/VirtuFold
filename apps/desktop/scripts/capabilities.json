@@ -100,7 +100,10 @@
         "create-cloud",
         "cloud-ready",
         "backup-create",
-        "backup-restore"
+        "backup-restore",
+        "clone",
+        "resize",
+        "export-disk"
       ],
       "host": [
         "inventory",

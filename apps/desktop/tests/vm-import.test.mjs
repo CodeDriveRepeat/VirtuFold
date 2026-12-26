@@ -12,7 +12,7 @@ test('XML import rejects DTDs and malformed documents',()=>{
  assert.throws(()=>xmlDocument('<!DOCTYPE x><x/>'),/DTD/);
  assert.throws(()=>xmlDocument('<x><broken></x>'),/Malformed/);
 });
-for(const [extension,format] of [['vdi','vdi'],['vhd','vpc'],['vhdx','vhdx'],['vmdk','vmdk']])test('real '+extension+' import preserves source and disk content',async t=>{
+for(const [extension,format] of [['vdi','vdi'],['vhd','vpc'],['vhdx','vhdx'],['vmdk','vmdk'],['qcow2','qcow2'],['raw','raw']])test('real '+extension+' import preserves source and disk content',async t=>{
  const dir=await mkdtemp(path.join(tmpdir(),'vf-import-'));t.after(()=>rm(dir,{recursive:true,force:true}));
  const raw=path.join(dir,'raw'),file=path.join(dir,'disk.'+extension),output=path.join(dir,'copy.qcow2');
  await writeFile(raw,Buffer.from('synthetic guest disk payload'));await run('qemu-img',['convert','-f','raw','-O',format,raw,file]);
