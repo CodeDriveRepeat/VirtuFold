@@ -10,7 +10,7 @@ Create or import a VM, configure its compute, disks and network, install its ope
 
 [**Download VirtuFold**](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.8-beta.3%2Binstallers.1) · [What’s new](RELEASES.md)
 
-The latest beta is **0.3.8-beta.3**, available for Windows, Linux, Intel Mac and Apple Silicon.
+The latest beta is **0.3.8-beta.3**, available for Windows, Linux, Intel Mac and Apple Silicon. Stable release qualification is still open; see the [readiness checklist](docs/release/stable-readiness.md) for supported-host, recovery and final signed-package requirements.
 
 | Your computer | Download |
 | --- | --- |

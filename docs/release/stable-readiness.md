@@ -8,98 +8,87 @@ publisher verification using the final signed bundle.
 
 ## Current review and release decision
 
-Reviewed merged source `52680e70da1d60c62546704fb15154b4f2c0f262576bfaab0a105ea8428eebc7`
-after the native recovery and VM-focused workflow changes. **Stable remains
-blocked.** The Windows and Linux reviews found no new reproducible runtime defect
-in the paths exercised below; this is not a substitute for the outstanding
-supported-host and final-package qualification.
+Reviewed source: `2bc4ed37a1866a7fd3d3a6837fd32f53ca9a25dcec6dfe15c2c02d8e078f4623`,
+including the merged recovery, request-handling and Windows workflow fixes.
+**Stable remains blocked.** Source regressions have passed; supported-host,
+real-guest and final signed-package qualification remains incomplete.
+Published downloads remain beta and may contain an earlier feature set.
 
-### Verified evidence
+### Completed source validation
 
-- [x] Merged-source runtime recovery matrix passed on Ubuntu 24.04 and Windows
-  Server 2025: [run 51858730045](https://github.com/CodeDriveRepeat/VirtuFold/actions/runs/51858730045).
-- [x] Linux native package lifecycle passed for both the pinned published-package
-  baseline and the guard-aware lower-version fixture:
-  [run 51858682358](https://github.com/CodeDriveRepeat/VirtuFold/actions/runs/51858682358).
-  The logged JSON results were reviewed: active manager/detached-QEMU upgrade
-  refusal, installed launch, managed activation/rollback, failed-health rollback,
-  removal/reinstall and selected guest-data preservation passed. Native downgrade
-  and launch-during-maintenance passed for the guard-aware fixture only.
-- [x] Local Linux package guard fixtures: 6 passed. Socket isolation, owned-lock
-  recovery, launcher and manager-instance checks: 22 passed, 1 privileged
-  second-account case skipped. A real TCP UID mismatch and pre-verification frame
-  rejection passed; the skipped case does not establish cross-account isolation.
-- [x] Local portable Windows transaction/update regressions: 35 passed,
-  1 Windows-only case skipped. Covered interrupted replacement/recovery,
-  installer owner checks, retained-payload rollback, corrupt-base rejection,
-  low-space admission and failed-health rollback. These ran on Linux and do not
-  establish Windows-native behavior.
-- [x] All 81 local Playwright browser checks passed, including dashboard workflow
-  actions, backup/restore, recovery errors, keyboard navigation and narrow-screen
-  layouts. These use API fixtures, not native hypervisor or real guest acceptance.
-- [x] Production frontend build passed. Production dependency audit reported
-  zero known vulnerabilities at review time; this is not a security certification.
+- [x] Transaction-bound disk-growth recovery preserves changed or substituted
+  images; backup retention preserves files outside its recorded recovery point.
+  Merged in [#75](https://github.com/CodeDriveRepeat/VirtuFold/pull/75).
+- [x] Reviewed connection handling and rejection regression are merged in
+  [#76](https://github.com/CodeDriveRepeat/VirtuFold/pull/76).
+- [x] Canonical OVF folder containment and Windows disk-rename identity fixes,
+  with folder-alias and successive interrupted-growth regressions, are merged in
+  [#77](https://github.com/CodeDriveRepeat/VirtuFold/pull/77). Modified-image and
+  identical-byte replacement denial checks remain in place.
+- [x] Exact merged-source runtime tests passed on Ubuntu 24.04 and Windows Server
+  2025: [recorded run 51881873868](https://github.com/CodeDriveRepeat/VirtuFold/actions/runs/51881873868).
+  Linux: 186 passed, 2 skipped; Windows: 175 passed, 13 skipped; zero failures.
+  The separate Linux cross-account socket-isolation step passed all 7 tests.
+  Skips remain unverified. These results do not qualify Windows 11/WHPX, KVM,
+  a real installed guest, host restart or final signed installers.
 
-The Linux native run used PR source
-`32673a37fbde90e8ba966a02d55ed7bb4b674db937a2cc61b5baff3dd6888fdf`,
-now merged into the reviewed source; both revisions have Git tree
-`7e52cf568439b5383ba989489d35a223d75473fb28f461de9455c277628bcf1c`.
-Both lifecycle cases produced candidate
-Debian SHA-256
-`4027224722d8899997b73a865e687083997e1c1d1b71b6b4a0a445f41074c051`.
-The published baseline SHA-256 was
-`da70b37dfa0814c9035b7372f607d57b052a4058e50713dc4a43ed6a1e586ef2`.
-The released baseline and candidate share a Debian version: that case establishes
-older-source replacement/data compatibility, not version ordering. The other
-case establishes version ordering and downgrade mechanics using the same source.
-Neither case booted an installed guest OS or restarted the host.
+Earlier native-package lifecycle and disposable Linux kernel-restart evidence
+remains revision-specific. The [Linux package run 51858682358](https://github.com/CodeDriveRepeat/VirtuFold/actions/runs/51858682358),
+[Windows lifecycle run 51850444258](https://github.com/CodeDriveRepeat/VirtuFold/actions/runs/51850444258)
+and [Ubuntu restart run 51850444301](https://github.com/CodeDriveRepeat/VirtuFold/actions/runs/51850444301)
+exercise package/recovery mechanics and selected fixture data. They do not
+establish final-candidate installed-guest or supported-hardware acceptance.
+Retain their own source revisions, installer digests and scope with the reports;
+do not apply an older result to new installer bytes.
 
-The fresh local workspace has no `/dev/kvm`, Windows host, `qemu-img`, or generated
-provider/OpenTofu tool bundle. Its broader unit run recorded 223 passed,
-8 skipped and 7 failed: four real-format import cases require `qemu-img`, and
-three seed/shell/package cases require the generated tooling. These checks remain
-incomplete locally; do not report the full local unit suite as passing. Reproduce
-the CI prerequisites (`npm run build:provider` and QEMU tools) before retrying.
-The candidate [verification job](https://github.com/CodeDriveRepeat/VirtuFold/actions/runs/51858682475)
-has completed its `npm test`, production audit and provider verification steps
-successfully with those prerequisites; its live OpenTofu acceptance is still
-pending at this review snapshot. Passing individual steps do not imply the
-entire workflow has completed.
+Local regression and browser evidence uses disposable files and API fixtures.
+This workspace has no Windows host, `/dev/kvm`, `qemu-img` or complete generated
+provider/OpenTofu tool bundle. Missing prerequisites and skipped tests are
+coverage gaps, not passes. Recorded hosted results supply source-level evidence, not release approval.
 
-Earlier native evidence remains useful but is revision-specific:
-[Windows run 51850444258](https://github.com/CodeDriveRepeat/VirtuFold/actions/runs/51850444258)
-passed 19 native lifecycle checks on Windows Server 2025 at source `47dab8d`,
-including installation, upgrade, backup/restore, managed/native rollback,
-entry-point restoration and removal. The
-[Ubuntu restart run 51850444301](https://github.com/CodeDriveRepeat/VirtuFold/actions/runs/51850444301)
-at that source changed the disposable VM's kernel boot identity, retained data,
-recovered previous-boot locks, relaunched the installed app and restarted the
-same blank BIOS fixture. Neither report establishes Windows 11/WHPX, Linux
-KVM/libvirt, an installed guest OS or final signed-package qualification.
+### Remaining stable blockers, in priority order
 
-### Remaining stable blockers
+| Priority | Gate | Required evidence | Responsible role |
+| --- | --- | --- | --- |
+| 1 | Supported Windows host | Windows 11 x64/WHPX, supported component setup, real installed guest and interactive console; include Home if advertised. | Windows/platform qualification |
+| 1 | Supported Linux host | Ubuntu 24.04 x64/KVM with default system-libvirt and direct QEMU; real installed guest, permissions and console. | Linux/platform qualification |
+| 2 | Relaunch and host restart | Reconnect to surviving guests without duplicates; a real OS restart with changed boot identity, safe ownership recovery and successful guest boot. | Platform and recovery qualification |
+| 2 | Guest data and recovery | Upgrade, rollback and offline backup/restore preserve independently recorded disks, UUIDs, NICs, firmware and TPM; boot restored guests and verify application-created data. | Data/recovery qualification |
+| 2 | New VM workflows | Guided Ubuntu readiness, restricted clone/growth, disk export and scheduled offline backup on both real runtimes; verify guest data and interrupted growth/retention. | Platform and recovery qualification |
+| 3 | Native access boundaries | Windows state/credential permissions deny a second account, including a preexisting shared directory; Linux real VM network traffic obeys the intended account and project boundaries. | Security and networking qualification |
+| 4 | Final distribution | Verify publisher-signed installers and authenticated manifests, then repeat native install/upgrade/rollback/removal and guest-recovery acceptance using those exact final bytes. | Release and platform qualification |
+| Conditional | macOS support | Separate native install, guest, restart, signing/notarization and supported update qualification if macOS is included in the stable download set. | macOS/platform qualification |
 
-- [ ] Qualify guided Ubuntu provisioning, restricted clone/disk growth, export and scheduled offline backups on real supported Windows/Linux runtimes. Verify original and cloned guest data, interrupted growth/retention recovery, managed-service ownership boundaries where applicable, and guest filesystem expansion separately. Source/HTTP/browser fixtures do not close these native acceptance gates.
+- [ ] Complete and retain each applicable gate above; source fixtures alone do
+  not close a native acceptance gate.
+- [ ] Record source revision, exact package digests, host/backend/acceleration,
+  guest identity, procedure, expected/observed results and remaining limitations.
+- [ ] Review the final supported-platform list and release notes against those
+  reports before changing the beta designation.
 
-- [ ] Qualify Windows 11 x64/WHPX with a real installed guest, native host restart,
-  firmware/TPM preservation, supported component setup and interactive console.
-- [ ] Qualify Linux KVM and default system-libvirt installed-guest workflows,
-  permissions and restart on a supported dedicated host; retain a real
-  second-account isolation result. This workspace cannot establish these.
-- [ ] Qualify real guest data/firmware/TPM after upgrade, rollback and backup/restore
-  on supported hosts. Blank BIOS fixtures do not close this gate.
-- [ ] Review current native Windows and disposable Linux kernel-restart results
-  for the merged VM workflow source; retain their exact installer bytes and
-  digests. Older passing runs are evidence for their recorded revisions only.
-- [ ] Verify final publisher-signed installers and update manifests, then repeat
-  installation/recovery qualification against those exact final bytes.
-- [ ] Qualify macOS separately if it is included in the stable download set.
+Windows ACL and live network qualification are open verification tasks, not
+claims of demonstrated unauthorized access. The passing Linux cross-account
+socket test does not establish every real guest network path.
+
+### Supported scope and explicit exclusions
 
 Native downgrade to the unguarded published Linux package remains unqualified:
 its configure hook cannot finalize the newer package-maintenance gate. Do not
-advertise that path as a supported rollback; distinguish it from managed-update
-rollback and guard-aware native-package downgrade. Real active-guest power-loss
-recovery is also unqualified. Keep these limitations in the release decision.
+advertise that path as a supported rollback. Keep managed-update rollback and
+guard-aware native-package downgrade distinct.
+
+Real active-guest power-loss recovery remains unqualified. Normal host restart,
+process termination, disk-growth recovery and application rollback do not
+establish guest or application crash consistency after power loss.
+
+Scheduled backups currently require an open manager and a stopped, resolved VM.
+They are local offline copies, not an OS background service or host-loss
+protection. Clone and growth remain restricted to supported stopped BIOS profiles;
+guest filesystem expansion is a separate guest operation. Disk export excludes
+configuration, firmware and TPM state and does not replace a complete VM backup.
+These limits can remain in a stable release when clearly documented; broader
+background scheduling, live backup, OVA import and expanded device support are
+roadmap features, not prerequisites for this scoped release.
 
 ## Required Windows and Linux results
 

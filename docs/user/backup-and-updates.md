@@ -67,7 +67,7 @@ Updates live in the profile's `.virtufold/application/` directory. They do not o
 
 Rollback validates and health-checks the retained version first. It can refuse if old code cannot read current guest configuration or ownership is unresolved. It never rewrites guest data to force compatibility. Interrupted transactions recover to the last committed application before launch; invalid journals and ambiguous resources remain protected.
 
-These checks do not replace native installed-guest, upgrade/reboot or signing qualification. Keep independent backups and qualify downloaded packages on supported hosts before broad deployment.
+These checks do not replace native installed-guest, upgrade/reboot or signing qualification. Keep independent backups and qualify downloaded packages on supported hosts before broad deployment. See the [stable release checklist](../release/stable-readiness.md) for the remaining acceptance requirements.
 
 ### Preparing a native installer upgrade or removal
 
@@ -108,3 +108,15 @@ space and are not automatically pruned. They are recovery material: do not run
 an old uninstaller from inside a retained tree. Use the current registered
 uninstaller for normal removal. Application trees are separate from VM backups;
 retain independent guest backups before package maintenance.
+
+### Rollback support limits
+
+Use the installed managed-update rollback command for a retained compatible
+application version. Native package downgrade is a separate operation: downgrade
+to the older unguarded published Linux package is not qualified and must not be
+used as a supported recovery path. Preserve guest folders and use package repair
+or a qualified retained version when the installed application needs recovery.
+
+A successful application rollback does not restore guest data or establish
+recovery from power loss while a guest was running. Verify restored guest data
+and boot before relying on a backup; keep another copy on a separate device.
