@@ -44,3 +44,20 @@ test('retention preserves a replacement directory and new unrecorded files durin
   const restarted=createBackupScheduler(f.options);await restarted.tick();const row=(await restarted.list())[0];assert.equal(row.points.length,2);assert.match(row.error,replace?/directory identity changed/:/contents changed/);assert.equal(await f.fs.readFile(path.join(f.old.bundle,'foreign-notes'),'utf8'),'never delete these notes');if(replace)assert.equal(await f.fs.readFile(path.join(f.old.bundle+'.saved','disk.qcow2'),'utf8'),'verified guest disk bytes');
  }
 });
+
+test('retention preserves files added after the final point observation',async t=>{
+ const f=await retentionFixture(t);let inserted=false;
+ f.setHook(async(phase,{target})=>{if(phase==='prune-before-delete'&&!inserted){inserted=true;await f.fs.writeFile(path.join(target,'new-user-notes'),'preserve newly added notes');}});
+ await f.scheduler.tick();
+ assert.equal(await f.fs.readFile(path.join(f.old.bundle,'new-user-notes'),'utf8'),'preserve newly added notes');
+ const row=(await f.scheduler.list())[0];assert.equal(row.pruning.id,f.old.id);assert.equal(row.points.length,2);assert.match(row.error,/changed|not empty|ENOTEMPTY/);
+});
+
+test('retention never recursively removes an unrecorded nested file added during deletion',async t=>{
+ const f=await retentionFixture(t);let inserted=false;
+ f.setHook(async(phase,{target})=>{if(phase==='prune-file-deleted'&&!inserted){inserted=true;await f.fs.writeFile(path.join(target,'nested','new-note'),'retain this nested user file');}});
+ await f.scheduler.tick();assert.equal(inserted,true);
+ assert.equal(await f.fs.readFile(path.join(f.old.bundle,'nested','new-note'),'utf8'),'retain this nested user file');
+ const row=(await f.scheduler.list())[0];assert.equal(row.points.length,2);assert.equal(row.pruning.id,f.old.id);assert.match(row.error,/not empty|ENOTEMPTY/);
+ assert.equal(await f.fs.readFile(path.join(row.points[1].bundle,'disk.qcow2'),'utf8'),'verified guest disk bytes');
+});

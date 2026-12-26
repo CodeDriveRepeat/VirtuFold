@@ -20,6 +20,8 @@ Before cloning, generalize the source guest's machine identity, hostname and SSH
 
 To grow the system disk, enter a larger whole-GiB capacity up to 512 GiB. Keep a separate backup first and leave room for the staged disk. After growth, start the guest and expand its partition and filesystem using guest OS tools. Growing the virtual disk does not expand the filesystem, and shrinking is unavailable.
 
+If interrupted disk growth reports changed files or an older recovery journal, keep the VM shut down and preserve its complete folder. Automatic recovery requires recorded disk identity and content checks. Have the journal and recovery images reviewed, or use a separately verified backup, before making manual changes.
+
 ## Protect and recover
 
 Open a stopped VM's **Backups** page to create a verified independent backup in a new private folder outside managed VM storage. Backups can contain guest credentials and TPM keys. Keep another copy on a separate device and test restoration. Detach independent resources when the backup workflow requires it.
