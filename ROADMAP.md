@@ -10,12 +10,28 @@ The [VM lifecycle guide](docs/user/vm-operations.md) covers host/network diagnos
 
 ## First: qualify a stable VM workspace
 
-- Finish native installer, upgrade, rollback and relaunch qualification without losing guest data or replacing files used by live guests.
-- Complete supported Windows 11/WHPX host-restart and installed-guest testing, including firmware and TPM preservation; complete Linux KVM and default-libvirt installed-guest workflows.
-- Expand interrupted-operation and reboot recovery evidence. Software-emulated firmware fixtures and process termination tests do not establish hardware acceleration, active-guest recovery or power-loss safety.
-- Publish signed release artifacts only after qualification of the final packages. Qualify macOS separately, including signing, notarization and its update workflow, before including it in a stable platform claim.
+The [stable release checklist](docs/release/stable-readiness.md) tracks the exact
+reviewed source, completed regression evidence and remaining acceptance gates.
+Work proceeds in this order:
 
-Published downloads remain beta. Qualification work on a development branch is not a capability of an already published installer.
+1. Qualify real installed guests on Windows 11/WHPX and Ubuntu/KVM with both
+   default system-libvirt and direct QEMU.
+2. Verify manager relaunch, real host restart, upgrade/rollback and offline
+   backup/restore with guest data, UUIDs, NICs, firmware and TPM preserved.
+   Exercise guided provisioning, restricted cloning/growth, export and scheduled
+   backups on those hosts, including interrupted-operation recovery.
+3. Verify native Windows state permissions and actual Linux guest networking
+   and isolation. Software fixtures cover only their recorded boundaries.
+4. Produce publisher-signed installers and authenticated manifests, then repeat
+   package and guest-recovery acceptance against the final distributed bytes.
+5. Qualify macOS separately, including signing/notarization and its supported
+   update path, before including it in a stable platform claim.
+
+Published downloads remain beta. Source-level recovery and Windows path fixes
+are merged; real installed-guest, hardware-acceleration and final-package
+qualification is still required. Active-guest power-loss recovery and downgrade
+to the older unguarded Linux package remain unqualified. Broader cloud services
+are outside these release gates.
 
 ## Next: make the VM lifecycle easier
 

@@ -28,6 +28,6 @@ Each guide covers creating and importing VMs, creating/restoring/deleting powere
 | [Safe use](../SECURITY.md) | Protecting viewing links, guest data and backups. |
 | [Future features](../ROADMAP.md) | Features planned for later versions. |
 | [Software licenses](../licenses/third-party/README.md) | License information for VirtuFold and included components. |
-| [Stable release qualification](release/stable-readiness.md) | Native lifecycle, real host restart, signing and release evidence required before a stable release. |
+| [Stable release qualification](release/stable-readiness.md) | Current reviewed source, completed checks, prioritized native/security/recovery gates and final signed-package requirements. |
 
 [VM lifecycle operations](user/vm-operations.md) — diagnostics, automated provisioning, clone/grow, backup schedules and disk import/export.
