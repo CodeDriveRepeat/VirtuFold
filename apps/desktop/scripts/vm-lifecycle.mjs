@@ -2,6 +2,7 @@
 // Caller holds registry/capacity and stopped-VM ownership leases.
 import {mkdir,lstat,readFile,writeFile,rename,unlink,rm,open} from 'node:fs/promises';
 import {execFile} from 'node:child_process';
+import {createReadStream} from 'node:fs';
 import {promisify} from 'node:util';
 import {randomUUID,createHash} from 'node:crypto';
 import path from 'node:path';
@@ -14,6 +15,14 @@ async function sync(file){const handle=await open(file,'r+');try{await handle.sy
 async function syncDirectory(directory){let handle;try{handle=await open(directory,'r');await handle.sync();}catch(error){if(process.platform!=='win32'||!['EPERM','EACCES','EISDIR','EINVAL'].includes(error.code))throw error;}finally{await handle?.close();}}
 async function move(from,to){await rename(from,to);await syncDirectory(path.dirname(to));}
 async function atomic(file,value){const stage=file+'.'+randomUUID()+'.tmp';try{await writeFile(stage,value,{flag:'wx',mode:0o600});await sync(stage);await move(stage,file);}finally{await unlink(stage).catch(error=>{if(error.code!=='ENOENT')throw error;});}}
+const fileIdentity=stat=>({device:String(stat.dev),inode:String(stat.ino),created:String(stat.birthtimeNs)});
+const sameIdentity=(a,b)=>a&&b&&['device','inode','created'].every(key=>a[key]===b[key]);
+const validDiskRecord=record=>record&&Number.isSafeInteger(record.bytes)&&record.bytes>=0&&/^[a-f0-9]{64}$/.test(record.sha256??'')&&record.identity&&['device','inode','created'].every(key=>typeof record.identity[key]==='string'&&/^\d+$/.test(record.identity[key]))&&record.identity.inode!=='0';
+async function diskRecord(file){
+ await regular(file);const before=await lstat(file,{bigint:true});if(before.ino===0n||before.size>BigInt(Number.MAX_SAFE_INTEGER))throw Error('Disk ownership identity is unavailable; preserve recovery files.');const hash=createHash('sha256');for await(const bytes of createReadStream(file))hash.update(bytes);const after=await lstat(file,{bigint:true});
+ if(!sameIdentity(fileIdentity(before),fileIdentity(after))||before.size!==after.size||before.mtimeNs!==after.mtimeNs||after.nlink!==1n||after.isSymbolicLink())throw Error('Disk changed during ownership verification; preserve recovery files.');return {identity:fileIdentity(before),bytes:Number(before.size),sha256:hash.digest('hex')};
+}
+async function requireDiskRecord(file,expected){const actual=await diskRecord(file);if(!validDiskRecord(expected)||!sameIdentity(actual.identity,expected.identity)||actual.bytes!==expected.bytes||actual.sha256!==expected.sha256)throw Error('Disk identity or contents changed; preserve all growth recovery files.');}
 export async function standaloneDisk(file,binary,{run=execute,size}={}){
  await regular(file);const {stdout}=await run(binary,['info','--output=json','-f','qcow2',file],{windowsHide:true,timeout:30000,maxBuffer:1048576});const info=JSON.parse(stdout);
  if(info.format!=='qcow2'||info['backing-filename']||info['full-backing-filename']||info.encrypted||info['format-specific']?.data?.encrypt||info['format-specific']?.data?.['data-file']||info['format-specific']?.data?.corrupt||info['format-specific']?.data?.['dirty-flag']||info.snapshots?.length||!Number.isSafeInteger(info['virtual-size'])||info['virtual-size']<GiB||size!==undefined&&info['virtual-size']!==size*GiB)throw Error('Use a standalone unencrypted QCOW2 system disk without internal snapshots, matching its recorded capacity.');
@@ -41,24 +50,24 @@ export async function cloneStoppedVm({home,row,name,generalized,binary,run=execu
 }
 export async function recoverDiskGrowth({directory,binary,run=execute}){
  const file=path.join(directory,journalName),stat=await exists(file);if(!stat)return false;if(!stat.isFile()||stat.isSymbolicLink()||stat.size>1048576)throw Error('Unknown disk growth journal; preserve files for recovery.');
- const state=JSON.parse(await readFile(file,'utf8'));if(state.version!==1||!uuid.test(state.id??'')||!Number.isInteger(state.oldSize)||!Number.isInteger(state.size)||state.oldSize<1||state.size<=state.oldSize||typeof state.before!=='string'||typeof state.after!=='string')throw Error('Invalid disk growth journal; preserve files for recovery.');
+ const state=JSON.parse(await readFile(file,'utf8'));if(state.version!==2||!uuid.test(state.id??'')||!validDiskRecord(state.source)||!validDiskRecord(state.staged)||!Number.isInteger(state.oldSize)||!Number.isInteger(state.size)||state.oldSize<1||state.size<=state.oldSize||typeof state.before!=='string'||typeof state.after!=='string')throw Error('Invalid disk growth journal; preserve files for recovery.');
  const current=await readFile(path.join(directory,'machine.json'),'utf8');if(current!==state.before&&current!==state.after)throw Error('VM configuration changed during disk growth; preserve recovery files.');
  const disk=path.join(directory,'disk.qcow2'),prior=path.join(directory,'.growth-'+state.id+'.previous'),stage=path.join(directory,'.growth-'+state.id+'.qcow2');
- if(current===state.after){await standaloneDisk(disk,binary,{run,size:state.size});if(await exists(prior)){await regular(prior);await unlink(prior);}}
+ if(current===state.after){await requireDiskRecord(disk,state.staged);await standaloneDisk(disk,binary,{run,size:state.size});if(await exists(prior)){await requireDiskRecord(prior,state.source);await unlink(prior);}}
  else if(await exists(prior)){
-  await standaloneDisk(prior,binary,{run,size:state.oldSize});if(await exists(disk)){await regular(disk);if(await exists(stage))throw Error('Ambiguous disk growth files; preserve recovery state.');await move(disk,stage);}await move(prior,disk);
- }else await standaloneDisk(disk,binary,{run,size:state.oldSize});
- if(await exists(stage)){await regular(stage);await unlink(stage);}await unlink(file);await syncDirectory(directory);return true;
+  await requireDiskRecord(prior,state.source);await standaloneDisk(prior,binary,{run,size:state.oldSize});if(await exists(disk)){await requireDiskRecord(disk,state.staged);if(await exists(stage))throw Error('Ambiguous disk growth files; preserve recovery state.');await move(disk,stage);}await move(prior,disk);
+ }else{await requireDiskRecord(disk,state.source);await standaloneDisk(disk,binary,{run,size:state.oldSize});}
+ if(await exists(stage)){await requireDiskRecord(stage,state.staged);await unlink(stage);}await unlink(file);await syncDirectory(directory);return true;
 }
 export async function growStoppedVm({directory,row,size,binary,run=execute,checkpoint=async()=>{}}){
  lifecycleProfile(row);if(!Number.isInteger(size)||size<=row.size||size>512)throw Error('Choose a larger whole-GiB system disk capacity, up to 512 GiB.');
  const original=await readFile(path.join(directory,'machine.json'),'utf8'),profile=JSON.parse(original);if(profile.id!==row.id||profile.size!==row.size)throw Error('VM configuration changed; refresh before growing the disk.');
  const id=randomUUID(),disk=path.join(directory,'disk.qcow2'),stage=path.join(directory,'.growth-'+id+'.qcow2'),prior=path.join(directory,'.growth-'+id+'.previous'),file=path.join(directory,journalName);
- if(await exists(file))throw Error('Recover the previous disk growth before retrying.');await standaloneDisk(disk,binary,{run,size:row.size});const sourceBefore=await regular(disk);let journaled=false;
+ if(await exists(file))throw Error('Recover the previous disk growth before retrying.');await standaloneDisk(disk,binary,{run,size:row.size});const sourceBefore=await diskRecord(disk);let journaled=false;
  try{
   await run(binary,['convert','-f','qcow2','-O','qcow2',disk,stage],{windowsHide:true,timeout:1800000,maxBuffer:65536});await run(binary,['resize','-f','qcow2',stage,size+'G'],{windowsHide:true,timeout:1800000,maxBuffer:65536});await standaloneDisk(stage,binary,{run,size});await sync(stage);
-  const sourceAfter=await regular(disk);if(sourceBefore.size!==sourceAfter.size||sourceBefore.mtimeMs!==sourceAfter.mtimeMs||sourceBefore.ino!==sourceAfter.ino)throw Error('Source disk changed during growth; original disk retained.');
-  const state={version:1,id,oldSize:row.size,size,before:original,after:JSON.stringify({...profile,size})};await atomic(file,JSON.stringify(state));journaled=true;await checkpoint('prepared');await move(disk,prior);await checkpoint('retained');await move(stage,disk);await checkpoint('swapped');await atomic(path.join(directory,'machine.json'),state.after);await checkpoint('configured');await recoverDiskGrowth({directory,binary,run});return {accepted:true,size,filesystemResizeRequired:true};
+  await requireDiskRecord(disk,sourceBefore);const staged=await diskRecord(stage);
+  const state={version:2,id,oldSize:row.size,size,source:sourceBefore,staged,before:original,after:JSON.stringify({...profile,size})};await atomic(file,JSON.stringify(state));journaled=true;await checkpoint('prepared');await move(disk,prior);await checkpoint('retained');await move(stage,disk);await checkpoint('swapped');await atomic(path.join(directory,'machine.json'),state.after);await checkpoint('configured');await recoverDiskGrowth({directory,binary,run});return {accepted:true,size,filesystemResizeRequired:true};
  }catch(error){if(!journaled)await unlink(stage).catch(e=>{if(e.code!=='ENOENT')throw e;});throw error;}
 }
 export {journalName as diskGrowthJournal};
