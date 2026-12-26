@@ -73,3 +73,13 @@ test('growth recovery refuses a replaced retained image even when its bytes matc
 test('legacy growth journals without recorded disk ownership are preserved rather than guessed',async t=>{
  const f=await fixture(t);await assert.rejects(growStoppedVm({...f,size:16,checkpoint:async phase=>{if(phase==='swapped')throw Error('Interrupted');}}),/Interrupted/);const file=path.join(f.directory,'disk-growth.json'),journal=JSON.parse(await readFile(file,'utf8'));journal.version=1;delete journal.source;delete journal.staged;await writeFile(file,JSON.stringify(journal));const before=(await readdir(f.directory)).sort();await assert.rejects(recoverDiskGrowth(f),/Invalid disk growth journal/);assert.deepEqual((await readdir(f.directory)).sort(),before);
 });
+
+// Reusing the destination name can change creation times through NTFS filename
+// tunneling. The recorded volume/file index and bytes must still match, and
+// existing same-byte replacement tests must continue refusing a different file.
+test('successive disk growth transactions survive destination name reuse',async t=>{
+ const f=await fixture(t);await growStoppedVm({...f,size:16});
+ await assert.rejects(growStoppedVm({...f,row:{...f.row,size:16},size:32,checkpoint:async phase=>{if(phase==='swapped')throw Error('Interrupted second growth');}}),/Interrupted/);
+ await recoverDiskGrowth(f);assert.equal((await image(path.join(f.directory,'disk.qcow2'))).size,16);assert.equal(JSON.parse(await readFile(path.join(f.directory,'machine.json'),'utf8')).size,16);
+ await growStoppedVm({...f,row:{...f.row,size:16},size:32});assert.equal((await image(path.join(f.directory,'disk.qcow2'))).size,32);assert.equal((await image(path.join(f.directory,'disk.qcow2'))).data,'guest-sector-data');assert.deepEqual((await readdir(f.directory)).sort(),['disk.qcow2','machine.json']);
+});
