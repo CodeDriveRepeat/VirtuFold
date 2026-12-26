@@ -16,7 +16,9 @@ async function syncDirectory(directory){let handle;try{handle=await open(directo
 async function move(from,to){await rename(from,to);await syncDirectory(path.dirname(to));}
 async function atomic(file,value){const stage=file+'.'+randomUUID()+'.tmp';try{await writeFile(stage,value,{flag:'wx',mode:0o600});await sync(stage);await move(stage,file);}finally{await unlink(stage).catch(error=>{if(error.code!=='ENOENT')throw error;});}}
 const fileIdentity=stat=>({device:String(stat.dev),inode:String(stat.ino),created:String(stat.birthtimeNs)});
-const sameIdentity=(a,b)=>a&&b&&['device','inode','created'].every(key=>a[key]===b[key]);
+// NTFS may tunnel the old destination's creation time onto a renamed file.
+// Volume/file index survives our moves; creation time is extra evidence on POSIX.
+const sameIdentity=(a,b)=>a&&b&&['device','inode'].every(key=>a[key]===b[key])&&(process.platform==='win32'||a.created===b.created);
 const validDiskRecord=record=>record&&Number.isSafeInteger(record.bytes)&&record.bytes>=0&&/^[a-f0-9]{64}$/.test(record.sha256??'')&&record.identity&&['device','inode','created'].every(key=>typeof record.identity[key]==='string'&&/^\d+$/.test(record.identity[key]))&&record.identity.inode!=='0';
 async function diskRecord(file){
  await regular(file);const before=await lstat(file,{bigint:true});if(before.ino===0n||before.size>BigInt(Number.MAX_SAFE_INTEGER))throw Error('Disk ownership identity is unavailable; preserve recovery files.');const hash=createHash('sha256');for await(const bytes of createReadStream(file))hash.update(bytes);const after=await lstat(file,{bigint:true});

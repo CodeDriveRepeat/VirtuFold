@@ -45,7 +45,7 @@ export async function readOvf(text,source,parse){
  if(attribute(fileNode,'compression')||attribute(fileNode,'chunkSize')||attribute(disk,'parentRef'))throw Error('Compressed, chunked and checkpoint OVF disks are not supported.');
  const href=attribute(fileNode,'href');
  if(!href||href.length>1024||path.isAbsolute(href)||/[\\:%?#\x00-\x1f]/.test(href)||href.split('/').some(part=>!part||part==='.'||part==='..'))throw Error('OVF disk references must be local relative paths without traversal or URL encoding.');
- const directory=path.dirname(source),file=await realpath(path.resolve(directory,href));
+ const directory=await realpath(path.dirname(source)),file=await realpath(path.resolve(directory,href));
  const relative=path.relative(directory,file);
  if(!relative||path.isAbsolute(relative)||relative.split(path.sep).includes('..'))throw Error('The OVF disk must remain inside the descriptor folder.');
  const format=({'.vdi':'vdi','.vhd':'vpc','.vhdx':'vhdx','.vmdk':'vmdk','.qcow2':'qcow2','.raw':'raw'})[path.extname(file).toLowerCase()];

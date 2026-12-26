@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,writeFile,rm,symlink,rename,utimes} from 'node:fs/promises';
+import {mkdtemp,writeFile,rm,mkdir,symlink,rename,utimes,realpath} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {readOvf} from '../scripts/ovf-import.mjs';
@@ -15,7 +15,7 @@ test('OVF1 copies single BIOS SATA/IDE settings and standalone qcow2/raw are acc
  for(const [extension,controller,subtype]of [['qcow2','20','AHCI'],['raw','5','PIIX4']]){
   const file=path.join(dir,'disk.'+extension);await writeFile(file,'fixture disk');
   const xml=envelope({href:'disk.'+extension,format:extension,controller,subtype});await writeFile(source,xml);
-  const ovf=await readOvf(xml,source,xmlDocument);assert.deepEqual(ovf,{file,format:extension,cpu:2,ram:2048,controller:controller==='20'?'sata':'ide'});
+  const ovf=await readOvf(xml,source,xmlDocument);assert.deepEqual(ovf,{file:await realpath(file),format:extension,cpu:2,ram:2048,controller:controller==='20'?'sata':'ide'});
   const candidate=await readImport({file:source,sourceStopped:true},'fixture',info(extension));
   assert.equal(candidate.cpu,2);assert.equal(candidate.guestProfile,'linux-bios');
   const standalone=await readImport({file,sourceStopped:true,cpu:1,ram:512,controller:'sata',guestProfile:'linux-bios'},'fixture',info(extension));
@@ -64,4 +64,15 @@ test('inode replacement during conversion is refused even when disk size and mti
  const time=new Date('2026-01-01T00:00:00Z');await writeFile(file,'same size');await writeFile(replacement,'new bytes');await utimes(file,time,time);await utimes(replacement,time,time);
  const candidate=await readImport({file,sourceStopped:true,controller:'sata',guestProfile:'linux-bios'},'fixture',info('raw'));
  await assert.rejects(convertImport(candidate,path.join(dir,'output'),'fixture',async()=>{await rename(replacement,file);}),/changed during import/);
+});
+
+// Windows temp directories can have short aliases; canonicalize both sides of
+// containment without permitting a disk link to escape the descriptor folder.
+test('OVF accepts a descriptor folder alias while preserving disk containment',async t=>{
+ const directory=await folder(t),original=path.join(directory,'original'),alias=path.join(directory,'alias');await mkdir(original);await writeFile(path.join(original,'disk.qcow2'),'disk');
+ await symlink(original,alias,process.platform==='win32'?'junction':'dir');
+ const result=await readOvf(envelope(),path.join(alias,'guest.ovf'),xmlDocument);assert.equal(result.file,await realpath(path.join(original,'disk.qcow2')));
+ const outside=path.join(directory,'outside');await mkdir(outside);await writeFile(path.join(outside,'disk.qcow2'),'foreign');
+ await symlink(outside,path.join(original,'nested'),process.platform==='win32'?'junction':'dir');
+ await assert.rejects(readOvf(envelope({href:'nested/disk.qcow2'}),path.join(alias,'guest.ovf'),xmlDocument),/inside/);
 });
