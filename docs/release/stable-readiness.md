@@ -79,6 +79,8 @@ KVM/libvirt, an installed guest OS or final signed-package qualification.
 
 ### Remaining stable blockers
 
+- [ ] Qualify guided Ubuntu provisioning, restricted clone/disk growth, export and scheduled offline backups on real supported Windows/Linux runtimes. Verify original and cloned guest data, interrupted growth/retention recovery, managed-service ownership boundaries where applicable, and guest filesystem expansion separately. Source/HTTP/browser fixtures do not close these native acceptance gates.
+
 - [ ] Qualify Windows 11 x64/WHPX with a real installed guest, native host restart,
   firmware/TPM preservation, supported component setup and interactive console.
 - [ ] Qualify Linux KVM and default system-libvirt installed-guest workflows,

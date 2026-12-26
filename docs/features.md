@@ -14,7 +14,7 @@ Change supported CPU, memory, display, storage controller, boot order, disks, op
 
 ## Import and snapshots
 
-Import a copy of a standalone VirtualBox VDI, Hyper-V VHD/VHDX or self-contained VMware VMDK disk. Supported BIOS `.vbox` definitions also supply CPU, memory and controller settings. Keep the source VM shut down throughout the copy. See the [supported source formats and preparation](user/en.md#10-import-choose-the-source).
+Import a copy of a standalone VirtualBox VDI, Hyper-V VHD/VHDX, self-contained VMware VMDK, QCOW2 or raw disk. Restricted OVF 1 definitions support one BIOS VM with one local IDE/SATA disk; general OVA appliances are not supported. Supported BIOS `.vbox` definitions also supply CPU, memory and controller settings. Keep the source VM shut down throughout the copy. See the [supported source formats and preparation](user/en.md#10-import-choose-the-source).
 
 Create, restore and delete snapshots of powered-off managed VMs. Direct-QEMU snapshots capture VM-owned disks, settings, firmware and TPM state together; detach independent disks and NIC resources first. Libvirt snapshots require one managed BIOS disk without TPM/NVRAM. Restoring replaces the VM’s current state and discards later changes. Keep separate backups. See the [snapshot guide](user/en.md#17-create-a-snapshot).
 
@@ -56,3 +56,13 @@ Windows 11 creation requires the supported Windows x64 runtime and settings. Con
 ## Verified offline backup and managed application rollback
 
 Create independent backups of supported stopped managed VMs, verify their contents and restore their original identity without overwriting existing resources. New Windows/Linux packages support explicit local update bundles, retained application versions and health-checked rollback. See [scope, instructions and limitations](user/backup-and-updates.md).
+
+## Guided VM operations
+
+Use **Settings → Host and VM readiness** to inspect prerequisites and VM network configuration. On direct QEMU, **Automated Ubuntu VM** discovers and pins an official Ubuntu LTS image, reviews its definition and verifies authenticated SSH and cloud-init readiness.
+
+Supported stopped BIOS guests can be cloned after guest identity generalization or have their system disk enlarged up to 512 GiB. Clones receive fresh VM/NIC identities and start disconnected. Disk growth does not resize the guest filesystem. These controls exclude TPM/UEFI and additional or independent devices.
+
+Schedule verified offline VM backups with retention while the manager is open. Running or unresolved guests wait for a later attempt. Export a stopped system disk as verified QCOW2/raw without overwriting existing files; retain full backups for configuration and firmware/TPM recovery. Console text entry sends keystrokes without clipboard synchronization.
+
+See [VM operations and limits](user/vm-operations.md). Native platform and final-package qualification remains separate from source and fixture tests.

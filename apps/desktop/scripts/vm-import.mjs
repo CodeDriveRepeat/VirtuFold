@@ -1,9 +1,10 @@
 import {DOMParser} from '@xmldom/xmldom';
-import {open,lstat,realpath} from 'node:fs/promises';
+import {open,lstat,realpath,readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 const execute=promisify(execFile);
+import {readOvf} from './ovf-import.mjs';
 export function xmlDocument(text){
  if(typeof text!=='string'||Buffer.byteLength(text)>2**20||/<!DOCTYPE|<!ENTITY/i.test(text))throw Error('XML must be under 1 MiB and contain no DTD or entity declarations.');
  return new DOMParser({onError:()=>{throw Error('Malformed XML document');}}).parseFromString(text,'application/xml');
@@ -13,7 +14,7 @@ const one=(node,name)=>{const found=elements(node,name);if(found.length!==1)thro
 export async function readImport(data,binary,run=execute){
  if(data.sourceStopped!==true)throw Error('Confirm that the source VM is fully shut down before importing.');
  if(typeof data.file!=='string'||!path.isAbsolute(data.file))throw Error('Choose an absolute source path on the service host.');
- let file=await realpath(data.file),format=({'.vdi':'vdi','.vhd':'vpc','.vhdx':'vhdx','.vmdk':'vmdk'})[path.extname(file).toLowerCase()];
+ let file=await realpath(data.file),format=({'.vdi':'vdi','.vhd':'vpc','.vhdx':'vhdx','.vmdk':'vmdk','.qcow2':'qcow2','.raw':'raw'})[path.extname(file).toLowerCase()];
  let cpu=data.cpu,ram=data.ram,controller=data.controller,guestProfile=data.guestProfile;
  const source=file;
  if(path.extname(file).toLowerCase()==='.vbox'){
@@ -40,7 +41,12 @@ export async function readImport(data,binary,run=execute){
   if(!controller)throw Error('Only IDE and SATA source controllers are supported.');
   guestProfile='linux-bios';format='vdi';
  }
- if(!format)throw Error('Choose a .vbox, .vdi, .vhd, .vhdx or .vmdk file.');
+ if(path.extname(source).toLowerCase()==='.ovf'){
+  const descriptor=await lstat(source);if(!descriptor.isFile()||descriptor.size>2**20)throw Error('OVF descriptor must be a regular file under 1 MiB.');
+  const ovf=await readOvf(await readFile(source,'utf8'),source,xmlDocument);
+  file=ovf.file;format=ovf.format;cpu=ovf.cpu;ram=ovf.ram;controller=ovf.controller;guestProfile='linux-bios';
+ }
+ if(!format)throw Error('Choose a .vbox, .ovf, .vdi, .vhd, .vhdx, .vmdk, .qcow2 or .raw file. OVA archives must be extracted and reviewed first.');
  const identity=await lstat(file);
  if(!identity.isFile())throw Error('Choose a regular disk image.');
  if(format==='vdi'){
@@ -50,7 +56,7 @@ export async function readImport(data,binary,run=execute){
  for(const lock of [source+'.lck',file+'.lck'])if(await lstat(lock).catch(e=>{if(e.code!=='ENOENT')throw e;}))throw Error('The source has an active lock. Shut down the source VM.');
  const {stdout}=await run(binary,['info','--output=json','-f',format,file],{timeout:30000,maxBuffer:2**20,windowsHide:true});
  const info=JSON.parse(stdout);
- if(info.format!==format||info['backing-filename']||info.encrypted||info['format-specific']?.data?.encrypt)throw Error('Encrypted images and parent/checkpoint chains are not supported. Consolidate or decrypt a copy using the source application.');
+ if(info.format!==format||info['backing-filename']||info['full-backing-filename']||info['format-specific']?.data?.['data-file']||info.encrypted||info['format-specific']?.data?.encrypt||info.snapshots?.length||info['dirty-flag']===true||info['format-specific']?.data?.corrupt===true)throw Error('Encrypted images, external data files, dirty/corrupt images and parent/checkpoint chains are not supported. Consolidate or repair a stopped copy using the source application.');
  if(format==='vmdk'){
   const extents=info['format-specific']?.data?.extents;
   if(!Array.isArray(extents)||extents.length!==1||path.resolve(path.dirname(file),extents[0].filename)!==file)throw Error('Only self-contained monolithic VMDK images are supported; consolidate split/external extents first.');
@@ -58,10 +64,10 @@ export async function readImport(data,binary,run=execute){
  const size=Math.ceil(info['virtual-size']/2**30);
  if(!Number.isInteger(size)||size<1||size>512)throw Error('Imported disks must be between 1 and 512 GiB.');
  if(!['ide','sata','virtio'].includes(controller)||!['linux-bios','windows10-uefi'].includes(guestProfile))throw Error('Choose BIOS or UEFI and an IDE, SATA or VirtIO destination controller.');
- return {source,file,format,cpu,ram,size,controller,guestProfile,sourceSize:identity.size,sourceModified:identity.mtimeMs};
+ return {source,file,format,cpu,ram,size,controller,guestProfile,sourceSize:identity.size,sourceModified:identity.mtimeMs,sourceDevice:identity.dev,sourceInode:identity.ino};
 }
 export async function convertImport(candidate,destination,binary,run=execute){
  await run(binary,['convert','-f',candidate.format,'-O','qcow2',candidate.file,destination],{timeout:3600000,maxBuffer:65536,windowsHide:true});
  const after=await lstat(candidate.file);
- if(after.size!==candidate.sourceSize||after.mtimeMs!==candidate.sourceModified)throw Error('The source disk changed during import. Keep the source VM shut down and retry.');
+ if(after.size!==candidate.sourceSize||after.mtimeMs!==candidate.sourceModified||after.dev!==candidate.sourceDevice||after.ino!==candidate.sourceInode)throw Error('The source disk changed during import. Keep the source VM shut down and retry.');
 }

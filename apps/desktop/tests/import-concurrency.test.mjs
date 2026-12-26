@@ -19,6 +19,7 @@ test('Linux HTTP shutdown completes while an ISO upload is held; resource mutati
  await Promise.race([once(child.stdout,'data'),once(child,'exit').then(()=>{throw Error(stderr||'Server exited before startup')})]);
  const base='http://127.0.0.1:1446';
  const {token}=await fetch(base+'/api/session').then(r=>r.json());
+ const diagnostics=await fetch(base+'/api/host/diagnostics').then(r=>r.json());assert.equal(diagnostics.checks.find(check=>check.id==='backend').status,'ready','diagnostics use the actual libvirt host inventory adapter');
  const post=(url,body={})=>fetch(base+url,{method:'POST',headers:{Origin:base,'X-VirtuFold-Token':token,'Content-Type':'application/json'},body:JSON.stringify(body)});
  for(const route of ['/api/host/reserve','/api/host/preflight','/api/persistent-vms/import','/api/persistent-vms/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/snapshot-create','/api/persistent-vms/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/snapshot-restore','/api/persistent-vms/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/snapshot-delete']){
   const rejected=await fetch(base+route,{method:'POST',headers:{Origin:base,'Content-Type':'application/json'},body:'{}'});

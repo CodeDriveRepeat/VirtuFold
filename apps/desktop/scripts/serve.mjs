@@ -1,3 +1,4 @@
+import {vmWorkflowApi} from './vm-workflow-api.mjs';
 import {hostCapacity,assessCapacity,saveReserve,requireCapacity,libvirtMachines} from './host-capacity.mjs';
 import {CloudShell} from './cloud-shell.mjs';
 import {describeLibvirtConsole,connectLibvirtConsole} from './libvirt-console.mjs';
@@ -70,9 +71,20 @@ const osLibrary=new OsLibrary();
 const isoChooser=new IsoChooser();
 const consoles=new RemoteConsoles({origin,ownerKey:token,sshPrerequisite:sshServerPrerequisite(),describe:id=>native?direct('remote-console',id):describeLibvirtConsole(id),connectEndpoint:connectLibvirtConsole});
 const cloudShell=new CloudShell({origin,ownerKey:token});
+async function workflowInventory(){
+ if(native)return direct('inventory');
+ const result=JSON.parse((await exec('/usr/bin/python3',[fileURLToPath(new URL('./host.py',import.meta.url)),'inventory','{}'],{timeout:30000})).stdout);
+ result.capacity=await hostCapacity({vir:virsh,machines:result.machines});return result;
+}
+const workflows=vmWorkflowApi({token,replay,header:'x-virtufold-token',directBackend:native,
+ inventory:workflowInventory,list:()=>native?direct('list'):persistentVMs('list',null,{},virsh),
+ perform:(action,id,data)=>mutate(async()=>{return native?direct(action,id,data):persistentVMs(action,id,data,virsh);},...vmKeys(action,id)),
+ directory:path.join(homedir(),'Backups','VirtuFold','Scheduled'),
+});
+
 const pendingChanges=new Set();
 let quitRequested=false;
-const cannotQuit=()=>pendingChanges.size?'A resource operation is still running. Wait for it to finish before quitting the manager.':'';
+const cannotQuit=()=>pendingChanges.size||workflows.busy?'A resource operation is still running. Wait for it to finish before quitting the manager.':'';
 function requestQuit(){
   const error=cannotQuit();if(error)return error;
   quitRequested=true;return '';
@@ -123,6 +135,7 @@ const server = http.createServer(async (req, res) => {
       res.once('finish',stop);
       return json(200,{accepted:true});
     }
+    const workflowReply=await workflows.handle(req);if(workflowReply)return json(workflowReply.status,workflowReply.body);
     if(req.url==='/api/host/reserve'||req.url==='/api/host/preflight'){
       if(req.method!=='POST')return json(405,{error:'Unsupported method'});
       if(req.headers['x-virtufold-token']!==token)return json(403,{error:'Invalid owner session'});
@@ -166,7 +179,7 @@ const server = http.createServer(async (req, res) => {
       let body='';req.setEncoding('utf8');for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>65536)return json(413,{error:'Request too large'});}
       const data=JSON.parse(body||'{}'),abort=new AbortController();res.once('close',()=>abort.abort());
       const operation=()=>native?direct(action,guestReady?.[1],{...data,signal:abort.signal}):persistentVMs(action,guestReady?.[1],data,virsh);
-      return json(200,await (guestReady?operation():mutate(operation,'resources')));
+      return json(200,await (guestReady?operation():replay(req.headers['x-virtufold-request'],req.url,body,()=>mutate(operation,'resources'))));
     }
     if(req.url==='/api/persistent-vms/import'){
       if(req.method!=='POST')return json(405,{error:'Unsupported method'});
@@ -407,7 +420,7 @@ async function stop(){
   // launcher can publish a replacement descriptor on the same port.
   if(instance)await removeInstance(instancePath,instance).catch(error=>console.error('Instance cleanup:',error.message));
   for(const {job} of osLibrary.active.values())osLibrary.cancel(job.id);
-  cloudShell.close();consoles.close();server.close();
+  workflows.scheduler.stop();cloudShell.close();consoles.close();server.close();
   // Do not terminate detached VM supervisors. The manager's idle HTTP clients
   // must not prevent an explicit quit or upgrade shutdown from completing.
   server.closeIdleConnections();
@@ -428,6 +441,7 @@ function openBrowser() {
 }
 async function startManager(){try{
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
+  if(!updateHealth&&native)workflows.scheduler.start();
   if(!updateHealth)instance=await publishInstance({file:instancePath,port,backend,secret:token});
   console.log(`VirtuFold: ${origin}`);
   if(updateHealth){

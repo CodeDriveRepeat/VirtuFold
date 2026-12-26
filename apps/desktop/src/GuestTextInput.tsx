@@ -1,0 +1,9 @@
+import {useEffect,useRef,useState} from 'react';
+import type RFB from '@novnc/novnc';
+import {typeGuestText} from '../scripts/guest-input.mjs';
+export function GuestTextInput({client,connected}:{client:React.RefObject<RFB|null>;connected:boolean}){
+ const [text,setText]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');const run=useRef<AbortController|null>(null),connection=useRef(connected);connection.current=connected;
+ useEffect(()=>{if(!connected){run.current?.abort();setText('');}return()=>run.current?.abort();},[connected]);
+ async function send(){if(!connected||!client.current||busy)return;setBusy(true);setError('');setNotice('');const controller=new AbortController();run.current=controller;try{await typeGuestText(client.current,text,{signal:controller.signal,connected:()=>connection.current});setText('');setNotice('Text sent as keyboard input. Check the guest window for the result.');}catch(reason){setError(controller.signal.aborted?'Text entry stopped. Previously sent characters remain in the guest.':reason instanceof Error?reason.message:String(reason));}finally{setBusy(false);run.current=null;}}
+ return <details className="portal-help vm-operation"><summary>Type text into the guest</summary><p>Focus the target field inside the VM first. Text is sent as keystrokes, including Enter and Tab. Guest keyboard layout and application input support determine the result; this does not synchronize clipboards.</p><label>Text to type<textarea rows={3} maxLength={4096} value={text} disabled={busy} onChange={event=>setText(event.target.value)}/></label><div className="command-bar"><button disabled={!connected||busy||!text} onClick={()=>void send()}>Send text to guest</button>{busy&&<button onClick={()=>run.current?.abort()}>Stop text entry</button>}</div>{error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}</details>;
+}
