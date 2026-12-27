@@ -34,3 +34,7 @@ VirtuFold should not add equivalent service catalogs, deployment plans or manage
 The link between the projects is a product boundary, not a migration or integration promise. Removing VM networking, storage, images or recovery from VirtuFold would break its VM workflow and is not the goal.
 
 See [current features](features.md), the [user guides](user/README.md) and the [VM-focused roadmap](../ROADMAP.md).
+
+## Public language
+
+Describe VirtuFold's capabilities, supported file formats and measurable acceptance goals directly. Keep public documentation, UI, issues, pull requests and release descriptions free of competing-product names and comparisons. Preserve required format/protocol identifiers and upstream legal attribution.

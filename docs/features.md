@@ -14,7 +14,7 @@ Change supported CPU, memory, display, storage controller, boot order, disks, op
 
 ## Import and snapshots
 
-Import a copy of a standalone VirtualBox VDI, Hyper-V VHD/VHDX, self-contained VMware VMDK, QCOW2 or raw disk. Restricted OVF 1 definitions support one BIOS VM with one local IDE/SATA disk; general OVA appliances are not supported. Supported BIOS `.vbox` definitions also supply CPU, memory and controller settings. Keep the source VM shut down throughout the copy. See the [supported source formats and preparation](user/en.md#10-import-choose-the-source).
+Import a copy of a standalone VDI, VHD/VHDX, self-contained VMDK, QCOW2 or raw disk. Restricted OVF 1 definitions support one BIOS VM with one local IDE/SATA disk; general OVA appliances are not supported. Supported BIOS `.vbox` definitions also supply CPU, memory and controller settings. Keep the source VM shut down throughout the copy. See the [supported source formats and preparation](user/en.md#10-import-choose-the-source).
 
 Create, restore and delete snapshots of powered-off managed VMs. Direct-QEMU snapshots capture VM-owned disks, settings, firmware and TPM state together; detach independent disks and NIC resources first. Libvirt snapshots require one managed BIOS disk without TPM/NVRAM. Restoring replaces the VM’s current state and discards later changes. Keep separate backups. See the [snapshot guide](user/en.md#17-create-a-snapshot).
 
@@ -71,4 +71,4 @@ See [VM operations and limits](user/vm-operations.md). Native platform and final
 
 The sidebar’s OpenTofu automation workspace supports saved-plan change previews, reviewed apply, teardown previews, convergence checks and retained operation history. New sample readiness and deployment gates run during apply so offline guests do not block cleanup. See [OpenTofu automation](user/opentofu.md) for scope, recovery and migration.
 
-Source builds with provider 0.5.0 can manage direct-QEMU independent data disks, NICs and attachments through OpenTofu, with a separate power resource for ordered startup/teardown. Device changes require a stopped VM. See [the device workflow](user/opentofu.md#independent-devices-and-ordered-power-provider-050) and the [single-host parity program](engineering/single-host-parity.md) for remaining gaps; full vSphere parity is not claimed.
+Source builds with provider 0.5.0 can manage direct-QEMU independent data disks, NICs and attachments through OpenTofu, with a separate power resource for ordered startup/teardown. Device changes require a stopped VM. See [the device workflow](user/opentofu.md#independent-devices-and-ordered-power-provider-050) and the [single-host parity program](engineering/single-host-parity.md) for remaining gaps; the complete capability target remains open.

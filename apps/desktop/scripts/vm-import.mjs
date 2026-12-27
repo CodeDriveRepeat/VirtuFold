@@ -21,9 +21,9 @@ export async function readImport(data,binary,run=execute){
   const handle=await open(file,'r');let text;
   try{if(!(await handle.stat()).isFile()||(await handle.stat()).size>2**20)throw Error('Invalid or oversized .vbox file');text=await handle.readFile('utf8');}finally{await handle.close();}
   const doc=xmlDocument(text),machine=one(doc,'Machine');
-  if(doc.documentElement.localName!=='VirtualBox')throw Error('Expected a VirtualBox settings document');
-  if(machine.getAttribute('stateFile')||machine.getAttribute('currentSnapshot')||elements(machine,'Snapshot').length)throw Error('Saved states and VirtualBox snapshot trees must be consolidated in the source application before import.');
-  if(elements(machine,'TPM').some(n=>n.getAttribute('type')!=='None'))throw Error('VirtualBox TPM state cannot be migrated. Import is blocked to protect encrypted guest data.');
+  if(doc.documentElement.localName!=='VirtualBox')throw Error('Expected a supported .vbox settings document');
+  if(machine.getAttribute('stateFile')||machine.getAttribute('currentSnapshot')||elements(machine,'Snapshot').length)throw Error('Saved states and source snapshot trees must be consolidated in the source application before import.');
+  if(elements(machine,'TPM').some(n=>n.getAttribute('type')!=='None'))throw Error('Source TPM state cannot be migrated. Import is blocked to protect encrypted guest data.');
   const firmware=elements(machine,'Firmware')[0];
   if(firmware&&firmware.getAttribute('type')!=='BIOS')throw Error('This first .vbox importer supports BIOS guests. EFI/NVRAM migration requires a separate conversion.');
   const attached=elements(machine,'AttachedDevice').filter(n=>n.getAttribute('type')==='HardDisk');

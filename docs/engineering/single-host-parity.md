@@ -1,8 +1,6 @@
 # Single-host virtualization parity program
 
-Product direction approved on 2026-12-26: prioritize **single-host VM management**. vSphere's VM operations are the comparison baseline; a matching feature name is not evidence of equivalent behavior, reliability or platform support. This program remains incomplete until the applicable acceptance gates pass.
-
-The comparison references [vSphere Foundation's documented capabilities](https://www.vmware.com/docs/vmware-vsphere-foundation-faqs), the [current platform overview](https://blogs.vmware.com/cloud-foundation/2026/06/04/explore-whats-new-vmware-vsphere-foundation-9-1-resources-now-available/) and [VM clone/template API semantics](https://developer.broadcom.com/xapis/virtual-storage-lifecycle-management-api/latest/vim.vm.CloneSpec.html), reviewed 2026-12-26. Compare outcomes on a single host; do not claim equivalence to an ESXi/vCenter cluster or to an entire commercial bundle.
+Product direction approved on 2026-12-26: prioritize **single-host VM management**. The target is complete VM lifecycle management, reliable automation and measurable recovery; a feature name alone is not evidence of quality or platform support. This program remains incomplete until the applicable acceptance gates pass.
 
 Track the overall program in [GitHub issue #80](https://github.com/CodeDriveRepeat/VirtuFold/issues/80).
 
@@ -19,7 +17,7 @@ Statuses describe current source, not published installer availability. “Limit
 | Declarative VM/network provisioning and what-if | Provider and reviewed saved-plan UI implemented | Repeat apply has no changes; drift visible; stale plans rejected; partial apply recoverable | 1 |
 | Independent disks and NICs through IaC | Provider 0.5 implementation on direct QEMU; qualification below | Real QCOW2 data survives detach/reattach; UUID/MAC stable; ordered start/teardown; unrelated devices retained | 1 |
 | Safe software update, install and rollback | Implemented, qualification incomplete | Exact signed installers, native upgrades, rollback, real guest data and host restart | 1 |
-| VMware/VirtualBox/Hyper-V import | Limited standalone disks, BIOS vbox and single-disk OVF | Reviewed multi-disk OVA/OVF, controller mapping, copy preservation, unsupported dependency/checkpoint rejection | 2 |
+| Disk and VM definition import | Limited standalone disks, BIOS vbox and single-disk OVF | Reviewed multi-disk OVA/OVF, controller mapping, copy preservation, unsupported dependency/checkpoint rejection | 2 |
 | Export and portable appliances | Limited stopped system-disk export | Configuration plus multiple disks, firmware/TPM identity handling, verified round trip without overwrites | 2 |
 | Full clones and reusable templates | Limited stopped BIOS system-disk clone | Multi-disk UEFI/TPM, generalized guest identity, isolated template immutability and independent restored boot | 2 |
 | VM CPU/memory/disk configuration | Stopped configuration; growth limited to BIOS system disks | Preserve data and identity across growth/profile/device changes; filesystem expansion separately verified | 3 |
@@ -37,7 +35,7 @@ Statuses describe current source, not published installer availability. “Limit
 | Metrics, alarms, events and audit | Host budgets, diagnostics and selected operation logs | Per-VM CPU/RAM/disk/network histories, explicit failures, bounded retention, useful actionable alarms | 6 |
 | VM scale and performance | Provider limits include 16 vCPUs, 32 GiB RAM and a 512 GiB system disk per VM; other profiles vary | Host-bound limits, measured workloads and contention, resource headroom and supported large-VM coverage | 6 |
 | Hardware and guest compatibility | x86-64 on QEMU; acceleration/platform dependent | Native ARM guest path, supported virtio devices, Windows/Linux/FreeBSD and actual KVM/WHPX/HVF matrices | 6 |
-| Shared administration and operator roles | Local owner and scoped console viewers, not general vSphere-style RBAC | Separate role/account design, server authorization and audit; preserve the existing owner boundary | Later decision |
+| Shared administration and operator roles | Local owner and scoped console viewers, not general role-based administration | Separate role/account design, server authorization and audit; preserve the existing owner boundary | Later decision |
 | Lifecycle and security management | Local owner controls; console viewers scoped separately | Signed updates, dependency maintenance, native permissions, protected credentials and documented support matrix | 1–6 |
 | Multi-host inventory, migration, HA, DRS, distributed switches/storage | Not implemented; outside the approved first stage | Separate product/architecture decision and multi-host fault/partition qualification | Later decision |
 
@@ -54,7 +52,7 @@ A stage closes only after applicable persistence, API, provider, UI, documentati
 
 ## Implementation choices
 
-Reuse QEMU/QMP, libvirt and their maintained guest tooling. Before adding hotplug, snapshots, saved state or storage infrastructure, compare their documented supported operations rather than reimplementing hypervisor behavior. Record licensing, platform differences and unsupported cases with the relevant implementation. [Libvirt's domain format](https://www.libvirt.org/formatdomain) documents existing disk, device and guest-agent mechanisms; these are candidates, not a claim of implemented VirtuFold support. Do not copy VMware implementation code or imply VMware compatibility from naming alone.
+Reuse QEMU/QMP, libvirt and their maintained guest tooling. Before adding hotplug, snapshots, saved state or storage infrastructure, compare their documented supported operations rather than reimplementing hypervisor behavior. Record licensing, platform differences and unsupported cases with the relevant implementation. [Libvirt's domain format](https://www.libvirt.org/formatdomain) documents existing disk, device and guest-agent mechanisms; these are candidates, not a claim of implemented VirtuFold support. Preserve upstream licensing and attribution, and verify format compatibility with acceptance tests.
 
 Retain the [product boundary](../product-scope.md): managed databases, Kubernetes, application catalogs and general cloud services belong to Hearthplane. Supporting a VM's disk/network is in scope. This program does not introduce shared state, credentials or an integration between products.
 

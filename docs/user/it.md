@@ -84,7 +84,7 @@ Scegliere **Next → Destination**. Un `.vbox` fornisce CPU, memoria, BIOS e con
 
 Scegliere **Next → Review + import**. Verificare le impostazioni, confermare lo spegnimento dell’origine e scegliere **Import a copy**. Lasciare VirtuFold aperto durante la conversione. L’originale rimane; la copia si apre in **Overview**. Controllare **Configuration**, configurare la rete e avviare. In caso di errore, leggere il messaggio e correggere le impostazioni; i dati validi del modulo restano disponibili.
 
-Origini supportate: VirtualBox `.vbox` o `.vdi` indipendente, Hyper-V `.vhd`/`.vhdx` e VMware `.vmdk` monolitico autonomo. Un `.vbox` richiede BIOS, un solo VDI indipendente con percorso relativo nella sua cartella, IDE/SATA e nessun TPM. Non sono supportati configurazioni `.vmx`, `.vmcx`, OVA/OVF, stati salvati, catene di snapshot/checkpoint, VMDK divisi o contenitori cifrati. Consolidare o decifrare prima nell’applicazione originale.
+Origini supportate: `.vbox` o `.vdi` indipendente, `.vhd`/`.vhdx` e `.vmdk` monolitico autonomo. Un `.vbox` richiede BIOS, un solo VDI indipendente con percorso relativo nella sua cartella, IDE/SATA e nessun TPM. Non sono supportati configurazioni `.vmx`, `.vmcx`, OVA/OVF, stati salvati, catene di snapshot/checkpoint, VMDK divisi o contenitori cifrati. Consolidare o decifrare prima nell’applicazione originale.
 
 Cronologia snapshot, TPM, variabili firmware, Secure Boot, identificativi hardware e rete originali non vengono migrati. I dischi importati con QEMU diretto possono usare nuove variabili UEFI senza TPM. Conservare chiavi di recupero e backup indipendenti: potrebbero servire nuovi driver o una riparazione dell’avvio.
 

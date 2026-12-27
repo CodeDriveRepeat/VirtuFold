@@ -84,7 +84,7 @@ Choose **Next → Destination**. A `.vbox` supplies CPU, memory, BIOS firmware a
 
 Choose **Next → Review + import**. Check the settings, confirm that the source is shut down, then select **Import a copy**. Keep VirtuFold running during conversion. The original stays in place; the copied VM opens in **Overview**. Review **Configuration**, set networking and then start it. If import fails, read the error and correct the setup; valid form input remains available.
 
-Supported sources are VirtualBox `.vbox` or standalone `.vdi`, Hyper-V `.vhd`/`.vhdx`, and self-contained monolithic VMware `.vmdk`. A `.vbox` must use BIOS and exactly one standalone VDI referenced by a relative path inside its VM folder, with IDE/SATA and no TPM. Full `.vmx`, `.vmcx`, OVA/OVF, saved states, snapshot/checkpoint chains, split VMDK extents and encrypted containers are unsupported. Consolidate or decrypt in the source application first.
+Supported sources are `.vbox` or standalone `.vdi`, `.vhd`/`.vhdx`, and self-contained monolithic `.vmdk`. A `.vbox` must use BIOS and exactly one standalone VDI referenced by a relative path inside its VM folder, with IDE/SATA and no TPM. Full `.vmx`, `.vmcx`, OVA/OVF, saved states, snapshot/checkpoint chains, split VMDK extents and encrypted containers are unsupported. Consolidate or decrypt in the source application first.
 
 Source snapshot history, TPM state, firmware variables, Secure Boot settings, hardware IDs and network settings are not migrated. Direct-QEMU disk imports can use fresh UEFI variables without TPM. Keep recovery keys and independent backups: guest driver changes or boot repair may be needed.
 

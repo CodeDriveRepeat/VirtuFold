@@ -84,7 +84,7 @@ Choisissez **Next → Destination**. Un fichier `.vbox` fournit processeurs, mé
 
 Choisissez **Next → Review + import**. Vérifiez les paramètres, confirmez l’arrêt de la source et sélectionnez **Import a copy**. Laissez VirtuFold ouvert pendant la conversion. L’original reste en place ; la copie s’ouvre dans **Overview**. Vérifiez **Configuration**, configurez le réseau puis démarrez. En cas d’échec, lisez l’erreur et corrigez la configuration ; les saisies valides restent disponibles.
 
-Sources acceptées : VirtualBox `.vbox` ou `.vdi` autonome, Hyper-V `.vhd`/`.vhdx`, VMware `.vmdk` monolithique autonome. Un `.vbox` exige BIOS, un seul VDI autonome référencé par un chemin relatif dans son dossier, IDE/SATA et aucun TPM. Les configurations `.vmx`, `.vmcx`, OVA/OVF, états sauvegardés, chaînes de snapshots/checkpoints, VMDK répartis et conteneurs chiffrés ne sont pas pris en charge. Consolidez ou déchiffrez d’abord dans l’application source.
+Sources acceptées : `.vbox` ou `.vdi` autonome, `.vhd`/`.vhdx`, `.vmdk` monolithique autonome. Un `.vbox` exige BIOS, un seul VDI autonome référencé par un chemin relatif dans son dossier, IDE/SATA et aucun TPM. Les configurations `.vmx`, `.vmcx`, OVA/OVF, états sauvegardés, chaînes de snapshots/checkpoints, VMDK répartis et conteneurs chiffrés ne sont pas pris en charge. Consolidez ou déchiffrez d’abord dans l’application source.
 
 L’historique des snapshots, le TPM, les variables du firmware, Secure Boot, les identifiants matériels et le réseau source ne sont pas migrés. Les disques importés avec QEMU direct peuvent utiliser de nouvelles variables UEFI sans TPM. Gardez les clés de récupération et des sauvegardes indépendantes : des pilotes ou le démarrage peuvent nécessiter une réparation.
 
