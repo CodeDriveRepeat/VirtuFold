@@ -35,6 +35,7 @@ Statuses describe current source, not published installer availability. “Limit
 | Suspend/resume and saved state | Not implemented | CPU/backend compatibility, firmware/TPM preservation, resume after relaunch, reject incompatible host changes | 5 |
 | GPU/PCI/USB passthrough | Not implemented as a supported product workflow | Capability and isolation checks, supported drivers, narrowly scoped native authorization and real guest qualification | 6 |
 | Metrics, alarms, events and audit | Host budgets, diagnostics and selected operation logs | Per-VM CPU/RAM/disk/network histories, explicit failures, bounded retention, useful actionable alarms | 6 |
+| VM scale and performance | Provider limits include 16 vCPUs, 32 GiB RAM and a 512 GiB system disk per VM; other profiles vary | Host-bound limits, measured workloads and contention, resource headroom and supported large-VM coverage | 6 |
 | Hardware and guest compatibility | x86-64 on QEMU; acceleration/platform dependent | Native ARM guest path, supported virtio devices, Windows/Linux/FreeBSD and actual KVM/WHPX/HVF matrices | 6 |
 | Shared administration and operator roles | Local owner and scoped console viewers, not general vSphere-style RBAC | Separate role/account design, server authorization and audit; preserve the existing owner boundary | Later decision |
 | Lifecycle and security management | Local owner controls; console viewers scoped separately | Signed updates, dependency maintenance, native permissions, protected credentials and documented support matrix | 1–6 |
@@ -63,12 +64,14 @@ Targets are concrete: fewer steps from image to a verified guest; accurate saved
 
 ## Current first-stage acceptance
 
-- [ ] Real OpenTofu device graph: create stopped VM → attach independent disk/NIC → apply desired power → check guest readiness.
-- [ ] Unchanged repeat plan/apply preserves VM/disk/NIC identities and MACs.
-- [ ] Detach and reattach preserve real independent-disk data; removal of an attachment does not remove the device.
-- [ ] Destroy stops guests, detaches devices, removes only state-owned infrastructure and converges on repetition.
-- [ ] Slow real guests can shut down gracefully without using the monitor-command deadline; an actual timeout retains the VM.
-- [ ] Run all source/provider/browser regressions and record the exact source and live-test scope.
+The checked items below have local Linux/direct-QEMU source evidence in the [qualification report](single-host-parity-qualification.md). They do not close native or final-package qualification.
+
+- [x] Real OpenTofu device graph: create stopped VM → attach independent disk/NIC → apply desired power → check guest readiness.
+- [x] Unchanged repeat plan/apply preserves VM/disk/NIC identities and MACs.
+- [x] Detach and reattach preserve real independent-disk data; removal of an attachment does not remove the device.
+- [x] Destroy stops guests, detaches devices, removes only state-owned infrastructure and converges on repetition.
+- [x] Graceful shutdown has a separate exit deadline; delayed-exit/timeout unit checks and the TCG guest lifecycle pass without forcing guests off.
+- [x] Run all source/provider/browser regressions and record the exact source and live-test scope.
 - [ ] Finish the native/final signed-package gates in [stable readiness](../release/stable-readiness.md).
 
 A passing source or Linux lab result does not close the final native release gate or the remaining stages above.
