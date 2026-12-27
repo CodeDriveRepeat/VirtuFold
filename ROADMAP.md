@@ -6,7 +6,7 @@ This page describes planned work and areas under consideration, not delivered fe
 
 ## Current priority: single-host virtualization parity
 
-The product owner selected **single-host VM management first** on 2026-12-26. Use vSphere's VM workflows as a comparison baseline while preserving the VM-focused product boundary. The [capability matrix, delivery stages and acceptance gates](docs/engineering/single-host-parity.md) track the remaining work. Full parity or superiority is not yet established; multi-host clusters, live migration, HA and distributed scheduling/storage remain a later decision.
+The product owner selected **single-host VM management first** on 2026-12-26. Use complete VM lifecycle outcomes and measurable reliability goals while preserving the VM-focused product boundary. The [capability matrix, delivery stages and acceptance gates](docs/engineering/single-host-parity.md) track the remaining work. Full parity or superiority is not yet established; multi-host clusters, live migration, HA and distributed scheduling/storage remain a later decision.
 
 The immediate increment closes slow graceful-shutdown handling and adds provider-managed independent disks, NICs, attachments and ordered VM power. The existing stable qualification gates below remain mandatory. Subsequent stages cover portability/templates, guest/device operations, local storage/network policy, online protection and observability.
 
@@ -42,7 +42,7 @@ are outside these release gates.
 ## Next: make the VM lifecycle easier
 
 - Improve the VM creation/import review, installation progress, actionable diagnostics and the path back to a running guest's console.
-- Expand beyond restricted single-disk OVF 1 import to reviewed OVA/multi-disk OVF, VMware/Hyper-V configuration and source checkpoint chains, with clear compatibility and data-preservation checks.
+- Expand beyond restricted single-disk OVF 1 import to reviewed OVA/multi-disk OVF, additional VM definitions and source checkpoint chains, with clear compatibility and data-preservation checks.
 - Extend disk growth and cloning beyond the current stopped, single-system-disk BIOS scope; investigate supported live device attachment.
 - Improve VM network diagnostics, host bridge preparation and routing between VM subnets.
 - Expand guest tools, remote desktop options, OS installer choices and guest OS information.

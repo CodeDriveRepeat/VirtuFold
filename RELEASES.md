@@ -14,7 +14,7 @@ Close VirtuFold before updating and keep backups of important guests. Current in
 
 ## 0.3.8-beta.3 — automated labs and host reserves
 
-- Updated dashboard and guided VM import from supported VirtualBox, Hyper-V and VMware disks.
+- Updated dashboard and guided VM import from supported VDI, VHD/VHDX and VMDK disks.
 - Powered-off snapshots with create, restore and delete controls.
 - Local terminal with bundled OpenTofu **1.13.13+virtufold.1**, VirtuFold provider **0.3.0** and runnable VM/network configurations.
 - A two-VM Ubuntu lab that sets up guest accounts, static networking and services, then checks SSH and HTTP readiness. New workspaces pin the latest supported Ubuntu LTS image; existing workspaces retain their OS version.

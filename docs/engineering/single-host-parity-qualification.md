@@ -44,4 +44,4 @@ The earlier live run exposed a teardown blocker: offline device detach rechecked
 
 ## Remaining acceptance
 
-The broader program and the [stable native/final-package gates](../release/stable-readiness.md) remain open. These results support the first source increment; they do not establish full vSphere feature parity or a stable release.
+The broader program and the [stable native/final-package gates](../release/stable-readiness.md) remain open. These results support the first source increment; they do not establish the full capability target or a stable release.

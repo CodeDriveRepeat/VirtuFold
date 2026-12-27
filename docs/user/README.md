@@ -10,7 +10,7 @@ Choose your language. Each guide follows the same illustrated workflows. Button 
 - [Italiano](it.md)
 - [Deutsch](de.md)
 
-All five guides cover source selection, destination settings and review for VirtualBox/Hyper-V/VMware imports; powered-off snapshot creation, restore and deletion; supported formats, backend limits and recovery precautions.
+All five guides cover source selection, destination settings and review for disk and VM definition imports; powered-off snapshot creation, restore and deletion; supported formats, backend limits and recovery precautions.
 
 The screenshots use example resources in the English interface. Older screenshots may label **VM overview** as **Lab Overview**. Host-specific controls may differ.
 

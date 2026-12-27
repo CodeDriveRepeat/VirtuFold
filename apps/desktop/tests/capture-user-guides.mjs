@@ -31,6 +31,9 @@ try{
   if(url.origin!==origin){unexpected.push(url.origin);return route.abort();}
   if(!url.pathname.startsWith('/api/'))return route.continue();
   const action=url.pathname.split('/').pop();
+  if(url.pathname==='/api/host/diagnostics')return route.fulfill({json:{checkedAt:host.capacity.checkedAt,checks:[],networks:{checks:[]}}});
+  if(url.pathname==='/api/application/updates')return route.fulfill({json:{supported:false,version:null,pending:false,rollbackAvailable:false}});
+  if(url.pathname==='/api/iac/workspaces')return route.fulfill({json:{workspaces:[]}});
   if(url.pathname==='/api/session')return route.fulfill({json:{token:'synthetic-documentation-fixture'}});
   if(url.pathname==='/api/host/inventory')return route.fulfill({json:host});
   if(url.pathname==='/api/persistent-vms')return route.fulfill({json:machines});
