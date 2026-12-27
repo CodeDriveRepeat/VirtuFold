@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	ds "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"strings"
@@ -31,27 +32,37 @@ func (r *hostSource) Configure(_ context.Context, q datasource.ConfigureRequest,
 	}
 }
 func (r *hostSource) Read(ctx context.Context, q datasource.ReadRequest, s *datasource.ReadResponse) {
+	if !checkCapacity(ctx, r.c, q.Config, &s.Diagnostics) {
+		return
+	}
+
+	s.State.Raw = q.Config.Raw
+	s.State.Schema = q.Config.Schema
+	s.Diagnostics.Append(s.State.SetAttribute(ctx, path.Root("ready"), true)...)
+}
+
+func checkCapacity(ctx context.Context, c *client, g getter, d *diag.Diagnostics) bool {
 	var values types.List
-	s.Diagnostics.Append(q.Config.GetAttribute(ctx, path.Root("vms"), &values)...)
+	d.Append(g.GetAttribute(ctx, path.Root("vms"), &values)...)
 	var vms []struct {
 		Name types.String `tfsdk:"name"`
 		CPU  types.Int64  `tfsdk:"cpu"`
 		RAM  types.Int64  `tfsdk:"ram_mib"`
 		Disk types.Int64  `tfsdk:"disk_gib"`
 	}
-	s.Diagnostics.Append(values.ElementsAs(ctx, &vms, false)...)
-	if s.Diagnostics.HasError() {
-		return
+	d.Append(values.ElementsAs(ctx, &vms, false)...)
+	if d.HasError() {
+		return false
 	}
 	if len(vms) < 1 || len(vms) > 64 {
-		s.Diagnostics.AddError("Invalid deployment", "Provide 1–64 planned VMs")
-		return
+		d.AddError("Invalid deployment", "Provide 1–64 planned VMs")
+		return false
 	}
 	requests := []map[string]any{}
 	for _, vm := range vms {
 		if vm.Name.ValueString() == "" || vm.CPU.ValueInt64() < 1 || vm.RAM.ValueInt64() < 512 || vm.Disk.ValueInt64() < 1 {
-			s.Diagnostics.AddError("Invalid deployment", "Each VM needs a name, CPU, memory and storage budget")
-			return
+			d.AddError("Invalid deployment", "Each VM needs a name, CPU, memory and storage budget")
+			return false
 		}
 		requests = append(requests, map[string]any{"name": vm.Name.ValueString(), "cpu": vm.CPU.ValueInt64(), "ram": vm.RAM.ValueInt64(), "size": vm.Disk.ValueInt64()})
 	}
@@ -59,15 +70,13 @@ func (r *hostSource) Read(ctx context.Context, q datasource.ReadRequest, s *data
 		Ready    bool
 		Problems []string
 	}
-	if err := r.c.call(ctx, "POST", "/api/host/preflight", map[string]any{"requests": requests}, &result); err != nil {
-		s.Diagnostics.AddError("Host preflight unavailable", err.Error())
-		return
+	if err := c.call(ctx, "POST", "/api/host/preflight", map[string]any{"requests": requests}, &result); err != nil {
+		d.AddError("Host preflight unavailable", err.Error())
+		return false
 	}
 	if !result.Ready {
-		s.Diagnostics.AddError("Host reserve prevents deployment", fmt.Sprintf("%s. Adjust the plan or host reserve in Settings.", strings.Join(result.Problems, " ")))
-		return
+		d.AddError("Host reserve prevents deployment", fmt.Sprintf("%s. Adjust the plan or host reserve in Settings.", strings.Join(result.Problems, " ")))
+		return false
 	}
-	s.State.Raw = q.Config.Raw
-	s.State.Schema = q.Config.Schema
-	s.Diagnostics.Append(s.State.SetAttribute(ctx, path.Root("ready"), true)...)
+	return true
 }

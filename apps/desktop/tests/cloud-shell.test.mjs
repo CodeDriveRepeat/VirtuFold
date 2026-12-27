@@ -57,3 +57,13 @@ test('automated sample pins latest LTS once and uses bundled OpenTofu without ho
 test('Windows terminal environment preserves one case-insensitive PATH and prefers bundled tools',async()=>{
  const root=await mkdtemp(path.join(tmpdir(),'virtufold-path-'));try{await mkdir(path.join(root,'opentofu'));await writeFile(path.join(root,'opentofu/tofu.exe'),'fixture');const inherited={Path:'C:\\Windows;C:\\Tools',KEEP:'retained'},result=terminalEnvironment(root,inherited,'win32');assert.equal(result.PATH,path.join(root,'opentofu')+';'+inherited.Path);assert(!('Path' in result));assert.equal(result.KEEP,'retained');assert.equal(inherited.Path,'C:\\Windows;C:\\Tools')}finally{await rm(root,{recursive:true,force:true})}
 });
+
+test('workspace-only setup persists validated sample inputs without a PTY ticket or private key',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'virtufold-iac-inputs-')),toolRoot=fileURLToPath(new URL('../tools/',import.meta.url)),origin='http://127.0.0.1:18491';const shell=new CloudShell({root,toolRoot,origin,ownerKey:owner});
+ const req=body=>{const value=Readable.from([JSON.stringify(body)]);value.method='POST';value.headers=request(origin).headers;return value;};
+ try{
+  const result=await shell.open(req({sample:'network-vm',terminal:false,variables:{iso_path:'/tmp/linux.iso',accelerator:'tcg'}}));assert.equal(result.socket,null);assert.equal(shell.tickets.size,0);assert.deepEqual(JSON.parse(await readFile(path.join(result.workspace,'terraform.tfvars.json'))),{iso_path:'/tmp/linux.iso',accelerator:'tcg'});
+  await assert.rejects(shell.open(req({sample:'two-vm-lab',terminal:false,variables:{ssh_public_key:'-----BEGIN OPENSSH PRIVATE KEY-----'}})),/public key/);
+  await assert.rejects(shell.open(req({sample:'network-only',variables:{unexpected:'ignored'}})),/Invalid sample/);
+ }finally{shell.close();await rm(root,{recursive:true,force:true});}
+});

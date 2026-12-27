@@ -3,7 +3,7 @@ terraform {
   required_providers {
     virtufold = {
       source  = "codedriverepeat/virtufold"
-      version = "0.3.0"
+      version = "0.4.0"
     }
   }
 }
@@ -61,7 +61,7 @@ locals {
     WantedBy=multi-user.target
   UNIT
 }
-data "virtufold_host" "lab" {
+resource "virtufold_deployment_check" "lab" {
   vms = [for name in ["web", "worker"] : {
     name     = name
     cpu      = local.lab_cpu
@@ -70,7 +70,7 @@ data "virtufold_host" "lab" {
   }]
 }
 resource "virtufold_vnet" "lab" {
-  depends_on = [data.virtufold_host.lab]
+  depends_on = [virtufold_deployment_check.lab]
   name       = "AutomatedLab"
   cidr       = "10.70.0.0/16"
 }
@@ -101,14 +101,14 @@ resource "virtufold_vm" "web" {
     commands = ["systemctl daemon-reload", "systemctl enable --now virtufold-lab.service"]
   }
 }
-data "virtufold_guest" "web" {
+resource "virtufold_guest_ready" "web" {
   depends_on    = [virtufold_vm.web]
   vm_id         = virtufold_vm.web.id
   http_url      = "http://127.0.0.1:8080"
   http_contains = "web ready"
 }
 resource "virtufold_vm" "worker" {
-  depends_on   = [data.virtufold_guest.web]
+  depends_on   = [virtufold_guest_ready.web]
   name         = "worker"
   cpu          = local.lab_cpu
   ram_mib      = local.lab_ram_mib
@@ -129,12 +129,12 @@ resource "virtufold_vm" "worker" {
     commands = ["systemctl daemon-reload", "systemctl enable --now virtufold-lab.service"]
   }
 }
-data "virtufold_guest" "worker" {
+resource "virtufold_guest_ready" "worker" {
   depends_on    = [virtufold_vm.worker]
   vm_id         = virtufold_vm.worker.id
   http_url      = "http://127.0.0.1:8080"
   http_contains = "worker ready"
 }
 output "lab" {
-  value = { web = data.virtufold_guest.web, worker = data.virtufold_guest.worker }
+  value = { web = virtufold_guest_ready.web, worker = virtufold_guest_ready.worker }
 }

@@ -135,6 +135,10 @@ func (r *vfResource) Update(ctx context.Context, q resource.UpdateRequest, s *re
 	if s.Diagnostics.HasError() {
 		return
 	}
+	if read.State.Raw.IsNull() {
+		s.Diagnostics.AddError("VM disappeared", "Create a fresh plan before changing power")
+		return
+	}
 	if err := r.c.power(ctx, id.ValueString(), running.ValueBool()); err != nil {
 		s.Diagnostics.AddError("Power change failed; state retained", err.Error())
 		return

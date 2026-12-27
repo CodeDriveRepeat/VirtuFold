@@ -182,6 +182,8 @@ Open **Settings** and choose **Dark**, **Light** or **High contrast**. You can a
 
 ## 26. Use the terminal and OpenTofu
 
+Builds containing provider **0.4.0** also offer **OpenTofu automation** in the sidebar: open a workspace without a shell, preview changes or teardown, then apply a reviewed saved plan. See the [managed workflow, recovery and upgrade guide](opentofu.md). Older installers retain the terminal workflow below.
+
 OpenTofu is included in the installer and available in the VirtuFold terminal; no separate installation is needed. Select the **terminal icon** in the header (**Open terminal**), choose a **Sample configuration**, then **Start terminal**. This is a real host shell running as your desktop account, with access to your files and programs. A sample is copied into a new persistent workspace; it does not overwrite an existing lab.
 
 For a VM sample, create `terraform.tfvars` with an absolute `iso_path` and an available `accelerator`. Run `tofu init`, `tofu validate`, `tofu plan -out=lab.plan`, then review and run `tofu apply lab.plan`. Use **Refresh resources** to reload the portal; it also refreshes periodically while connected. Start the created BIOS VM in the portal and install its OS.

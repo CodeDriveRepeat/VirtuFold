@@ -1,5 +1,6 @@
 import {vmWorkflowApi} from './vm-workflow-api.mjs';
 import {hostCapacity,assessCapacity,saveReserve,requireCapacity,libvirtMachines} from './host-capacity.mjs';
+import {Iac} from './iac.mjs';
 import {CloudShell} from './cloud-shell.mjs';
 import {describeLibvirtConsole,connectLibvirtConsole} from './libvirt-console.mjs';
 import {sshServerPrerequisite} from './console.mjs';
@@ -71,6 +72,7 @@ const osLibrary=new OsLibrary();
 const isoChooser=new IsoChooser();
 const consoles=new RemoteConsoles({origin,ownerKey:token,sshPrerequisite:sshServerPrerequisite(),describe:id=>native?direct('remote-console',id):describeLibvirtConsole(id),connectEndpoint:connectLibvirtConsole});
 const cloudShell=new CloudShell({origin,ownerKey:token});
+const iac=new Iac({root:cloudShell.root,toolRoot:cloudShell.toolRoot,origin,ownerKey:token});
 async function workflowInventory(){
  if(native)return direct('inventory');
  const result=JSON.parse((await exec('/usr/bin/python3',[fileURLToPath(new URL('./host.py',import.meta.url)),'inventory','{}'],{timeout:30000})).stdout);
@@ -84,7 +86,7 @@ const workflows=vmWorkflowApi({token,replay,header:'x-virtufold-token',directBac
 
 const pendingChanges=new Set();
 let quitRequested=false;
-const cannotQuit=()=>pendingChanges.size||workflows.busy?'A resource operation is still running. Wait for it to finish before quitting the manager.':'';
+const cannotQuit=()=>pendingChanges.size||workflows.busy||iac.busy?'A resource operation is still running. Wait for it to finish before quitting the manager.':'';
 function requestQuit(){
   const error=cannotQuit();if(error)return error;
   quitRequested=true;return '';
@@ -135,6 +137,7 @@ const server = http.createServer(async (req, res) => {
       res.once('finish',stop);
       return json(200,{accepted:true});
     }
+    const iacReply=await iac.handle(req);if(iacReply)return json(200,iacReply);
     const workflowReply=await workflows.handle(req);if(workflowReply)return json(workflowReply.status,workflowReply.body);
     if(req.url==='/api/host/reserve'||req.url==='/api/host/preflight'){
       if(req.method!=='POST')return json(405,{error:'Unsupported method'});
@@ -212,7 +215,7 @@ const server = http.createServer(async (req, res) => {
     if(native){
       if(req.method==='GET'){
         if(req.url==='/api/session'){res.setHeader('X-VirtuFold-Replay','native-resources-v1');return json(200,{token});}
-        if(req.url==='/api/host/inventory')return json(200,await direct('inventory'));
+        if(req.url==='/api/host/inventory'){res.setHeader('X-VirtuFold-Replay','native-resources-v1');return json(200,await direct('inventory'));}
         if(req.url==='/api/persistent-vms')return json(200,await direct('list'));
       }
       const networkRoute=req.url.match(/^\/api\/host\/(network|remove-network|vnet|remove-vnet|subnet|remove-subnet|disk|attach|detach|remove-disk|nic|update-nic|remove-nic|attach-nic|detach-nic)$/);
