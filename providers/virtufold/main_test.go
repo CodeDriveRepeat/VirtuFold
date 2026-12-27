@@ -2,14 +2,18 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	rs "github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -127,4 +131,106 @@ func TestLibvirtReadResolvesObservedInterfaceToNetworkUUID(t *testing.T) {
 	if cpu.ValueInt64() != 3 {
 		t.Fatal("CPU drift was not observed", cpu)
 	}
+}
+
+func TestRetryUsesSameIdentityOnlyAfterReplayAdvertisement(t *testing.T) {
+	for _, failure := range []string{"connection", "body"} {
+		for _, advertised := range []bool{false, true} {
+			t.Run(failure+fmt.Sprint(advertised), func(t *testing.T) {
+				calls := 0
+				var mu sync.Mutex
+				key := ""
+				server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					if r.Method == "GET" {
+						if advertised {
+							w.Header().Set("X-VirtuFold-Replay", "native-resources-v1")
+						}
+						fmt.Fprint(w, `{}`)
+						return
+					}
+					mu.Lock()
+					defer mu.Unlock()
+					calls++
+					current := r.Header.Get("X-VirtuFold-Request")
+					if !uuid.MatchString(current) {
+						t.Error("missing request identity")
+					}
+					if key != "" && key != current {
+						t.Error("retry used new identity")
+					}
+					key = current
+					if calls == 1 {
+						if failure == "body" {
+							w.Header().Set("Content-Length", "128")
+							fmt.Fprint(w, "{")
+							return
+						}
+						connection, _, err := w.(http.Hijacker).Hijack()
+						if err != nil {
+							t.Error(err)
+							return
+						}
+						connection.Close()
+						return
+					}
+					fmt.Fprint(w, `{"id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"}`)
+				}))
+				defer server.Close()
+				c, _ := newClient(server.URL, strings.Repeat("a", 64))
+				_ = c.call(context.Background(), "GET", "/api/host/inventory", nil, nil)
+				err := c.call(context.Background(), "POST", "/api/host/vnet", map[string]string{"name": "Lab"}, nil)
+				mu.Lock()
+				defer mu.Unlock()
+				if advertised && (err != nil || calls != 2) {
+					t.Fatal("safe replay failed", err, calls)
+				}
+				if !advertised && (err == nil || calls != 1) {
+					t.Fatal("unadvertised mutation retried", err, calls)
+				}
+			})
+		}
+
+	}
+}
+
+func TestDeleteAlreadyAbsentResourceDoesNotMutate(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "GET" {
+			t.Fatal("delete issued for absent resource")
+		}
+		fmt.Fprint(w, `{"direct":true,"vnets":[]}`)
+	}))
+	defer server.Close()
+	c, _ := newClient(server.URL, strings.Repeat("a", 64))
+	r := &vfResource{kind: "vnet", c: c}
+	var schema resource.SchemaResponse
+	r.Schema(context.Background(), resource.SchemaRequest{}, &schema)
+	state := testState(t, schema.Schema, map[string]attr.Value{"id": types.StringValue("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"), "backend": types.StringValue("direct-qemu")})
+	var result resource.DeleteResponse
+	r.Delete(context.Background(), resource.DeleteRequest{State: state}, &result)
+	if result.Diagnostics.HasError() {
+		t.Fatal(result.Diagnostics)
+	}
+}
+
+func testState(t *testing.T, schema rs.Schema, values map[string]attr.Value) tfsdk.State {
+	t.Helper()
+	ctx := context.Background()
+	kinds := schema.Type().(types.ObjectType).AttrTypes
+	all := map[string]attr.Value{}
+	for name, kind := range kinds {
+		value, err := kind.ValueFromTerraform(ctx, tftypes.NewValue(kind.TerraformType(ctx), nil))
+		if err != nil {
+			t.Fatal(err)
+		}
+		all[name] = value
+	}
+	for name, value := range values {
+		all[name] = value
+	}
+	state := tfsdk.State{Schema: schema}
+	if diagnostics := state.Set(ctx, types.ObjectValueMust(kinds, all)); diagnostics.HasError() {
+		t.Fatal(diagnostics)
+	}
+	return state
 }

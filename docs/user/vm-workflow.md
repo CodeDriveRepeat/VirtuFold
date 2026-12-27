@@ -24,7 +24,7 @@ After an interrupted operation, review the retained resources and follow [manage
 
 ## 5. Automate VM deployments
 
-Open the local terminal to use bundled OpenTofu and the VirtuFold provider. Review a plan before applying it. The samples cover VM definitions and their networks, including a two-VM Ubuntu lab with guest setup and readiness checks. They manage the same resources as the portal. Keep configuration, state and lock files, and use the [sample prerequisites and recovery instructions](examples/README.md).
+In builds containing provider 0.4.0, use [OpenTofu automation](opentofu.md) for saved-plan previews, apply, teardown and recovery. Open the local terminal to use bundled OpenTofu and the VirtuFold provider. Review a plan before applying it. The samples cover VM definitions and their networks, including a two-VM Ubuntu lab with guest setup and readiness checks. They manage the same resources as the portal. Keep configuration, state and lock files, and use the [sample prerequisites and recovery instructions](examples/README.md).
 
 Guest setup may install software inside a VM. That software remains guest-managed; VirtuFold does not turn it into a managed cloud service.
 

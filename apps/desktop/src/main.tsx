@@ -265,6 +265,7 @@ function App() {
               </button>
             </React.Fragment>
           ))}
+          <button className="nav-item" aria-expanded={shellOpen} aria-controls="local-terminal" onClick={()=>setShellOpen(true)}><SquareTerminal aria-hidden="true"/><span>OpenTofu automation</span></button>
         </nav>
         <div className="sidebar-footer"><Server size={16} aria-hidden="true"/><span>Cloud-style VM management<small>Your workstation · Your virtual machines</small></span></div>
       </aside>

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -10,6 +11,7 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
@@ -37,6 +39,7 @@ var uuid = regexp.MustCompile(`^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$`)
 type client struct {
 	endpoint, token string
 	http            *http.Client
+	replay          atomic.Bool
 }
 
 func newClient(endpoint, token string) (*client, error) {
@@ -47,7 +50,7 @@ func newClient(endpoint, token string) (*client, error) {
 	if !regexp.MustCompile(`^[a-f0-9]{64}$`).MatchString(token) {
 		return nil, fmt.Errorf("Open the VirtuFold terminal to provide an owner session")
 	}
-	return &client{endpoint, token, &http.Client{Timeout: 30 * time.Minute, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return fmt.Errorf("redirects are not allowed") }}}, nil
+	return &client{endpoint: endpoint, token: token, http: &http.Client{Timeout: 30 * time.Minute, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return fmt.Errorf("redirects are not allowed") }}}, nil
 }
 func (c *client) call(ctx context.Context, method, route string, data any, out any) error {
 	var input io.Reader
@@ -66,15 +69,40 @@ func (c *client) call(ctx context.Context, method, route string, data any, out a
 	req.Header.Set("X-VirtuFold-Key", c.token)
 	req.Header.Set("X-VirtuFold-Token", c.token)
 	req.Header.Set("Content-Type", "application/json")
-	response, e := c.http.Do(req)
-	if e != nil {
-		return fmt.Errorf("VirtuFold request failed; refresh inventory before retrying a create: %w", e)
+	replayable := method == "POST" && regexp.MustCompile(`^/api/(persistent-vms(?:/cloud|/[a-f0-9-]{36}/(?:start|shutdown|remove))?|host/(?:vnet|subnet|remove-vnet|remove-subnet))$`).MatchString(route)
+	if replayable {
+		var key [16]byte
+		if _, err := rand.Read(key[:]); err != nil {
+			return err
+		}
+		req.Header.Set("X-VirtuFold-Request", fmt.Sprintf("%x-%x-%x-%x-%x", key[:4], key[4:6], key[6:8], key[8:10], key[10:]))
 	}
-	defer response.Body.Close()
-	b, e := io.ReadAll(io.LimitReader(response.Body, 8*1024*1024+1))
-	if e != nil {
-		return e
+	var response *http.Response
+	var b []byte
+	for attempt := 0; attempt < 2; attempt++ {
+		request := req.Clone(ctx)
+		if req.GetBody != nil {
+			request.Body, e = req.GetBody()
+			if e != nil {
+				return e
+			}
+		}
+		response, e = c.http.Do(request)
+		if e == nil {
+			if response.Header.Get("X-VirtuFold-Replay") == "native-resources-v1" {
+				c.replay.Store(true)
+			}
+			b, e = io.ReadAll(io.LimitReader(response.Body, 8*1024*1024+1))
+			response.Body.Close()
+		}
+		if e == nil {
+			break
+		}
+		if attempt != 0 || !replayable || !c.replay.Load() || ctx.Err() != nil {
+			return fmt.Errorf("VirtuFold request failed; refresh inventory before retrying a create: %w", e)
+		}
 	}
+
 	if len(b) > 8*1024*1024 {
 		return fmt.Errorf("inventory response too large")
 	}
@@ -93,7 +121,7 @@ type vfProvider struct{}
 
 func (*vfProvider) Metadata(_ context.Context, _ provider.MetadataRequest, r *provider.MetadataResponse) {
 	r.TypeName = "virtufold"
-	r.Version = "0.3.0"
+	r.Version = "0.4.0"
 }
 func (*vfProvider) Schema(_ context.Context, _ provider.SchemaRequest, r *provider.SchemaResponse) {
 	r.Schema = ps.Schema{Description: "Local VirtuFold resources. Connection credentials are inherited from the owner-only terminal environment.", Attributes: map[string]ps.Attribute{}}
@@ -111,7 +139,7 @@ func (*vfProvider) DataSources(context.Context) []func() datasource.DataSource {
 	return []func() datasource.DataSource{func() datasource.DataSource { return &guestSource{} }, func() datasource.DataSource { return &hostSource{} }}
 }
 func (*vfProvider) Resources(context.Context) []func() resource.Resource {
-	return []func() resource.Resource{func() resource.Resource { return &vfResource{kind: "vm"} }, func() resource.Resource { return &vfResource{kind: "vnet"} }, func() resource.Resource { return &vfResource{kind: "subnet"} }}
+	return []func() resource.Resource{func() resource.Resource { return &deploymentCheck{} }, func() resource.Resource { return &readinessResource{} }, func() resource.Resource { return &vfResource{kind: "vm"} }, func() resource.Resource { return &vfResource{kind: "vnet"} }, func() resource.Resource { return &vfResource{kind: "subnet"} }}
 }
 
 type vfResource struct {
@@ -242,7 +270,7 @@ func (r *vfResource) Create(ctx context.Context, q resource.CreateRequest, s *re
 		NetworkID string `json:"networkId"`
 	}
 	if e := r.c.call(ctx, "POST", route, data, &created); e != nil {
-		s.Diagnostics.AddError("Create failed", e.Error()+". No automatic retry or adoption was performed. Inspect the portal for a resource retained after interruption.")
+		s.Diagnostics.AddError("Create failed", e.Error()+". Creation could not be confirmed. Inspect the portal for a resource retained after interruption before retrying; resources are never adopted by name.")
 		return
 	}
 	if !uuid.MatchString(created.ID) {
@@ -409,21 +437,10 @@ func (r *vfResource) Delete(ctx context.Context, q resource.DeleteRequest, s *re
 		s.Diagnostics.AddError("Invalid identity", "Expected UUID")
 		return
 	}
-	var host struct {
-		Direct bool `json:"direct"`
-	}
-	if e := r.c.call(ctx, "GET", "/api/host/inventory", nil, &host); e != nil {
-		s.Diagnostics.AddError("Cannot verify backend", e.Error())
-		return
-	}
-	actual := "libvirt"
-	if host.Direct {
-		actual = "direct-qemu"
-	}
-	var expected types.String
-	s.Diagnostics.Append(q.State.GetAttribute(ctx, path.Root("backend"), &expected)...)
-	if expected.ValueString() != actual {
-		s.Diagnostics.AddError("Backend changed; deletion blocked", "Use the original backend for this state.")
+	read := resource.ReadResponse{State: q.State}
+	r.Read(ctx, resource.ReadRequest{State: q.State}, &read)
+	s.Diagnostics.Append(read.Diagnostics...)
+	if s.Diagnostics.HasError() || read.State.Raw.IsNull() {
 		return
 	}
 	route := "/api/host/remove-" + r.kind

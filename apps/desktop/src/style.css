@@ -555,3 +555,7 @@ button.resource-link { color:var(--blue) !important; text-align:left; text-decor
 .vm-operation input[type=checkbox] { width:17px; min-height:17px; flex:none; margin:3px 0; accent-color:var(--blue); }
 .vm-operation h2,.vm-operation h3 { margin-top:0; }
 .vm-operation button { min-height:36px; }
+
+.iac-panel {border:1px solid var(--line);border-radius:6px;padding:12px;margin:12px 0;}.iac-panel h3{margin:0 0 8px;}.iac-panel table{width:100%;text-align:left;}.iac-panel th,.iac-panel td{padding:6px;border-bottom:1px solid var(--line);}.iac-log{max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#101820;color:#e8edf2;padding:12px;}.iac-panel summary{cursor:pointer;padding:8px 0;}
+.cloud-shell .command-bar{flex-wrap:wrap;}.cloud-shell input{min-height:36px;max-width:320px;background:var(--surface-raised);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:7px 12px;}
+.cloud-shell label{max-width:100%;flex-wrap:wrap;}.cloud-shell select,.cloud-shell input{max-width:min(320px,100%);min-width:0;}.iac-panel td code{overflow-wrap:anywhere;}

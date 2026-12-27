@@ -27,7 +27,7 @@ test('manager startup and maintenance cannot overlap; update health children rem
 });
 
 test('older manager listeners block maintenance without receiving any credentials',async t=>{
- const root=await home(t),directory=path.join(root,'.virtufold','instances');await mkdir(directory,{recursive:true});
+ const root=await home(t),directory=path.join(root,'.virtufold','instances');await mkdir(directory,{recursive:true,mode:0o700});
  const server=createServer(socket=>socket.destroy());server.listen(0,'127.0.0.1');await once(server,'listening');
  try{
   await writeFile(path.join(directory,server.address().port+'.json'),'private old descriptor');

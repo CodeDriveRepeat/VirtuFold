@@ -12,7 +12,7 @@ In **Settings → Minimum host reserve**, set the headroom to keep for your oper
 
 VirtuFold checks capacity before creating, importing, configuring or starting a VM. Independent disk creation also checks storage. Budgets account for active VM allocations, sparse disk growth and copies needed for imports or cloud images. Memory estimates include the full configured RAM of active VMs and can be conservative.
 
-The two-VM OpenTofu sample checks the complete lab budget before creating its network. Each allocation and startup checks capacity again.
+The two-VM OpenTofu sample checks the complete lab budget during apply before creating its network. Provider 0.4.0 uses an apply-time deployment check so a depleted deployment budget does not prevent teardown; see [OpenTofu automation](opentofu.md). Each allocation and startup checks capacity again.
 
 If capacity is insufficient, free resources, reduce the planned VM size or adjust the reserve. Missing measurements or unknown VM usage also block allocation. For a busy/conflict message, wait for the other operation to finish, refresh capacity and retry. Preserve unresolved operation locks for recovery.
 

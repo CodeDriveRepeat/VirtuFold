@@ -28,3 +28,20 @@ for(const backend of ['direct','libvirt'] as const)test(`automated lab sample fo
  else await expect(option).toBeDisabled();
  await expect(page.locator('.xterm')).toHaveCount(0);
 });
+
+test('managed OpenTofu requires apply confirmation and retains stale-plan feedback across status refresh',async({page})=>{
+ let applies=0,statusReads=0;const job={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',action:'plan',status:'succeeded',hasChanges:true,log:'Plan complete',changes:[{address:'virtufold_vm.lab',actions:['delete','create']}]};
+ await page.route('**/api/**',route=>{
+  const req=route.request(),url=req.url();
+  if(url.endsWith('/session'))return route.fulfill({json:{token:'synthetic'}});
+  if(url.endsWith('/shell/open'))return route.fulfill({json:{workspace:'/synthetic/lab',workspaceId:'network-only-aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',socket:null,providerAvailable:true,tofuAvailable:true}});
+  if(url.endsWith('/iac/workspaces'))return route.fulfill({json:{workspaces:[]}});
+  if(url.endsWith('/iac/status')){statusReads++;return route.fulfill({json:{job}});}
+  if(url.endsWith('/iac/run')){applies++;return route.fulfill({status:409,json:{error:'Configuration changed since this plan. Create a fresh plan'}});}
+  if(url.endsWith('/inventory'))return route.fulfill({json:{capabilities:contracts.direct,machines:[],networks:[],volumes:[],disks:[],nics:[]}});
+  return route.fulfill({json:[]});
+ });
+ await page.goto('/');await page.getByRole('button',{name:'OpenTofu automation',exact:true}).click();await page.getByRole('button',{name:'Open workspace',exact:true}).click();
+ await expect(page.getByRole('cell',{name:'delete → create',exact:true})).toBeVisible();page.once('dialog',dialog=>dialog.dismiss());await page.getByRole('button',{name:'Apply reviewed plan',exact:true}).click();expect(applies).toBe(0);
+ page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Apply reviewed plan',exact:true}).click();await expect(page.getByRole('alert').filter({hasText:'Configuration changed since this plan'})).toBeVisible();const reads=statusReads;await expect.poll(()=>statusReads).toBeGreaterThan(reads);await expect(page.getByRole('alert').filter({hasText:'Configuration changed since this plan'})).toBeVisible();expect(applies).toBe(1);
+});

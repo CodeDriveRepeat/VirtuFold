@@ -34,7 +34,7 @@ Find and download stable Ubuntu LTS, Linux Mint, Fedora and FreeBSD installers, 
 
 ## Terminal and OpenTofu
 
-Open the local terminal from the portal header to run commands under your desktop account. Installers include OpenTofu 1.13.13+virtufold.1, the VirtuFold provider 0.3.0 and persistent sample workspaces for networks and VMs.
+Open the local terminal from the portal header to run commands under your desktop account. Current source builds bundle OpenTofu 1.13.13+virtufold.1, the VirtuFold provider 0.4.0 and persistent sample workspaces for networks and VMs.
 
 The two-VM Ubuntu lab uses direct QEMU to set up guest accounts, static lab networking and services, then checks SSH and HTTP readiness. New workspaces pin the latest supported Ubuntu LTS image. The ISO sample supports manual installation with direct QEMU or libvirt. See the [sample instructions](user/examples/README.md).
 
@@ -66,3 +66,7 @@ Supported stopped BIOS guests can be cloned after guest identity generalization 
 Schedule verified offline VM backups with retention while the manager is open. Running or unresolved guests wait for a later attempt. Export a stopped system disk as verified QCOW2/raw without overwriting existing files; retain full backups for configuration and firmware/TPM recovery. Console text entry sends keystrokes without clipboard synchronization.
 
 See [VM operations and limits](user/vm-operations.md). Native platform and final-package qualification remains separate from source and fixture tests.
+
+### Managed OpenTofu lifecycle
+
+The sidebar’s OpenTofu automation workspace supports saved-plan change previews, reviewed apply, teardown previews, convergence checks and retained operation history. New sample readiness and deployment gates run during apply so offline guests do not block cleanup. See [OpenTofu automation](user/opentofu.md) for scope, recovery and migration.

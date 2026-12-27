@@ -128,3 +128,7 @@ Keep backups of important guests. Before removing a VM, save any data and recove
 Project-owned code uses [Apache-2.0](LICENSE); [third-party components](licenses/third-party/README.md) retain their own terms.
 
 [VM lifecycle operations](docs/user/vm-operations.md) covers diagnostics, automated Ubuntu provisioning, cloning, disk growth, scheduled offline backups and disk portability in current source builds.
+
+### OpenTofu automation
+
+Source builds with provider 0.4.0 add **OpenTofu automation** in the sidebar to open a persistent workspace, preview changes, apply a reviewed saved plan and preview teardown. The bundled provider manages VMs and networking; the Ubuntu sample includes OS setup and apply-time guest readiness. Repeat previews report convergence, and native state locking protects concurrent commands. See the [workflow and recovery guide](docs/user/opentofu.md). Teardown deletes infrastructure; use snapshots or backups for guest-data recovery.

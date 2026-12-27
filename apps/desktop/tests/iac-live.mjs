@@ -26,7 +26,7 @@ try{
  await command(['init','-no-color'],env,workspace);await command(['validate','-no-color'],env,workspace);evidence.steps.push('init and validate');
  let inventory=await api('/api/host/inventory');assert.equal(inventory.machines.length,0);await command(['plan','-no-color','-out=lab.plan'],env,workspace);assert.equal((await api('/api/host/inventory')).machines.length,0);evidence.steps.push('plan does not create resources');
  await command(['apply','-no-color','lab.plan'],env,workspace);inventory=await api('/api/host/inventory');assert.equal(inventory.machines.length,1);assert.equal(inventory.vnets.length,1);assert.equal(inventory.subnets.length,1);assert.equal(inventory.machines[0].state,'shut off');evidence.steps.push('apply creates one VNet, subnet and stopped VM');
- await command(['plan','-no-color','-detailed-exitcode'],env,workspace);evidence.steps.push('second plan converges with exit code 0');
+ await command(['plan','-no-color','-detailed-exitcode'],env,workspace);await command(['apply','-no-color','-auto-approve'],env,workspace);assert.equal((await api('/api/host/inventory')).machines[0].id,inventory.machines[0].id);evidence.steps.push('second plan and repeated apply converge without duplicate resources');
  const machine=inventory.machines[0];await api('/api/persistent-vms/'+machine.id+'/configure',{cpu:3,ram:machine.ram,hardware:machine.hardware});const drift=await command(['plan','-no-color'],env,workspace,1);assert(drift.includes('prevent_destroy'));evidence.steps.push('portal CPU drift detected; prevent_destroy blocks replacement');
  let tf=await readFile(path.join(workspace,'main.tf'),'utf8');tf=tf.replace('lifecycle { prevent_destroy = true }','');await writeFile(path.join(workspace,'main.tf'),tf);
  const foreign=await api('/api/host/vnet',{name:'UnrelatedLab',cidr:'10.90.0.0/16'});
@@ -42,5 +42,13 @@ try{
  await shellCommand('tofu init -no-color','INIT');await shellCommand('tofu validate -no-color','VALIDATE');await shellCommand('tofu plan -no-color -out=network.plan','PLAN');assert.equal((await api('/api/host/inventory')).vnets.length,0);
  await shellCommand('tofu apply -no-color network.plan','APPLY');assert.equal((await api('/api/host/inventory')).subnets.length,1);await shellCommand('tofu plan -no-color -detailed-exitcode','CONVERGE');await shellCommand('tofu destroy -no-color -auto-approve','DESTROY');assert.equal((await api('/api/host/inventory')).vnets.length,0);
  page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Close terminal',exact:true}).click();assert.deepEqual(browserErrors,[],'Browser errors or CSP violations');evidence.steps.push('real browser terminal: init, validate, plan without mutation, apply, converged plan and destroy through PTY/WebSocket');
+
+ await page.getByRole('button',{name:'OpenTofu automation',exact:true}).click();await page.getByLabel('Sample configuration').selectOption('network-only');await page.getByRole('button',{name:'Open workspace',exact:true}).click();await page.getByRole('region',{name:'OpenTofu workspace'}).waitFor();
+ const action=async(button,status)=>{await page.getByRole('button',{name:button,exact:true}).click();await page.getByRole('status').filter({hasText:status}).waitFor({timeout:120000});};
+ await action('Preview changes','Change preview: succeeded');assert.equal((await api('/api/host/inventory')).vnets.length,0);await page.getByRole('cell',{name:'virtufold_vnet.lab',exact:true}).waitFor();
+ await page.screenshot({path:path.resolve(app,'../../docs/user/screenshots/opentofu-plan.png'),fullPage:true});
+ page.once('dialog',dialog=>dialog.accept());await action('Apply reviewed plan','Apply: succeeded');assert.equal((await api('/api/host/inventory')).subnets.length,1);
+ await action('Preview changes','No changes needed');await action('Preview teardown','Teardown preview: succeeded');page.once('dialog',dialog=>dialog.accept());await action('Apply teardown plan','Apply: succeeded');assert.equal((await api('/api/host/inventory')).vnets.length,0);
+ await action('Preview teardown','No changes needed');assert.deepEqual(browserErrors,[],'Managed OpenTofu browser errors');evidence.steps.push('managed browser workflow: saved plan without mutation, reviewed apply, no-op convergence, owned teardown and repeat teardown');
  console.log(JSON.stringify(evidence,null,2));
 }finally{await browser?.close();if(service&&service.exitCode===null){service.kill('SIGTERM');await once(service,'exit');}await rm(scratch,{recursive:true,force:true});}
