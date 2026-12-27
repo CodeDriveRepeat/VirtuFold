@@ -59,7 +59,7 @@ export async function contact(dir,id,action='status',generation){
     !/^[0-9a-f]{64}$/.test(session.secret)||!session.generation||
     (generation && session.generation!==generation))throw Error('Invalid supervisor session');
  const socket=connect(session.port,'127.0.0.1');
- const timer=setTimeout(()=>socket.destroy(operationError('timeout','Supervisor timed out')),action==='status'?2000:65000);
+ const timer=setTimeout(()=>socket.destroy(operationError('timeout','Supervisor timed out')),action==='status'?2000:action==='shutdown'?150000:65000);
  try{
   socket.setEncoding('utf8');
   const {nonce,proof}=await line(socket);

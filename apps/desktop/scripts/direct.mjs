@@ -90,7 +90,7 @@ async function launch(row,dir){
  await requireCapacity({storagePath:home,machines:await list()},{cpu:row.cpu,ram:row.ram});
  if(row.provisioning){
   for(const name of ['cloud-init.iso','provisioning-key.json'])if(!(await lstat(path.join(dir,name))).isFile())throw Error('Restore the VM provisioning files before starting; keys are not regenerated.');
-  if(row.hardware.nics.length!==2||row.hardware.nics[0].mac!==row.provisioning.labMac||row.hardware.nics[1].mac!==row.provisioning.managementMac||row.hardware.nics[1].network!=='Internet (NAT)')throw Error('Cloud-initialized networking no longer matches its owned configuration.');
+  if(row.hardware.nics.length<2||row.hardware.nics.slice(2).some(nic=>!nic.resourceId)||row.hardware.nics[0].mac!==row.provisioning.labMac||row.hardware.nics[1].mac!==row.provisioning.managementMac||row.hardware.nics[1].network!=='Internet (NAT)')throw Error('Cloud-initialized networking no longer matches its owned configuration.');
  }
 
  let qualifiedCodeSha256;
@@ -178,7 +178,8 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
   const connectivity=modes.map(name=>({id:name,name,active:true,managed:false,mode:name==='Offline'?'Disconnected NIC':'Per-VM user-mode NAT (not a shared LAN)',nic:'',ranges:[]}));
   const networkInterfaces=(await readNics(home)).map(n=>({...n,attachments:nicAttachments(rows,n.id).map(vm=>({id:vm.id,name:vm.name,state:vm.state}))}));
   const [nativeTpm,requirements,firmwareStatus,accelerators]=await Promise.all([nativeTpmStatus(runtime,qemu),guestRequirements(qemu),firmwareDependencies(runtime),probe(qemu,firmware)]);
-  return {capacity:await hostCapacity({storagePath:home,machines:rows}),direct:true,bridgePrerequisites,networkInterfaces,rdpClient:rdpClientStatus(),nativeTpm,guestRequirements:requirements,vnets,subnets,sharedNetworks,firmware:firmwareStatus,capabilities:{...contracts.direct,consoleMode:process.platform==='win32'?'native':'browser'},machines:rows,networks:[...networkRows,...connectivity],networkModes:[...modes,...sharedNetworks.map(n=>'shared:'+n.id)],accelerators,nics:[],volumes,disks};
+  const independentDisks=storage.map(disk=>({...disk,managed:true,attachments:rows.filter(vm=>vm.hardware?.externalDisks.includes(disk.id)).map(vm=>({id:vm.id,name:vm.name,state:vm.state}))}));
+  return {independentDisks,capacity:await hostCapacity({storagePath:home,machines:rows}),direct:true,bridgePrerequisites,networkInterfaces,rdpClient:rdpClientStatus(),nativeTpm,guestRequirements:requirements,vnets,subnets,sharedNetworks,firmware:firmwareStatus,capabilities:{...contracts.direct,consoleMode:process.platform==='win32'?'native':'browser'},machines:rows,networks:[...networkRows,...connectivity],networkModes:[...modes,...sharedNetworks.map(n=>'shared:'+n.id)],accelerators,nics:[],volumes,disks};
  }
  if(action==='create'||action==='import'||action==='create-cloud'){
   return await withNicRegistry(home,async()=>{

@@ -132,3 +132,5 @@ Project-owned code uses [Apache-2.0](LICENSE); [third-party components](licenses
 ### OpenTofu automation
 
 Source builds with provider 0.4.0 add **OpenTofu automation** in the sidebar to open a persistent workspace, preview changes, apply a reviewed saved plan and preview teardown. The bundled provider manages VMs and networking; the Ubuntu sample includes OS setup and apply-time guest readiness. Repeat previews report convergence, and native state locking protects concurrent commands. See the [workflow and recovery guide](docs/user/opentofu.md). Teardown deletes infrastructure; use snapshots or backups for guest-data recovery.
+
+Single-host VM management is the current parity target. The [vSphere comparison and delivery plan](docs/engineering/single-host-parity.md) records implemented limits, planned work and acceptance gates. Provider 0.5.0 adds independent disks/NICs, attachments and dependency-ordered power; full feature parity and native release qualification remain open.

@@ -24,6 +24,7 @@ for(const backend of ['direct','libvirt'] as const)test(`automated lab sample fo
  await page.route('**/api/**',route=>route.request().url().endsWith('/inventory')?route.fulfill({json:{capabilities:contracts[backend],machines:[],networks:[],volumes:[],disks:[],nics:[]}}):route.fulfill({json:[]}));
  await page.goto('/');await page.getByRole('button',{name:'Open terminal',exact:true}).click();
  const option=page.getByLabel('Sample configuration').locator('option[value="two-vm-lab"]');
+ const devices=page.getByLabel('Sample configuration').locator('option[value="vm-with-devices"]');if(backend==='direct')await expect(devices).toBeEnabled();else await expect(devices).toBeDisabled();
  if(backend==='direct'){await expect(option).toBeEnabled();await page.getByLabel('Sample configuration').selectOption('two-vm-lab');await expect(page.getByLabel('Sample configuration')).toHaveValue('two-vm-lab')}
  else await expect(option).toBeDisabled();
  await expect(page.locator('.xterm')).toHaveCount(0);
@@ -44,4 +45,19 @@ test('managed OpenTofu requires apply confirmation and retains stale-plan feedba
  await page.goto('/');await page.getByRole('button',{name:'OpenTofu automation',exact:true}).click();await page.getByRole('button',{name:'Open workspace',exact:true}).click();
  await expect(page.getByRole('cell',{name:'delete → create',exact:true})).toBeVisible();page.once('dialog',dialog=>dialog.dismiss());await page.getByRole('button',{name:'Apply reviewed plan',exact:true}).click();expect(applies).toBe(0);
  page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Apply reviewed plan',exact:true}).click();await expect(page.getByRole('alert').filter({hasText:'Configuration changed since this plan'})).toBeVisible();const reads=statusReads;await expect.poll(()=>statusReads).toBeGreaterThan(reads);await expect(page.getByRole('alert').filter({hasText:'Configuration changed since this plan'})).toBeVisible();expect(applies).toBe(1);
+});
+
+
+test('independent-device sample accepts ISO settings and opens without a host shell',async({page})=>{
+ const opens:any[]=[];
+ await page.route('**/api/**',route=>{
+  const request=route.request(),url=request.url();
+  if(url.endsWith('/session'))return route.fulfill({json:{token:'synthetic'}});
+  if(url.endsWith('/shell/open')){opens.push(request.postDataJSON());return route.fulfill({json:{workspace:'/synthetic/devices',workspaceId:'vm-with-devices-aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',socket:null,providerAvailable:true,tofuAvailable:true}});}
+  if(url.endsWith('/iac/workspaces'))return route.fulfill({json:{workspaces:[]}});
+  if(url.endsWith('/iac/status'))return route.fulfill({json:{job:null}});
+  if(url.endsWith('/inventory'))return route.fulfill({json:{capabilities:contracts.direct,machines:[],networks:[],volumes:[],disks:[],nics:[]}});
+  return route.fulfill({json:[]});
+ });
+ await page.goto('/');await page.getByRole('button',{name:'OpenTofu automation',exact:true}).click();await page.getByLabel('Sample configuration').selectOption('vm-with-devices');await page.getByLabel('Host ISO path',{exact:true}).fill('/tmp/lab.iso');await page.getByRole('button',{name:'Open workspace',exact:true}).click();await expect(page.getByRole('region',{name:'OpenTofu workspace'})).toBeVisible();expect(opens).toEqual([{terminal:false,sample:'vm-with-devices',variables:{accelerator:'tcg',iso_path:'/tmp/lab.iso'}}]);await expect(page.locator('.xterm')).toHaveCount(0);
 });

@@ -4,12 +4,12 @@ import {EventEmitter} from 'node:events';
 import {PassThrough} from 'node:stream';
 import {monitor} from '../scripts/qmp.mjs';
 
-async function guest(uuid='guest'){
+async function guest(uuid='guest',timeout=100,shutdownTimeout=100){
  const child=Object.assign(new EventEmitter(),{
   stdin:new PassThrough(),stdout:new PassThrough(),stderr:new PassThrough(),
   exitCode:null,signalCode:null
  });
- const qmp=monitor(child,100);
+ const qmp=monitor(child,timeout,shutdownTimeout);
  const send=message=>child.stdout.write(JSON.stringify(message)+'\n');
  const commands=[];
  child.stdin.on('data',data=>{
@@ -48,4 +48,8 @@ test('status observes a paused guest after startup',async()=>{
  child.stdin.removeAllListeners('data');
  child.stdin.on('data',data=>send({id:JSON.parse(data).id,return:{running:false,status:'paused'}}));
  assert.equal(await qmp.status(),'paused');
+});
+
+test('graceful shutdown can outlast the monitor-command deadline without forcing exit',async()=>{
+ const {child,qmp}=await guest('guest',25,200);const stopped=qmp.control('shutdown');setTimeout(()=>{child.exitCode=0;child.emit('exit',0)},80);await stopped;assert.equal(child.exitCode,0);
 });

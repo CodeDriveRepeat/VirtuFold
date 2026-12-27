@@ -1,6 +1,6 @@
-# VirtuFold OpenTofu provider 0.4.0
+# VirtuFold OpenTofu provider 0.5.0
 
-Manage VirtuFold VMs, virtual networks and subnets with OpenTofu. The installer supplies provider 0.4.0 through a local filesystem mirror using source address `registry.opentofu.org/codedriverepeat/virtufold`. Use it with the bundled OpenTofu 1.13.13+virtufold.1.
+Manage VirtuFold VMs, virtual networks and subnets with OpenTofu. The source build supplies provider 0.5.0 through a local filesystem mirror using source address `registry.opentofu.org/codedriverepeat/virtufold`. Use it with the bundled OpenTofu 1.13.13+virtufold.1.
 
 From `apps/desktop`, run `npm run build:provider`. Open the app, choose **Open terminal**, select a sample and **Start terminal**. Installer builds include the dependency-patched OpenTofu 1.13.13+virtufold.1; the terminal adds its private tool directory to its own PATH. New two-VM sample workspaces resolve and pin the latest supported Ubuntu LTS without changing existing workspaces. The shell supplies `TF_CLI_CONFIG_FILE`, `VIRTUFOLD_ENDPOINT` and `VIRTUFOLD_TOKEN`; never put session credentials in a Terraform configuration or state file. The provider connects to the running VirtuFold service over its authenticated local API.
 
@@ -44,3 +44,7 @@ The service checks allocations and startup against current budgets, including sp
 Use the [OpenTofu workspace guide](../../docs/user/opentofu.md) for saved-plan previews, confirmed apply and teardown, state locking and interruption recovery. `virtufold_deployment_check` validates the combined VM budget during apply; `virtufold_guest_ready` waits for OS/SSH/HTTP readiness during apply. Their reads and deletions do not wait for capacity or a running guest. Readiness failure retains the VM; changing a check replaces only that gate. The ready output records the last successful check, not continuous health. The older data sources remain available for compatibility.
 
 Direct-QEMU requests use the existing manager replay contract and can retry one transport failure with the same operation identity. No name adoption or cross-restart exactly-once guarantee is implied. Deletion now checks ownership and treats an already-absent resource as success. Backend mismatch or incomplete inventory retains state.
+
+## Independent devices and power (0.5.0)
+
+Direct-QEMU resources: `virtufold_disk`, `virtufold_nic`, `virtufold_disk_attachment`, `virtufold_nic_attachment`, and `virtufold_vm_power`. See [the complete device example](../../docs/user/examples/vm-with-devices/main.tf) and [lifecycle, teardown and migration rules](../../docs/user/opentofu.md#independent-devices-and-ordered-power-provider-050). The power resource starts VMs after attachment and gracefully stops them before dependency-ordered teardown. Attachment removal retains the device. Disk deletion destroys its data; use lifecycle protection. Device definitions replace, attachment changes require stopped guests, and resources fail closed for wrong backends or unresolved ownership.
