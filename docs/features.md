@@ -34,7 +34,7 @@ Find and download stable Ubuntu LTS, Linux Mint, Fedora and FreeBSD installers, 
 
 ## Terminal and OpenTofu
 
-Open the local terminal from the portal header to run commands under your desktop account. Current source builds bundle OpenTofu 1.13.13+virtufold.1, the VirtuFold provider 0.4.0 and persistent sample workspaces for networks and VMs.
+Open the local terminal from the portal header to run commands under your desktop account. Current source builds bundle OpenTofu 1.13.13+virtufold.1, the VirtuFold provider 0.5.0 and persistent sample workspaces for networks and VMs.
 
 The two-VM Ubuntu lab uses direct QEMU to set up guest accounts, static lab networking and services, then checks SSH and HTTP readiness. New workspaces pin the latest supported Ubuntu LTS image. The ISO sample supports manual installation with direct QEMU or libvirt. See the [sample instructions](user/examples/README.md).
 
@@ -70,3 +70,5 @@ See [VM operations and limits](user/vm-operations.md). Native platform and final
 ### Managed OpenTofu lifecycle
 
 The sidebar’s OpenTofu automation workspace supports saved-plan change previews, reviewed apply, teardown previews, convergence checks and retained operation history. New sample readiness and deployment gates run during apply so offline guests do not block cleanup. See [OpenTofu automation](user/opentofu.md) for scope, recovery and migration.
+
+Source builds with provider 0.5.0 can manage direct-QEMU independent data disks, NICs and attachments through OpenTofu, with a separate power resource for ordered startup/teardown. Device changes require a stopped VM. See [the device workflow](user/opentofu.md#independent-devices-and-ordered-power-provider-050) and the [single-host parity program](engineering/single-host-parity.md) for remaining gaps; full vSphere parity is not claimed.

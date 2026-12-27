@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,rm,writeFile,symlink,stat,readdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {capacitySnapshot,assessCapacity,defaultReserve,saveReserve,readReserve,hostCapacity,libvirtMachines} from '../scripts/host-capacity.mjs';
+import {configurationAllocation,capacitySnapshot,assessCapacity,defaultReserve,saveReserve,readReserve,hostCapacity,libvirtMachines} from '../scripts/host-capacity.mjs';
 const GiB=2**30;
 const snapshot=(overrides={})=>capacitySnapshot({threads:8,memoryBytes:16*GiB,availableMemoryBytes:10*GiB,storage:{totalBytes:100*GiB,availableBytes:50*GiB,committedBytes:20*GiB},reserve:defaultReserve,machines:[],...overrides});
 test('host budgets preserve RAM and disk headroom including lazy VM allocations',()=>{
@@ -36,4 +36,11 @@ test('libvirt capacity includes unallocated sparse volumes and fails on invalid 
  const capacity=await hostCapacity({vir,reserveFile:path.join(dir,'missing')});assert.equal(capacity.storage.committedBytes,18*GiB);assert.equal(capacity.storage.budgetBytes,27*GiB);
  const failed=await hostCapacity({vir:async()=>'',reserveFile:path.join(dir,'missing')});assert.equal(assessCapacity(failed,[{cpu:1}]).ready,false);
  const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';const machines=await libvirtMachines(async(command)=>command==='list'?id:'Name: example\nState: running\nCPU(s): 2\nMax memory: 2097152 KiB');assert.equal(machines[0].ram,2048);
+});
+
+test('offline attachment removal needs no deployment budget; resource increases still require admission',()=>{
+ const vm={cpu:2,ram:1024,ownedDisks:[{id:'retained',size:4}]};
+ assert.deepEqual(configurationAllocation(vm,2,1024,[]),{cpu:0,ram:0,size:0});assert.deepEqual(configurationAllocation(vm,1,512,vm.ownedDisks),{cpu:0,ram:0,size:0});
+ assert.deepEqual(configurationAllocation(vm,3,2048,[...vm.ownedDisks,{id:'new',size:8}]),{cpu:3,ram:2048,size:8});assert.deepEqual(configurationAllocation(vm,2,1024,[{id:'new',size:8}]),{cpu:0,ram:0,size:8});
+ const exhausted=snapshot({reserve:{memoryMiB:1048576,cpuThreads:8,diskGiB:5}});assert.equal(assessCapacity(exhausted,[configurationAllocation(vm,2,1024,[])]).ready,true);assert.equal(assessCapacity(exhausted,[configurationAllocation(vm,3,2048,[])]).ready,false);
 });

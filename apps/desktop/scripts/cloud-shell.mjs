@@ -2,7 +2,7 @@ import ssh2 from 'ssh2';
 import {ubuntuLts} from './ubuntu-lts.mjs';
 import {existsSync} from 'node:fs';
 import {randomBytes,randomUUID} from 'node:crypto';
-import {mkdir,cp,writeFile,access,lstat} from 'node:fs/promises';
+import {mkdir,cp,writeFile,readFile,rename,access,lstat} from 'node:fs/promises';
 import {homedir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -12,7 +12,7 @@ const execute=promisify(execFile);
 import {WebSocketServer} from 'ws';
 import {operationError} from './capabilities.mjs';
 const tools=fileURLToPath(new URL('../tools/',import.meta.url));
-export const samples=['network-only','network-vm','two-vm-lab'];
+export const samples=['network-only','network-vm','two-vm-lab','vm-with-devices'];
 export function defaultWorkspace(base=homedir()){
  const current=path.join(base,'VirtuFold','Terminal'),legacy=path.join(base,'VirtuFold','CloudShell');
  return !existsSync(current)&&existsSync(legacy)?legacy:current;
@@ -39,7 +39,7 @@ export class CloudShell{
   let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>32768)throw Error('Shell request too large');}
   const {sample,workspace,terminal=true,variables}=JSON.parse(body||'{}');if(typeof terminal!=='boolean')throw Error('Invalid terminal option');if(sample!==undefined&&!samples.includes(sample))throw Error('Choose a bundled sample.');
   if(variables!==undefined){
-   const allowed=sample==='two-vm-lab'?['ssh_public_key','accelerator']:sample==='network-vm'?['iso_path','accelerator']:[];
+   const allowed=sample==='two-vm-lab'?['ssh_public_key','accelerator']:['network-vm','vm-with-devices'].includes(sample)?['iso_path','accelerator']:[];
    if(!sample||!variables||typeof variables!=='object'||Array.isArray(variables)||Object.entries(variables).some(([key,value])=>!allowed.includes(key)||typeof value!=='string'||value.length>16384))throw Error('Invalid sample variables');
    if(variables.accelerator&&!['tcg','kvm','hvf','whpx'].includes(variables.accelerator))throw Error('Choose a supported accelerator');
    if(variables.ssh_public_key){const key=ssh2.utils.parseKey(variables.ssh_public_key);if(key instanceof Error||key.isPrivateKey()||/[\r\n]/.test(variables.ssh_public_key))throw Error('Provide one SSH public key, never a private key');}
@@ -48,7 +48,7 @@ export class CloudShell{
   if(terminal&&this.sessions.size+this.tickets.size>=4)throw operationError('conflict','Close an existing terminal before opening another.');
   await mkdir(this.root,{recursive:true,mode:0o700});if((await lstat(this.root)).isSymbolicLink())throw Error('Terminal workspace cannot be a symlink.');
   let cwd=this.root;
-  if(workspace!==undefined){if(typeof workspace!=='string'||!(/^(network-only|network-vm|two-vm-lab)-[a-f0-9-]{36}$/.test(workspace)||workspace===''))throw Error('Invalid workspace');cwd=path.join(this.root,workspace);if(!(await lstat(cwd)).isDirectory()||(await lstat(cwd)).isSymbolicLink())throw Error('Invalid workspace directory');}
+  if(workspace!==undefined){if(typeof workspace!=='string'||!(/^(network-only|network-vm|two-vm-lab|vm-with-devices)-[a-f0-9-]{36}$/.test(workspace)||workspace===''))throw Error('Invalid workspace');cwd=path.join(this.root,workspace);if(!(await lstat(cwd)).isDirectory()||(await lstat(cwd)).isSymbolicLink())throw Error('Invalid workspace directory');}
   if(sample!==undefined&&workspace!==undefined)throw Error('Choose a sample or an existing workspace');
   const image=sample==='two-vm-lab'?await this.discoverLts():null;
   if(sample){cwd=path.join(this.root,sample+'-'+randomUUID());await mkdir(cwd,{mode:0o700});await cp(path.join(this.toolRoot,'examples',sample),cwd,{recursive:true,errorOnExist:false,force:false});await cp(path.join(this.toolRoot,'examples/README.md'),path.join(cwd,'README.md'),{errorOnExist:true,force:false});}
@@ -58,7 +58,12 @@ export class CloudShell{
   const mirror=path.join(this.toolRoot,'providers');
   // Only our provider uses this mirror; other providers remain explicit registry installs.
   const hcl=`provider_installation {\n filesystem_mirror {\n path = ${JSON.stringify(mirror)}\n include = ["registry.opentofu.org/codedriverepeat/virtufold"]\n }\n direct {\n exclude = ["registry.opentofu.org/codedriverepeat/virtufold"]\n }\n}\n`;
-  await writeFile(config,hcl,{mode:0o600,flag:'wx'}).catch(async e=>{if(e.code!=='EEXIST')throw e;if((await lstat(config)).isSymbolicLink())throw Error('CLI config cannot be a symlink.');});
+  await writeFile(config,hcl,{mode:0o600,flag:'wx'}).catch(async e=>{
+   if(e.code!=='EEXIST')throw e;const stat=await lstat(config);if(stat.isSymbolicLink()||!stat.isFile())throw Error('CLI config must be a regular file.');
+   const previous=await readFile(config,'utf8'),generatedPath=previous.match(/\n path = (".*")\n/);
+   // Refresh only our generated mirror path after an app upgrade; preserve custom CLI configuration.
+   if(previous!==hcl&&generatedPath&&previous===hcl.replace(JSON.stringify(mirror),()=>generatedPath[1])){const staging=config+'.'+randomUUID()+'.tmp';await writeFile(staging,hcl,{mode:0o600,flag:'wx'});await rename(staging,config);}
+  });
   let providerAvailable=true;try{await access(mirror);}catch{providerAvailable=false;}
   const environment=terminalEnvironment(this.toolRoot);
   const tofuAvailable=await execute('tofu',['version'],{env:environment,timeout:5000,windowsHide:true,maxBuffer:8192}).then(()=>true,()=>false);

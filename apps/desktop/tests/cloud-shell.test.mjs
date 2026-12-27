@@ -67,3 +67,12 @@ test('workspace-only setup persists validated sample inputs without a PTY ticket
   await assert.rejects(shell.open(req({sample:'network-only',variables:{unexpected:'ignored'}})),/Invalid sample/);
  }finally{shell.close();await rm(root,{recursive:true,force:true});}
 });
+
+test('reopening after upgrade refreshes only generated mirror configuration and preserves state/custom config',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'virtufold-mirror-upgrade-')),origin='http://127.0.0.1:18491',toolRoot=fileURLToPath(new URL('../tools/',import.meta.url)),shell=new CloudShell({root,toolRoot,origin,ownerKey:owner});
+ const req=()=>{const value=Readable.from([JSON.stringify({workspace:'',terminal:false})]);value.method='POST';value.headers=request(origin).headers;return value;};
+ try{
+  await shell.open(req());const config=path.join(root,'.virtufold-tofurc'),current=await readFile(config,'utf8'),old=current.replace(JSON.stringify(path.join(toolRoot,'providers')),JSON.stringify('/old/$&/tools/providers'));assert.notEqual(old,current);await writeFile(config,old);await writeFile(path.join(root,'terraform.tfstate'),'retained state');await shell.open(req());assert.equal(await readFile(config,'utf8'),current);assert.equal(await readFile(path.join(root,'terraform.tfstate'),'utf8'),'retained state');
+  const custom=old+'# Owner customization\n';await writeFile(config,custom);await shell.open(req());assert.equal(await readFile(config,'utf8'),custom);
+ }finally{shell.close();await rm(root,{recursive:true,force:true});}
+});

@@ -4,6 +4,12 @@ VirtuFold is a cloud-style workspace for virtual machines on your computer. Its 
 
 This page describes planned work and areas under consideration, not delivered features or release commitments. See [current features](docs/features.md) for available behavior and [product scope](docs/product-scope.md) for the boundary with Hearthplane.
 
+## Current priority: single-host virtualization parity
+
+The product owner selected **single-host VM management first** on 2026-12-26. Use vSphere's VM workflows as a comparison baseline while preserving the VM-focused product boundary. The [capability matrix, delivery stages and acceptance gates](docs/engineering/single-host-parity.md) track the remaining work. Full parity or superiority is not yet established; multi-host clusters, live migration, HA and distributed scheduling/storage remain a later decision.
+
+The immediate increment closes slow graceful-shutdown handling and adds provider-managed independent disks, NICs, attachments and ordered VM power. The existing stable qualification gates below remain mandatory. Subsequent stages cover portability/templates, guest/device operations, local storage/network policy, online protection and observability.
+
 ## Available in current source builds
 
 The [VM lifecycle guide](docs/user/vm-operations.md) covers host/network diagnostics, reviewed automated Ubuntu provisioning, restricted stopped-BIOS cloning and disk growth, manager-open scheduled offline backups, restricted OVF 1/standalone disk import and verified system-disk export. These controls retain backend and profile limits; they are not a claim about earlier published installers.

@@ -3,7 +3,7 @@ terraform {
   required_providers {
     virtufold = {
       source  = "codedriverepeat/virtufold"
-      version = "0.4.0"
+      version = "0.5.0"
     }
   }
 }
@@ -66,7 +66,7 @@ resource "virtufold_deployment_check" "lab" {
     name     = name
     cpu      = local.lab_cpu
     ram_mib  = local.lab_ram_mib
-    disk_gib = local.lab_disk_gib * 2
+    disk_gib = local.lab_disk_gib * 2 + (name == "web" ? 1 : 0)
   }]
 }
 resource "virtufold_vnet" "lab" {
@@ -90,7 +90,6 @@ resource "virtufold_vm" "web" {
   image_url    = local.image_url
   image_sha256 = local.image_sha256
   ipv4_address = "10.70.1.30"
-  running      = true
   cloud_init = {
     hostname       = "web"
     ssh_public_key = var.ssh_public_key
@@ -101,11 +100,34 @@ resource "virtufold_vm" "web" {
     commands = ["systemctl daemon-reload", "systemctl enable --now virtufold-lab.service"]
   }
 }
+resource "virtufold_disk" "web_data" {
+  depends_on = [virtufold_deployment_check.lab]
+  disk_gib   = 1
+}
+resource "virtufold_nic" "web_extra" {
+  name       = "WebExtra"
+  network_id = virtufold_subnet.lab.network_id
+}
+resource "virtufold_disk_attachment" "web_data" {
+  vm_id   = virtufold_vm.web.id
+  disk_id = virtufold_disk.web_data.id
+}
+resource "virtufold_nic_attachment" "web_extra" {
+  vm_id  = virtufold_vm.web.id
+  nic_id = virtufold_nic.web_extra.id
+}
+resource "virtufold_vm_power" "web" {
+  depends_on = [virtufold_disk_attachment.web_data, virtufold_nic_attachment.web_extra]
+  vm_id      = virtufold_vm.web.id
+  running    = true
+}
 resource "virtufold_guest_ready" "web" {
-  depends_on    = [virtufold_vm.web]
-  vm_id         = virtufold_vm.web.id
-  http_url      = "http://127.0.0.1:8080"
-  http_contains = "web ready"
+  depends_on         = [virtufold_vm_power.web]
+  power_operation_id = virtufold_vm_power.web.operation_id
+  enabled            = virtufold_vm_power.web.running
+  vm_id              = virtufold_vm.web.id
+  http_url           = "http://127.0.0.1:8080"
+  http_contains      = "web ready"
 }
 resource "virtufold_vm" "worker" {
   depends_on   = [virtufold_guest_ready.web]
@@ -118,7 +140,6 @@ resource "virtufold_vm" "worker" {
   image_url    = local.image_url
   image_sha256 = local.image_sha256
   ipv4_address = "10.70.1.31"
-  running      = true
   cloud_init = {
     hostname       = "worker"
     ssh_public_key = var.ssh_public_key
@@ -129,11 +150,17 @@ resource "virtufold_vm" "worker" {
     commands = ["systemctl daemon-reload", "systemctl enable --now virtufold-lab.service"]
   }
 }
+resource "virtufold_vm_power" "worker" {
+  vm_id   = virtufold_vm.worker.id
+  running = true
+}
 resource "virtufold_guest_ready" "worker" {
-  depends_on    = [virtufold_vm.worker]
-  vm_id         = virtufold_vm.worker.id
-  http_url      = "http://127.0.0.1:8080"
-  http_contains = "worker ready"
+  depends_on         = [virtufold_vm_power.worker]
+  power_operation_id = virtufold_vm_power.worker.operation_id
+  enabled            = virtufold_vm_power.worker.running
+  vm_id              = virtufold_vm.worker.id
+  http_url           = "http://127.0.0.1:8080"
+  http_contains      = "worker ready"
 }
 output "lab" {
   value = { web = virtufold_guest_ready.web, worker = virtufold_guest_ready.worker }

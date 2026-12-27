@@ -6,7 +6,7 @@ import {terminalEnvironment,assertOrdinaryUser} from './cloud-shell.mjs';
 import {operationError} from './capabilities.mjs';
 
 const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
-const workspaceName=/^(network-only|network-vm|two-vm-lab)-[a-f0-9-]{36}$/;
+const workspaceName=/^(network-only|network-vm|two-vm-lab|vm-with-devices)-[a-f0-9-]{36}$/;
 async function load(file){try{const stat=await lstat(file);if(!stat.isFile()||stat.isSymbolicLink()||stat.size>8*1024*1024)throw Error('Invalid operation record');return JSON.parse(await readFile(file,'utf8'));}catch(error){if(error.code==='ENOENT')return null;throw error;}}
 async function save(file,value){const temporary=file+'.'+randomUUID()+'.tmp';await writeFile(temporary,JSON.stringify(value,null,2)+'\n',{mode:0o600,flag:'wx'});await rename(temporary,file);}
 // Saved plans contain configuration and state. Keep the entire operation directory private.

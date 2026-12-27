@@ -2,7 +2,7 @@ import {operationError} from './capabilities.mjs';
 import {createInterface} from 'node:readline';
 
 // The service serializes mutations. Match replies even after a timed-out command.
-export function monitor(child, timeout=30000) {
+export function monitor(child, timeout=30000, shutdownTimeout=120000) {
  let sequence=0, pending, failure, reason='';
  function disconnect(error){
   failure ??= error;
@@ -68,7 +68,7 @@ export function monitor(child, timeout=30000) {
      const timer=setTimeout(()=>{
       child.off('exit',done);
       reject(operationError('timeout','Shutdown requested but QEMU has not exited. Check the guest before retrying.'));
-     },timeout);
+     },shutdownTimeout);
      function done(){clearTimeout(timer);resolve()}
      child.once('exit',done);
     });

@@ -11,6 +11,7 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -40,6 +41,7 @@ type client struct {
 	endpoint, token string
 	http            *http.Client
 	replay          atomic.Bool
+	deviceChanges   sync.Mutex
 }
 
 func newClient(endpoint, token string) (*client, error) {
@@ -69,7 +71,7 @@ func (c *client) call(ctx context.Context, method, route string, data any, out a
 	req.Header.Set("X-VirtuFold-Key", c.token)
 	req.Header.Set("X-VirtuFold-Token", c.token)
 	req.Header.Set("Content-Type", "application/json")
-	replayable := method == "POST" && regexp.MustCompile(`^/api/(persistent-vms(?:/cloud|/[a-f0-9-]{36}/(?:start|shutdown|remove))?|host/(?:vnet|subnet|remove-vnet|remove-subnet))$`).MatchString(route)
+	replayable := method == "POST" && regexp.MustCompile(`^/api/(persistent-vms(?:/cloud|/[a-f0-9-]{36}/(?:start|shutdown|remove))?|host/(?:vnet|subnet|remove-vnet|remove-subnet|disk|remove-disk|nic|remove-nic|attach|detach|attach-nic|detach-nic))$`).MatchString(route)
 	if replayable {
 		var key [16]byte
 		if _, err := rand.Read(key[:]); err != nil {
@@ -121,7 +123,7 @@ type vfProvider struct{}
 
 func (*vfProvider) Metadata(_ context.Context, _ provider.MetadataRequest, r *provider.MetadataResponse) {
 	r.TypeName = "virtufold"
-	r.Version = "0.4.0"
+	r.Version = "0.5.0"
 }
 func (*vfProvider) Schema(_ context.Context, _ provider.SchemaRequest, r *provider.SchemaResponse) {
 	r.Schema = ps.Schema{Description: "Local VirtuFold resources. Connection credentials are inherited from the owner-only terminal environment.", Attributes: map[string]ps.Attribute{}}
@@ -139,7 +141,7 @@ func (*vfProvider) DataSources(context.Context) []func() datasource.DataSource {
 	return []func() datasource.DataSource{func() datasource.DataSource { return &guestSource{} }, func() datasource.DataSource { return &hostSource{} }}
 }
 func (*vfProvider) Resources(context.Context) []func() resource.Resource {
-	return []func() resource.Resource{func() resource.Resource { return &deploymentCheck{} }, func() resource.Resource { return &readinessResource{} }, func() resource.Resource { return &vfResource{kind: "vm"} }, func() resource.Resource { return &vfResource{kind: "vnet"} }, func() resource.Resource { return &vfResource{kind: "subnet"} }}
+	return []func() resource.Resource{func() resource.Resource { return &deviceResource{kind: "disk"} }, func() resource.Resource { return &deviceResource{kind: "nic"} }, func() resource.Resource { return &deviceResource{kind: "disk_attachment"} }, func() resource.Resource { return &deviceResource{kind: "nic_attachment"} }, func() resource.Resource { return &deviceResource{kind: "vm_power"} }, func() resource.Resource { return &deploymentCheck{} }, func() resource.Resource { return &readinessResource{} }, func() resource.Resource { return &vfResource{kind: "vm"} }, func() resource.Resource { return &vfResource{kind: "vnet"} }, func() resource.Resource { return &vfResource{kind: "subnet"} }}
 }
 
 type vfResource struct {
@@ -378,7 +380,16 @@ func (r *vfResource) Read(ctx context.Context, q resource.ReadRequest, s *resour
 			network, _ := row["network"].(string)
 			if direct {
 				hardware, _ := row["hardware"].(map[string]any)
-				nics, _ := hardware["nics"].([]any)
+				allNics, _ := hardware["nics"].([]any)
+				var nics []any
+				for _, value := range allNics {
+					nic, _ := value.(map[string]any)
+					resourceID, _ := nic["resourceId"].(string)
+					if uuid.MatchString(resourceID) {
+						continue
+					}
+					nics = append(nics, value)
+				}
 				expectedNics := 1
 				if row["provisioning"] != nil {
 					expectedNics = 2

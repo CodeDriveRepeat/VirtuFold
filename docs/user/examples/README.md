@@ -4,7 +4,7 @@ For managed preview, apply and teardown buttons, see [OpenTofu automation](../op
 
 These samples automate VM deployments and the networks they use. They do not provision Hearthplane managed services. Applications installed by a guest setup script run inside your VM and remain yours to manage. See the [VM workflow and product scope](../vm-workflow.md).
 
-These configurations use **VirtuFold provider 0.4.0** from the bundled local mirror. OpenTofu 1.13.13+virtufold.1 is included in the installer. Choose **Open terminal → Sample configuration → Start terminal**. The app copies the selected sample into a new persistent workspace and supplies the provider mirror and owner session through environment variables. Do not put that session in `.tf` or `.tfvars` files, logs, version control or shared terminal output.
+These configurations use **VirtuFold provider 0.5.0** from the bundled local mirror. OpenTofu 1.13.13+virtufold.1 is included in the installer. Choose **Open terminal → Sample configuration → Start terminal**. The app copies the selected sample into a new persistent workspace and supplies the provider mirror and owner session through environment variables. Do not put that session in `.tf` or `.tfvars` files, logs, version control or shared terminal output.
 
 - **network-only**: a VNet and NAT subnet, usable with direct QEMU or Linux libvirt.
 - **two-vm-lab**: two running Ubuntu servers with automatic OS setup, static lab addresses, pinned SSH readiness and an HTTP peer check. Requires direct QEMU; Linux users select **VirtuFold (QEMU)** or start `virtufold --backend=direct`.
@@ -30,7 +30,7 @@ tofu plan -detailed-exitcode
 
 `plan -detailed-exitcode` returns 0 when configuration already matches, 2 for proposed changes and 1 for errors. Review the plan before applying; saved plans and state may contain private configuration. Keep state and `.terraform.lock.hcl` between runs. Never use concurrent workspaces to manage the same resource. Keep each state on its original host and backend; switching between libvirt and direct QEMU is blocked for existing state and requires a separate workspace.
 
-For **network-vm**, start the created VM from the portal and complete its OS installation in **Connect**. **Refresh resources** reloads the portal; inventories also refresh while the shell is connected. NAT supplies outbound access. Routing between subnets requires separate configuration. Changing `mode` to `isolated` creates a network requiring static guest addresses with direct QEMU. Use the provider for BIOS VM definitions, VNets and subnets; manage snapshots, imports and additional devices in the portal.
+For **network-vm**, start the created VM from the portal and complete its OS installation in **Connect**. **Refresh resources** reloads the portal; inventories also refresh while the shell is connected. NAT supplies outbound access. Routing between subnets requires separate configuration. Changing `mode` to `isolated` creates a network requiring static guest addresses with direct QEMU. Use the provider for BIOS VM definitions, VNets, subnets and, on direct QEMU, independent disks/NICs and attachments. Snapshots and imports remain portal workflows.
 
 All definition changes require replacement. The VM sample sets `prevent_destroy = true` to block accidental replacement/deletion. To remove a disposable lab, shut down its VM in the portal, explicitly remove that lifecycle protection, review `tofu plan -destroy -out=destroy.plan`, then run `tofu apply destroy.plan`. This permanently deletes VM-owned disks, firmware and local snapshots. Dependent VMs must be removed before subnets, then VNets; OpenTofu uses the references above to order this.
 
@@ -38,7 +38,7 @@ If a command fails or the shell disconnects, keep state and refresh the portal b
 
 The terminal runs as your desktop user with access to host files and programs. Keep commands and configuration private. Its environment includes the bundled OpenTofu and provider.
 
-If you used the preview provider 0.1.x or 0.2.x, change `required_providers.virtufold.version` to `0.4.0` and run `tofu init -upgrade` in the same workspace. Keep the state and lock file; do not remove state or recreate the lab to upgrade the provider. Version 0.4.0 adds managed workspace operations, `virtufold_deployment_check` and `virtufold_guest_ready` apply-time gates, retaining the older data sources for compatibility.
+If you used the preview provider 0.1.x or 0.2.x, change `required_providers.virtufold.version` to `0.5.0` and run `tofu init -upgrade` in the same workspace. Keep the state and lock file; do not remove state or recreate the lab to upgrade the provider. Version 0.4.0 adds managed workspace operations, `virtufold_deployment_check` and `virtufold_guest_ready` apply-time gates, retaining the older data sources for compatibility.
 
 ## Fully automated two-VM lab
 
@@ -62,3 +62,7 @@ A readiness failure retains the VM and state for inspection; it does not recreat
 Automatic OS setup uses direct QEMU and supported Ubuntu amd64 cloud images. Use the ISO workflow with libvirt and the bundled OpenTofu 1.13.13+virtufold.1 for these samples.
 
 The two-VM sample checks the combined CPU, RAM and storage budget with `virtufold_deployment_check.lab` during apply before creating its virtual network. Existing VMs are included in budget estimates; creation and startup independently recheck current resources. Configure the minimum host reserve in **Settings**. See [host capacity and reserve](../host-reserve.md) for defaults, sparse disk accounting and limitations.
+
+## Independent disks, NICs and power ordering
+
+Provider 0.5.0 adds the [vm-with-devices](vm-with-devices/main.tf) example for direct QEMU. It creates a stopped ISO VM, separate data disk/NIC, attachments and `virtufold_vm_power`. Set `start_vm = true` only when ready to boot the installer. The Ubuntu lab attaches a web data disk and extra NIC before boot, then waits for guest readiness. See [device lifecycle and migration](../opentofu.md#independent-devices-and-ordered-power-provider-050). Detach preserves device contents and identity; deleting the disk resource deletes its data. Keep `prevent_destroy` on important devices. Changes to attachments require stopped VMs; this is not hotplug.

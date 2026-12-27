@@ -6,6 +6,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	rs "github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -37,6 +39,8 @@ func (*readinessResource) Schema(_ context.Context, _ resource.SchemaRequest, s 
 		"ready":           rs.BoolAttribute{Computed: true, Description: "Last successful apply-time check; not continuous monitoring."},
 		"ssh_port":        rs.Int64Attribute{Computed: true},
 	}
+	fields["enabled"] = rs.BoolAttribute{Optional: true, Computed: true, Default: booldefault.StaticBool(true), PlanModifiers: []planmodifier.Bool{boolplanmodifier.RequiresReplace()}, Description: "False only for intentionally stopped guests; records ready=false without contacting the guest."}
+	fields["power_operation_id"] = rs.StringAttribute{Optional: true, PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()}, Description: "Reference virtufold_vm_power.operation_id to rerun readiness after managed power changes."}
 	for _, name := range []string{"http_url", "http_contains"} {
 		fields[name] = rs.StringAttribute{Optional: true, PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()}}
 	}
@@ -59,7 +63,10 @@ func (r *readinessResource) Create(ctx context.Context, q resource.CreateRequest
 		s.Diagnostics.AddError("Invalid identity", "Expected VM UUID")
 		return
 	}
-	var host struct{ Direct bool }
+	var host struct {
+		Direct   bool
+		Machines []map[string]any
+	}
 	if err := r.c.call(ctx, "GET", "/api/host/inventory", nil, &host); err != nil {
 		s.Diagnostics.AddError("Cannot inspect backend", err.Error())
 		return
@@ -77,17 +84,31 @@ func (r *readinessResource) Create(ctx context.Context, q resource.CreateRequest
 		Address, Hostname, SshHost string
 		SshPort                    int64
 	}
-	if err := r.c.call(ctx, "POST", "/api/persistent-vms/"+id.ValueString()+"/cloud-ready", map[string]any{"timeoutSeconds": seconds, "httpUrl": url.ValueString(), "httpContains": contains.ValueString()}, &out); err != nil {
-		s.Diagnostics.AddError("Guest is not ready; VM retained", err.Error())
+	var enabled types.Bool
+	s.Diagnostics.Append(q.Plan.GetAttribute(ctx, path.Root("enabled"), &enabled)...)
+	if s.Diagnostics.HasError() {
 		return
 	}
-	if !out.Ready {
-		s.Diagnostics.AddError("Guest is not ready; VM retained", "The service did not confirm readiness")
-		return
+	if !enabled.IsNull() && !enabled.ValueBool() {
+		vm, err := findDevice(host.Machines, id.ValueString())
+		if err != nil || vm == nil || vm["state"] != "shut off" {
+			s.Diagnostics.AddError("Readiness cannot be disabled for a running or unresolved VM", "Disable checks only for an intentionally stopped VM; otherwise enable readiness and fix the guest")
+			return
+		}
+	} else {
+		if err := r.c.call(ctx, "POST", "/api/persistent-vms/"+id.ValueString()+"/cloud-ready", map[string]any{"timeoutSeconds": seconds, "httpUrl": url.ValueString(), "httpContains": contains.ValueString()}, &out); err != nil {
+			s.Diagnostics.AddError("Guest is not ready; VM retained", err.Error())
+			return
+		}
+		if !out.Ready {
+			s.Diagnostics.AddError("Guest is not ready; VM retained", "The service did not confirm readiness")
+			return
+		}
 	}
+
 	s.State.Raw = q.Plan.Raw
 	s.State.Schema = q.Plan.Schema
-	for name, value := range map[string]any{"id": id.ValueString(), "backend": "direct-qemu", "ready": true, "address": out.Address, "hostname": out.Hostname, "ssh_host": out.SshHost, "ssh_port": out.SshPort} {
+	for name, value := range map[string]any{"id": id.ValueString(), "backend": "direct-qemu", "ready": out.Ready, "address": out.Address, "hostname": out.Hostname, "ssh_host": out.SshHost, "ssh_port": out.SshPort} {
 		s.Diagnostics.Append(s.State.SetAttribute(ctx, path.Root(name), value)...)
 	}
 }
