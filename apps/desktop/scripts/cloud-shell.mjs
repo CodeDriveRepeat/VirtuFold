@@ -62,7 +62,7 @@ export class CloudShell{
    if(e.code!=='EEXIST')throw e;const stat=await lstat(config);if(stat.isSymbolicLink()||!stat.isFile())throw Error('CLI config must be a regular file.');
    const previous=await readFile(config,'utf8'),generatedPath=previous.match(/\n path = (".*")\n/);
    // Refresh only our generated mirror path after an app upgrade; preserve custom CLI configuration.
-   if(previous!==hcl&&generatedPath&&previous===hcl.replace(JSON.stringify(mirror),generatedPath[1])){const staging=config+'.'+randomUUID()+'.tmp';await writeFile(staging,hcl,{mode:0o600,flag:'wx'});await rename(staging,config);}
+   if(previous!==hcl&&generatedPath&&previous===hcl.replace(JSON.stringify(mirror),()=>generatedPath[1])){const staging=config+'.'+randomUUID()+'.tmp';await writeFile(staging,hcl,{mode:0o600,flag:'wx'});await rename(staging,config);}
   });
   let providerAvailable=true;try{await access(mirror);}catch{providerAvailable=false;}
   const environment=terminalEnvironment(this.toolRoot);

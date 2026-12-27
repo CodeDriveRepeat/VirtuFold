@@ -61,6 +61,10 @@ export function assessCapacity(capacity,requests){
  }
  return {ready:!problems.length,checks,problems,capacity};
 }
+// Offline metadata changes allocate no CPU/RAM; only increases and newly created disks need admission.
+export function configurationAllocation(vm,cpu,ram,disks){
+ return {cpu:cpu>vm.cpu?cpu:0,ram:ram>vm.ram?ram:0,size:disks.filter(disk=>!(vm.ownedDisks??[]).some(existing=>existing.id===disk.id)).reduce((sum,disk)=>sum+disk.size,0)};
+}
 export async function requireCapacity(options,request){const result=assessCapacity(await hostCapacity(options),[request]);if(!result.ready){const error=operationError('conflict','Host preflight failed: '+result.problems.join(' '));error.preflight=result;throw error}return result}
 export async function libvirtMachines(vir){
  const ids=(await vir('list','--all','--uuid')).split('\n').filter(Boolean),rows=[];

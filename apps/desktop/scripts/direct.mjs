@@ -1,6 +1,6 @@
 import {directExport} from './direct-export.mjs';
 import {cloneStoppedVm,growStoppedVm,recoverDiskGrowth,diskGrowthJournal,lifecycleProfile} from './vm-lifecycle.mjs';
-import {hostCapacity,requireCapacity} from './host-capacity.mjs';
+import {hostCapacity,requireCapacity,configurationAllocation} from './host-capacity.mjs';
 import {cloudImage,copyCloudImage} from './cloud-images.mjs';
 import {cloudConfig,provisionSeed,waitForGuest} from './cloud-provisioning.mjs';
 import {readImport,convertImport} from './vm-import.mjs';
@@ -348,7 +348,8 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
      const previous=ownedDisks.find(d=>d.id===disk.id);
      if(previous && previous.size!==disk.size)throw Error('Existing disks cannot be resized here; detach and retain the disk or create a new disk.');
     }
-    await requireCapacity({storagePath:home,machines:(await list()).map(vm=>vm.id===id?row:vm)},{cpu:data.cpu,ram:data.ram,size:hardware.disks.filter(d=>!ownedDisks.some(old=>old.id===d.id)).reduce((sum,d)=>sum+d.size,0)});
+    const allocation=configurationAllocation(row,data.cpu,data.ram,hardware.disks);
+    if(Object.values(allocation).some(amount=>amount>0))await requireCapacity({storagePath:home,machines:(await list()).map(vm=>vm.id===id?row:vm)},allocation);
     const created=[];
     try {
      for(const disk of hardware.disks.filter(d=>!ownedDisks.some(old=>old.id===d.id))){
