@@ -1,4 +1,6 @@
 [Setup]
+SetupIconFile=VirtuFold.ico
+UninstallDisplayIcon={app}\dist\VirtuFold.ico
 AppName=VirtuFold
 AppVersion={#AppVersion}
 VersionInfoVersion={#NumericVersion}
@@ -32,8 +34,8 @@ Source: "{#StageDir}\scripts\windows-installer-controller.ps1"; Flags: dontcopy
 Name: "login"; Description: "Open VirtuFold when I sign in"; Flags: unchecked
 Name: "ssh"; Description: "Enable remote viewing: install/start Windows OpenSSH Server (administrator approval; Private/Domain local subnet)"; Flags: unchecked
 [Icons]
-Name: "{userprograms}\VirtuFold"; Filename: "{app}\node.exe"; Parameters: """{app}\scripts\installed-launcher.mjs"""; Flags: runminimized
-Name: "{userstartup}\VirtuFold"; Filename: "{app}\node.exe"; Parameters: """{app}\scripts\installed-launcher.mjs"""; Tasks: login; Flags: runminimized
+Name: "{userprograms}\VirtuFold"; Filename: "{app}\node.exe"; IconFilename: "{app}\dist\VirtuFold.ico"; Parameters: """{app}\scripts\installed-launcher.mjs"""; Flags: runminimized
+Name: "{userstartup}\VirtuFold"; Filename: "{app}\node.exe"; IconFilename: "{app}\dist\VirtuFold.ico"; Parameters: """{app}\scripts\installed-launcher.mjs"""; Tasks: login; Flags: runminimized
 
 [Code]
 var

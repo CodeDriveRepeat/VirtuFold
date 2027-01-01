@@ -12,7 +12,7 @@ Open **OpenTofu automation** in the sidebar. This uses the installer’s OpenTof
 4. Review the resource actions and operation log. Choose **Apply reviewed plan** and confirm. Only that saved plan is applied. Configuration, variable-file, dependency-lock or saved-plan changes require a fresh preview. OpenTofu rejects a plan against a changed state. Host capacity and the minimum reserve are checked again during resource mutations.
 5. Preview again. **No changes needed** means the configuration converged. A repeated apply of unchanged configuration preserves resource identities; it does not create another copy.
 
-![A saved OpenTofu plan in the VirtuFold workspace](screenshots/opentofu-plan.png)
+![Example saved OpenTofu plan in the VirtuFold workspace](screenshots/opentofu-plan.png)
 
 The Ubuntu lab provisions the OS, account, static networking and HTTP service in two guests. Apply-time readiness resources wait for authenticated, host-key-pinned SSH, successful cloud-init and HTTP checks. The worker’s check also proves access to the web guest over the isolated lab network. A QEMU process alone is not success. Guest checks and the combined deployment check are apply-time gates: an offline or failed guest and an exhausted deployment budget do not prevent a teardown plan. Every creation and start still independently enforces the current reserve.
 

@@ -11,6 +11,7 @@ with tempfile.TemporaryDirectory(prefix='virtufold-macos-fixture-') as temporary
     for name in ['packaging', 'dist', 'scripts', 'tools', 'tests', 'stage', 'fake-bin', 'tmp', 'node_modules/ws', 'node_modules/node-pty', 'node_modules/@xmldom/xmldom']:
         (app / name).mkdir(parents=True, exist_ok=True)
     shutil.copy(Path(__file__).resolve().parents[1] / 'packaging/macos.sh', app / 'packaging/macos.sh')
+    shutil.copy(Path(__file__).resolve().parents[1] / 'packaging/VirtuFold.icns', app / 'packaging/VirtuFold.icns')
     for name in ['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.txt']:
         (app / 'dist' / name).write_text('fixture')
     (app / 'tools/PROVIDER_NOTICES.txt').write_text('fixture')
@@ -51,4 +52,5 @@ with tempfile.TemporaryDirectory(prefix='virtufold-macos-fixture-') as temporary
     if len(packages) != 2: raise RuntimeError('retry overwrote or lost outputs')
     if any('Resources/qemu/swtpm_setup' not in p.read_text() or 'Resources/qemu/swtpm' not in p.read_text() for p in packages): raise RuntimeError('TPM helpers missing from package')
     if any('stale-marker' in p.read_text() for p in packages): raise RuntimeError('stale stage contaminated payload')
+    assert all('Resources/VirtuFold.icns' in p.read_text() for p in packages)
     print('PASS macOS command fixture: failed copy cleaned, two successful retries isolated; no stale file packaged')

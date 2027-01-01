@@ -4,6 +4,10 @@
 
 Close VirtuFold before updating and keep backups of important guests. Current installers are unsigned; macOS packages are not notarized.
 
+## 0.3.9-beta.1 — VirtuFold desktop emblem
+
+The workspace, browser tab and platform launchers use the new overlapping-monitor emblem. The illustrated workflow guides show the updated header in light mode. This beta also includes host-local VLAN management and the illustrated networking guide. Close the manager and back up important guests before updating. Windows installers are unsigned and macOS packages are unnotarized.
+
 ## 0.3.8-beta.3+installers.1 — Intel Mac installer
 
 [Download this release](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.8-beta.3%2Binstallers.1).
