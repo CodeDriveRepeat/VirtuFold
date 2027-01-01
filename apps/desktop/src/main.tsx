@@ -235,9 +235,7 @@ function App() {
       <a className="skip-link" href="#workspace">Skip to workspace</a>
       <aside className="sidebar">
         <div className="brand">
-          <b className="brand-mark">
-            <Boxes />
-          </b>
+          <img className="brand-mark" src="/virtufold.svg" width="39" height="39" alt="" />
           <span>
             <strong>VirtuFold</strong>
             <small>VM WORKSPACE</small>
