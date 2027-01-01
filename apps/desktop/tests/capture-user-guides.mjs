@@ -24,7 +24,7 @@ let browser,serverError='';server.stderr.on('data',b=>{serverError=(serverError+
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 try{
  for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error(serverError);try{await fetch(origin);break;}catch{await new Promise(r=>setTimeout(r,100));}}
- browser=await chromium.launch();const context=await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:1,reducedMotion:'reduce'});const page=await context.newPage();
+ browser=await chromium.launch();const context=await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:1,reducedMotion:'reduce'});await context.addInitScript(()=>localStorage.setItem('virtufold-preview-theme','light'));const page=await context.newPage();
  page.on('pageerror',e=>errors.push(e.message));
  await context.route('**/*',async route=>{
   const req=route.request(),url=new URL(req.url());
@@ -33,6 +33,8 @@ try{
   const action=url.pathname.split('/').pop();
   if(url.pathname==='/api/host/diagnostics')return route.fulfill({json:{checkedAt:host.capacity.checkedAt,checks:[],networks:{checks:[]}}});
   if(url.pathname==='/api/application/updates')return route.fulfill({json:{supported:false,version:null,pending:false,rollbackAvailable:false}});
+  if(url.pathname==='/api/shell/open' && req.postDataJSON()?.terminal===false)return route.fulfill({json:{workspace:'/home/example/VirtuFold/workspaces/network-only',workspaceId:'network-only-aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',socket:null,providerAvailable:true,tofuAvailable:true}});
+  if(url.pathname==='/api/iac/status')return route.fulfill({json:{job:{id,action:'plan',status:'succeeded',hasChanges:true,log:'Plan: 2 to add, 0 to change, 0 to destroy.',changes:[{address:'virtufold_vnet.lab',actions:['create']},{address:'virtufold_subnet.workstations',actions:['create']}]}}});
   if(url.pathname==='/api/iac/workspaces')return route.fulfill({json:{workspaces:[]}});
   if(url.pathname==='/api/session')return route.fulfill({json:{token:'synthetic-documentation-fixture'}});
   if(url.pathname==='/api/host/inventory')return route.fulfill({json:host});
@@ -55,13 +57,13 @@ try{
  });
  const nav=async name=>{await page.getByRole('navigation',{name:'Resource navigation'}).getByRole('button',{name,exact:true}).click();};
  const shot=async (name,locator)=>{await page.evaluate(()=>document.fonts.ready);await page.mouse.move(1435,990);const file=name+'.png';if(locator)await locator.screenshot({path:path.join(output,file),animations:'disabled'});else await page.screenshot({path:path.join(output,file),fullPage:true,animations:'disabled'});images.push({file,sha256:hash(await readFile(path.join(output,file)))});};
- await mkdir(output,{recursive:true});await page.goto(origin);await expect(page.locator('.metric-card strong').first()).toHaveText('1');await shot('lab-overview');
+ await mkdir(output,{recursive:true});await page.goto(origin);await expect(page.locator('.metric-card strong').first()).toHaveText('1');await expect(page.locator('.theme-light img.brand-mark')).toBeVisible();await shot('lab-overview');
  await nav('Virtual Machines');await expect(page.getByRole('button',{name:machine.name,exact:true})).toBeVisible();await shot('vm-inventory');await page.getByRole('button',{name:machine.name,exact:true}).click();await shot('vm-overview');
  const menu=page.getByRole('navigation',{name:machine.name+' sections'});
  for(const [section,file] of [['Installation media','installation-media'],['Resource visualizer','vm-topology'],['Configuration','hardware'],['Connect','connect']]){
   await menu.getByRole('button',{name:section,exact:true}).click();if(section==='Configuration')await page.getByText('Edit hardware',{exact:true}).click();await shot(file);
  }
- machine.state='running';await page.getByRole('button',{name:'Refresh VMs',exact:true}).click();await expect(page.locator('.remote-access')).toBeVisible();await shot('remote-viewing',page.locator('.remote-access'));machine.state='shut off';await page.getByRole('button',{name:'Refresh VMs',exact:true}).click();
+ machine.state='running';await page.getByRole('button',{name:'Refresh VMs',exact:true}).click();await expect(page.locator('.remote-access')).toBeVisible();await shot('remote-viewing');machine.state='shut off';await page.getByRole('button',{name:'Refresh VMs',exact:true}).click();
  await nav('Virtual Machines');await page.getByRole('button',{name:'Create',exact:true}).click();await page.getByLabel('VM name',{exact:true}).fill('NewLinuxVM');await page.getByLabel('Accelerator',{exact:true}).selectOption('kvm');
  for(const [step,file] of [['Basics','create-basics'],['Firmware','create-firmware'],['Disks','create-disks'],['Networking','create-networking'],['Hardware','create-hardware'],['Installation','create-installation'],['Console','create-console'],['Review + create','create-review']]){
   await page.getByRole('navigation',{name:'Create VM steps'}).getByRole('button',{name:step,exact:true}).click();
@@ -81,6 +83,7 @@ try{
  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Restore Before system update',exact:true}).click();await expect(page.getByText('Snapshot restored. Review the VM configuration before starting.',{exact:true})).toBeVisible();await shot('snapshots-restore');
  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Delete Before system update',exact:true}).click();await expect(page.getByText('No snapshots.',{exact:true})).toBeVisible();await shot('snapshots-delete');
  await nav('VM overview');await page.getByRole('button',{name:'Open terminal',exact:true}).click();await page.getByLabel('Sample configuration').selectOption('network-vm');await shot('terminal');await page.getByLabel('Sample configuration').selectOption('two-vm-lab');await shot('automated-lab');await page.getByRole('button',{name:'Close terminal',exact:true}).click();
+ await nav('OpenTofu automation');await page.getByLabel('Sample configuration').selectOption('network-only');await page.getByRole('button',{name:'Open workspace',exact:true}).click();await expect(page.getByRole('cell',{name:'virtufold_vnet.lab',exact:true})).toBeVisible();await page.screenshot({path:path.join(repo,'docs/user/screenshots/opentofu-plan.png'),fullPage:true});
  assert.deepEqual(errors,[],'Browser errors during documentation capture');assert.deepEqual(unexpected,[],'Unexpected network requests during synthetic capture');
  const sourceFiles={};for(const file of ['apps/desktop/src/main.tsx','apps/desktop/src/style.css','apps/desktop/src/HostCapacity.tsx','apps/desktop/src/VmImport.tsx','apps/desktop/src/VmSnapshots.tsx','apps/desktop/src/CloudShell.tsx','apps/desktop/tests/capture-user-guides.mjs'])sourceFiles[file]=hash(await readFile(path.join(repo,file)));
  const reportDirectory=path.join(app,'test-evidence');await mkdir(reportDirectory,{recursive:true});
