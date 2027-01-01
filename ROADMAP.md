@@ -2,7 +2,7 @@
 
 VirtuFold is a cloud-style workspace for virtual machines on your computer. Its roadmap follows the VM lifecycle: prepare images, create or import, configure, run and connect, protect and recover, then automate. Networks, disks and images support those VMs.
 
-This page describes planned work and areas under consideration, not delivered features or release commitments. See [current features](docs/features.md) for available behavior and [product scope](docs/product-scope.md) for the boundary with Hearthplane.
+This page describes planned work and areas under consideration, not delivered features or release commitments. See [current features](docs/features.md) for available behavior and [product scope](docs/product-scope.md) for the VM workflows covered here.
 
 ## Current priority: single-host virtualization parity
 
@@ -36,8 +36,7 @@ Work proceeds in this order:
 Published downloads remain beta. Source-level recovery and Windows path fixes
 are merged; real installed-guest, hardware-acceleration and final-package
 qualification is still required. Active-guest power-loss recovery and downgrade
-to the older unguarded Linux package remain unqualified. Broader cloud services
-are outside these release gates.
+to the older unguarded Linux package remain unqualified.
 
 ## Next: make the VM lifecycle easier
 
@@ -55,9 +54,3 @@ are outside these release gates.
 - Expand reproducible OpenTofu VM examples with their required disks, NICs and networks, and guest-readiness checks.
 
 These improvements must retain explicit prerequisites and backend/platform limits. Planned recovery features do not replace separate backups today.
-
-## Hearthplane owns the broader cloud platform
-
-Managed databases, containers, Kubernetes lifecycle, App Services, application/stack catalogs, registries, platform secrets and identities, and standalone storage services belong to [Hearthplane](https://github.com/CodeDriveRepeat/Hearthplane). They are outside VirtuFold's roadmap.
-
-The products may both manage VMs and use familiar cloud-style interaction patterns. This does not imply shared state, an integration, automatic resource transfer or feature parity. See the [scope rules](docs/product-scope.md) before proposing new features.

@@ -46,6 +46,6 @@ Where available, the console text-entry control sends supported text as keyboard
 
 ## Product scope and platform limits
 
-VirtuFold focuses on VM lifecycle operations and their supporting networks, disks, images and automation. Broader managed databases, containers, Kubernetes and application platforms belong to [Hearthplane](https://github.com/CodeDriveRepeat/Hearthplane).
+VirtuFold focuses on VM lifecycle operations and their supporting networks, disks, images and automation.
 
 These workflows do not establish signed-installer, hardware-acceleration or real-host reboot qualification. Check platform prerequisites and release notes for the package you install. Existing illustrated guides may show earlier controls.

@@ -4,7 +4,7 @@
 
 Create or import a VM, configure its compute, disks and network, install its operating system, then connect, protect and automate it from one local portal. Networks, storage, OS images and OpenTofu support that VM lifecycle.
 
-[Hearthplane](https://github.com/CodeDriveRepeat/Hearthplane) is the separate project for a broader local cloud: managed databases, containers, Kubernetes, App Services and service catalogs. VirtuFold stays focused on VMs and the resources they need. See the [product scope](docs/product-scope.md).
+See the [VM workflows and supported resources](docs/product-scope.md).
 
 ## Releases
 

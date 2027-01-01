@@ -2,7 +2,7 @@
 
 [English](en.md) · [Français](fr.md) · [Español](es.md) · [Italiano](it.md) · [Deutsch](de.md)
 
-VirtuFold propose un parcours de type portail cloud pour les VM : créer ou importer, configurer, démarrer et se connecter, protéger et restaurer, puis automatiser. Réseaux, disques et images système servent ces VM. Les services cloud gérés plus larges relèvent du projet distinct [Hearthplane](https://github.com/CodeDriveRepeat/Hearthplane). Voir le [parcours VM](vm-workflow.md) et le [périmètre du produit](../product-scope.md) (en anglais).
+VirtuFold propose un parcours de type portail cloud pour les VM : créer ou importer, configurer, démarrer et se connecter, protéger et restaurer, puis automatiser. Réseaux, disques et images système servent ces VM. Voir le [parcours VM](vm-workflow.md) et le [périmètre du produit](../product-scope.md) (en anglais).
 
 Les noms des boutons correspondent à l’interface anglaise. Certaines options dépendent de l’ordinateur et du runtime installé.
 

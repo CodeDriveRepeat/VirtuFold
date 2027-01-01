@@ -507,7 +507,7 @@ function App() {
                   ))}
                 </div>
                 <UpdateSettings/>
-                <h2>About this workspace</h2><p>VirtuFold brings a cloud-style workflow to virtual machines on your computer. Networks, disks, installer images and OpenTofu support your VM workloads.</p><p>For managed databases, containers, Kubernetes and application services, see <a href="https://github.com/CodeDriveRepeat/Hearthplane" target="_blank" rel="noopener noreferrer">Hearthplane</a>, the separate local cloud platform.</p><h2>Application</h2>
+                <h2>About this workspace</h2><p>VirtuFold brings a cloud-style workflow to virtual machines on your computer. Networks, disks, installer images and OpenTofu support your VM workloads.</p><h2>Application</h2>
                 <p>Quit the manager to close its consoles and host terminals. Running VMs continue in the background; shut them down before updating or uninstalling.</p>
                 <button disabled={quitting||vmWorkflowBusy} onClick={()=>void quitManager()}>{quitting?'Quitting…':'Quit VirtuFold manager'}</button>
               </section>

@@ -2,7 +2,7 @@
 
 Create access VLANs, attach guests, change VLAN IDs and remove unused networks with the [illustrated VLAN and LAN attachment guide](vlans.md).
 
-Start with the [VM workflow](vm-workflow.md): create or import, configure, run and connect, protect and recover, then automate. VirtuFold’s networks, disks and OS images serve your VMs; broader cloud services live in the separate [Hearthplane](https://github.com/CodeDriveRepeat/Hearthplane) project.
+Start with the [VM workflow](vm-workflow.md): create or import, configure, run and connect, protect and recover, then automate. VirtuFold’s networks, disks and OS images serve your VMs.
 
 Choose your language. Each guide follows the same illustrated workflows. Button names stay in English to match the app. Available controls depend on your host and installed components.
 
