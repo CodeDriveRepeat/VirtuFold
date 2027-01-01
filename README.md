@@ -8,18 +8,18 @@ See the [VM workflows and supported resources](docs/product-scope.md).
 
 ## Releases
 
-[**Download VirtuFold**](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.8-beta.3%2Binstallers.1) · [What’s new](RELEASES.md)
+[**Download VirtuFold**](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.9-beta.1) · [What’s new](RELEASES.md)
 
-The latest beta is **0.3.8-beta.3**, available for Windows, Linux, Intel Mac and Apple Silicon. Stable release qualification is still open; see the [readiness checklist](docs/release/stable-readiness.md) for supported-host, recovery and final signed-package requirements.
+The latest beta is **0.3.9-beta.1**, available for Windows, Linux, Intel Mac and Apple Silicon. Stable release qualification is still open; see the [readiness checklist](docs/release/stable-readiness.md) for supported-host, recovery and final signed-package requirements.
 
 | Your computer | Download |
 | --- | --- |
-| Windows x64 | [Windows installer](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/VirtuFold-0.3.8-beta.3-Windows-x64.exe) |
-| Debian/Ubuntu Linux x64 | [Linux package](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/virtufold_0.3.8-beta.3_amd64.deb) |
-| Intel Mac | [Intel Mac package](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/VirtuFold-0.3.8-beta.3-macOS-x86_64.pkg) |
-| Apple Silicon Mac | [Apple Silicon package](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/VirtuFold-0.3.8-beta.3-macOS-arm64.pkg) |
+| Windows x64 | [Windows installer](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.9-beta.1/VirtuFold-0.3.9-beta.1-Windows-x64.exe) |
+| Debian/Ubuntu Linux x64 | [Linux package](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.9-beta.1/virtufold_0.3.9-beta.1_amd64.deb) |
+| Intel Mac | [Intel Mac package](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.9-beta.1/VirtuFold-0.3.9-beta.1-macOS-x86_64.pkg) |
+| Apple Silicon Mac | [Apple Silicon package](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.9-beta.1/VirtuFold-0.3.9-beta.1-macOS-arm64.pkg) |
 
-[Download the illustrated guides and examples](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/VirtuFold-0.3.8-beta.3-User-Guides.zip) · [Verify downloads with SHA256SUMS.txt](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.8-beta.3%2Binstallers.1/SHA256SUMS.txt)
+[Download the illustrated guides and examples](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.9-beta.1/VirtuFold-0.3.9-beta.1-User-Guides.zip) · [Verify downloads with SHA256SUMS.txt](https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.9-beta.1/SHA256SUMS.txt)
 
 Close VirtuFold before updating and back up important guests. Current published installers are unsigned, and macOS packages are not notarized. Apple Silicon currently runs x86-64 guests using slower software emulation. Windows 11 requires the supported Windows x64 runtime.
 
