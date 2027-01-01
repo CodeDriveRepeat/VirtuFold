@@ -54,7 +54,7 @@ A stage closes only after applicable persistence, API, provider, UI, documentati
 
 Reuse QEMU/QMP, libvirt and their maintained guest tooling. Before adding hotplug, snapshots, saved state or storage infrastructure, compare their documented supported operations rather than reimplementing hypervisor behavior. Record licensing, platform differences and unsupported cases with the relevant implementation. [Libvirt's domain format](https://www.libvirt.org/formatdomain) documents existing disk, device and guest-agent mechanisms; these are candidates, not a claim of implemented VirtuFold support. Preserve upstream licensing and attribution, and verify format compatibility with acceptance tests.
 
-Retain the [product boundary](../product-scope.md): managed databases, Kubernetes, application catalogs and general cloud services belong to Hearthplane. Supporting a VM's disk/network is in scope. This program does not introduce shared state, credentials or an integration between products.
+For related VM disk and network workflows, see the [product scope](../product-scope.md).
 
 ## What “better” must prove
 

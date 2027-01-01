@@ -2,8 +2,6 @@
 
 **A cloud-style workspace for virtual machines on your computer.** Create or import, configure, run, protect and automate VMs. Disks, networks and OS images support those VM workflows.
 
-Broader local cloud services—managed databases, containers, Kubernetes and application deployment—belong to the separate [Hearthplane](https://github.com/CodeDriveRepeat/Hearthplane) project.
-
 [Download an installer](https://github.com/CodeDriveRepeat/VirtuFold/releases) · [Illustrated user guides](../../docs/user/README.md) · [Current features](../../docs/features.md)
 
 ![VirtuFold VM workspace](../../docs/user/images/workflows/vm-overview.png)

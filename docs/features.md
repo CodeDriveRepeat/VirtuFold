@@ -2,7 +2,7 @@
 
 VirtuFold provides a cloud-style workflow for VMs on your computer: create or import, configure, run and connect, protect and recover, then automate. Networks, storage, OS installers and host capacity are resources supporting those VMs. See the [workflow guide](user/vm-workflow.md).
 
-Managed databases, containers, Kubernetes, App Services, application catalogs and platform-wide secret or identity services belong to [Hearthplane](https://github.com/CodeDriveRepeat/Hearthplane). They are outside VirtuFold’s product scope. Guest applications you install yourself remain yours to manage.
+Guest applications you install yourself remain yours to manage.
 
 This page describes the source tree. Downloaded installers may predate these features; consult the [release notes](../RELEASES.md).
 

@@ -2,7 +2,7 @@
 
 [English](en.md) · [Français](fr.md) · [Español](es.md) · [Italiano](it.md) · [Deutsch](de.md)
 
-VirtuFold provides a cloud-style workflow for VMs: create or import, configure, run and connect, protect and recover, then automate. Networks, disks and OS images support those VMs. Broader managed cloud services belong in the separate [Hearthplane](https://github.com/CodeDriveRepeat/Hearthplane) project. See the [VM workflow](vm-workflow.md) and [product scope](../product-scope.md).
+VirtuFold provides a cloud-style workflow for VMs: create or import, configure, run and connect, protect and recover, then automate. Networks, disks and OS images support those VMs. See the [VM workflow](vm-workflow.md) and [product scope](../product-scope.md).
 
 The button names below match the English app. Some options depend on your computer and installed runtime.
 

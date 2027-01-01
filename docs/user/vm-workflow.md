@@ -29,7 +29,3 @@ After an interrupted operation, review the retained resources and follow [manage
 In builds containing provider 0.4.0, use [OpenTofu automation](opentofu.md) for saved-plan previews, apply, teardown and recovery. Open the local terminal to use bundled OpenTofu and the VirtuFold provider. Review a plan before applying it. The samples cover VM definitions and their networks, including a two-VM Ubuntu lab with guest setup and readiness checks. They manage the same resources as the portal. Keep configuration, state and lock files, and use the [sample prerequisites and recovery instructions](examples/README.md).
 
 Guest setup may install software inside a VM. That software remains guest-managed; VirtuFold does not turn it into a managed cloud service.
-
-## VirtuFold and Hearthplane
-
-VirtuFold focuses on the VM lifecycle and supporting VM resources. [Hearthplane](https://github.com/CodeDriveRepeat/Hearthplane) is the separate project for a broader local cloud, including managed databases, containers, Kubernetes, App Services and service catalogs. Read the [product scope](../product-scope.md) for the boundary. This does not imply shared live state, automatic VM transfer or an integration between the projects.

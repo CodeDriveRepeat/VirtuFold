@@ -2,7 +2,7 @@
 
 [English](en.md) · [Français](fr.md) · [Español](es.md) · [Italiano](it.md) · [Deutsch](de.md)
 
-VirtuFold ofrece un flujo de trabajo de estilo cloud para las VM: crear o importar, configurar, ejecutar y conectar, proteger y recuperar, y automatizar. Las redes, los discos y las imágenes del sistema sirven a esas VM. Los servicios cloud gestionados más amplios pertenecen al proyecto independiente [Hearthplane](https://github.com/CodeDriveRepeat/Hearthplane). Consulta el [flujo de VM](vm-workflow.md) y el [alcance del producto](../product-scope.md) (en inglés).
+VirtuFold ofrece un flujo de trabajo de estilo cloud para las VM: crear o importar, configurar, ejecutar y conectar, proteger y recuperar, y automatizar. Las redes, los discos y las imágenes del sistema sirven a esas VM. Consulta el [flujo de VM](vm-workflow.md) y el [alcance del producto](../product-scope.md) (en inglés).
 
 Los nombres de los botones corresponden a la interfaz en inglés. Algunas opciones dependen del equipo y del runtime instalado.
 
