@@ -1,3 +1,4 @@
+import {HostProtection,LinuxLan,Vlans,type Attachment} from './HostNetworkOptions';
 import { useState } from "react";
 import {ResourceCollection} from "./ResourcePage";
 import {networkConnections,PreparedBridges} from "./DirectNetworks";
@@ -5,6 +6,7 @@ import contracts from "../scripts/capabilities.json";
 export type Capabilities = typeof contracts.libvirt;
 
 export type Host = {
+  lanAttachments?:Attachment[];
   capacity?: import("./HostCapacity").Capacity;
   networkInterfaces?: {id:string;name:string;model:string;network:string;mac:string;attachments:{id:string;name:string;state:string}[]}[];
   capabilities?: Capabilities;
@@ -40,6 +42,7 @@ export type Host = {
     active: boolean;
     managed: boolean;
     mode: string;
+    vlanTags?:string[];
     nic: string;
     ranges: { cidr: string; gateway: string; dhcp: string }[];
   }[];
@@ -58,8 +61,10 @@ export function Networks({host,run,subnets,refresh=()=>{},initialView,onOpenSubn
    {subnets?<><label>Parent VNet<select name="vnetId" aria-label="Parent VNet" required defaultValue=""><option value="">Choose a VNet</option>{vnets.map(v=><option key={v.id} value={v.id}>{v.name} · {v.cidr}</option>)}</select></label><label>Subnet name<input name="name" required/></label><label>Subnet (CIDR)<input name="cidr" placeholder="10.40.1.0/24" required/></label><label>Subnet mode<select name="mode" aria-label="Subnet mode" value={mode} onChange={e=>setMode(e.target.value)}><option value="internal">{host.direct?'Isolated - guests in this subnet':'Internal - guests and host only'}</option><option value="nat">Internet · shared NAT / DHCP</option></select></label>{mode==='nat'&&!host.direct&&<label>Outbound NIC<select name="nic" aria-label="Outbound NIC"><option value="">Host routing table</option>{host.nics.map(n=><option key={n}>{n}</option>)}</select></label>}<p>The subnet must fit within its VNet without overlap. {host.direct?'Shared NAT needs /27 or larger and provides 16 DHCP leases. Isolated networks need static guest addresses. No inter-subnet routing is created.':'Internal and NAT use libvirt networking.'}</p></>:<><label>VNet name<input name="name" required/></label><label>VNet address space (CIDR)<input name="cidr" placeholder="10.40.0.0/16" required/></label><p>A VNet groups address space; creating it does not create routes or guest connectivity.</p></>}
    <button className="primary" disabled={subnets&&!vnets.length}>{subnets?'Create subnet':'Create VNet'}</button>
   </form>}/>
+  {!subnets&&<><Vlans host={host} run={run}/><HostProtection/></>}
+  {!subnets&&!host.direct&&allowed.includes('network')&&<LinuxLan choices={host.lanAttachments??[]} run={run}/>}
   {!subnets&&host.direct&&<details><summary>Prepared Windows TAP bridges</summary><PreparedBridges host={host} run={run} busy={false}/></details>}
-  <details><summary>Host networks</summary><p>Observed networks remain visible. A host network is not automatically owned by VirtuFold.</p><table className="resource-table"><thead><tr><th>Network</th><th>Mode</th><th>Connection</th><th>Gateway / DHCP</th><th>Ownership</th><th>Action</th></tr></thead><tbody>{host.networks.map(n=><tr key={n.id} data-testid={n.managed?'managed-network':undefined}><td>{n.label||n.name}</td><td>{n.mode}</td><td>{n.nic}</td><td>{n.ranges.map(r=>r.gateway+' / '+r.dhcp).join(', ')}</td><td>{n.managed?'Managed by VirtuFold':'Not managed by VirtuFold'}</td><td>{n.managed&&!children.some(c=>c.networkId===n.id)&&<button disabled={!allowed.includes('remove-network')||host.machines.some(vm=>vm.networks.includes(n.id))} onClick={()=>remove('remove-network',n.id,n.label||n.name)}>Remove network</button>}</td></tr>)}</tbody></table></details>
+  <details><summary>Host networks</summary><p>Observed networks remain visible. A host network is not automatically owned by VirtuFold.</p><table className="resource-table"><thead><tr><th>Network</th><th>Mode</th><th>Connection</th><th>Gateway / DHCP</th><th>Ownership</th><th>Action</th></tr></thead><tbody>{host.networks.map(n=><tr key={n.id} data-testid={n.managed?'managed-network':undefined}><td>{n.label||n.name}</td><td>{n.mode}</td><td>{n.nic}{n.vlanTags?.length?' · VLAN '+n.vlanTags.join(', '):''}</td><td>{n.ranges.map(r=>r.gateway+' / '+r.dhcp).join(', ')}</td><td>{n.managed?'Managed by VirtuFold':'Not managed by VirtuFold'}</td><td>{n.managed&&!children.some(c=>c.networkId===n.id)&&<button disabled={!allowed.includes('remove-network')||host.machines.some(vm=>vm.networks.includes(n.id))} onClick={()=>remove('remove-network',n.id,n.label||n.name)}>Remove network</button>}</td></tr>)}</tbody></table></details>
  </>;
 }
 export function DataDisks({host,run,refresh=()=>{}}:{host:Host;run:Run;refresh?:()=>void}){

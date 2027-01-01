@@ -82,6 +82,8 @@ def execute(conn, state, action, data, create_network, remove_network, describe)
         (state/'vnets'/(key+'.json')).unlink()
         return True
     if action == 'subnet':
+        if data.get('mode') not in ('internal','nat'):
+            raise ValueError('Choose an internal or NAT mode for a managed subnet.')
         parent = next((v for v in vnets if v['id']==data['vnetId']),None)
         if parent is None:
             raise ValueError('Choose an owned VNet.')

@@ -11,7 +11,7 @@ import {windowsBridgeStatus} from './windows-bridge.mjs';
 import {localPeer} from './local-peer.mjs';
 import {adoptOwnedLock,releaseOwnedLock} from './owned-lock.mjs';
 
-export function createNetworkDataServer({platform=process.platform,peerOwner=localPeer}={}){
+export function createNetworkDataServer({platform=process.platform,peerOwner=localPeer,accessVlan=false}={}){
  const peers=new Set(),connections=new Set();
  let closing=false;
  const server=createServer(async socket=>{
@@ -36,6 +36,8 @@ export function createNetworkDataServer({platform=process.platform,peerOwner=loc
     if(size<14||size>65536){socket.destroy();return;}
     if(buffer.length<size+4)break;
     const packet=buffer.subarray(0,size+4);buffer=buffer.subarray(size+4);
+    // Access ports accept untagged Ethernet; each VLAN has its own switch.
+    if(accessVlan&&[0x8100,0x88a8,0x9100].includes(packet.readUInt16BE(16)))continue;
     for(const peer of peers){
      if(peer===socket)continue;
      if(peer.writableLength>1024*1024){peer.destroy();continue;}
@@ -54,14 +56,14 @@ process.once('message',async({dir,id,generation,binary,args,lockToken})=>{
  const lock=path.join(dir,'running.lock');
  const file=path.join(lock,'session.json');
  const session={id,generation,secret:randomBytes(32).toString('hex')};
- const {server:data,disconnect}=createNetworkDataServer();
+ const {server:data,disconnect}=createNetworkDataServer({accessVlan:network?.mode==='vlan'});
  const control=createServer(async socket=>{
   socket.on('error',()=>socket.destroy());socket.setEncoding('utf8');socket.setTimeout(3000,()=>socket.destroy());
   try{
    const nonce=randomUUID();socket.write(JSON.stringify({nonce,proof:sign(session,'hello',nonce)})+'\n');
    const {action,request,proof}=await line(socket);verify(proof,sign(session,'control',nonce,request,action));
    let result;
-   if(action==='status'){const error=gateway?.error();result={state:error?'error':'running',dataPort:session.dataPort,...(network?.mode==='bridged'?{bridgeAdapterId:network.bridgeAdapterId}:{}),...(error?{error}:{})};}
+   if(action==='status'){const error=gateway?.error();result={state:error?'error':'running',dataPort:session.dataPort,...(network?.mode==='vlan'?{vlan:network.vlan}:{}),...(network?.mode==='bridged'?{bridgeAdapterId:network.bridgeAdapterId}:{}),...(error?{error}:{})};}
    else if(action==='shutdown'){
     await gateway?.stop();
     disconnect();

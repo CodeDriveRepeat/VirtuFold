@@ -1,3 +1,4 @@
+import {hostProtection} from './host-protection.mjs';
 import {vmWorkflowApi} from './vm-workflow-api.mjs';
 import {hostCapacity,assessCapacity,saveReserve,requireCapacity,libvirtMachines} from './host-capacity.mjs';
 import {Iac} from './iac.mjs';
@@ -129,6 +130,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method !== 'GET' && req.headers.origin !== origin)
         return json(403,{error:'Invalid request origin'});
     }
+    if(req.url==='/api/host/protection'&&req.method==='GET')return json(200,await hostProtection());
     if(req.url==='/api/application/updates'&&req.method==='GET')return json(200,await updateStatus({base:process.env.VIRTUFOLD_INSTALLED_BASE||fileURLToPath(new URL('../',import.meta.url))}));
     if(req.url==='/api/application/quit'){
       if(req.method!=='POST')return json(405,{error:'Unsupported method'});
@@ -218,7 +220,7 @@ const server = http.createServer(async (req, res) => {
         if(req.url==='/api/host/inventory'){res.setHeader('X-VirtuFold-Replay','native-resources-v1');return json(200,await direct('inventory'));}
         if(req.url==='/api/persistent-vms')return json(200,await direct('list'));
       }
-      const networkRoute=req.url.match(/^\/api\/host\/(network|remove-network|vnet|remove-vnet|subnet|remove-subnet|disk|attach|detach|remove-disk|nic|update-nic|remove-nic|attach-nic|detach-nic)$/);
+      const networkRoute=req.url.match(/^\/api\/host\/(network|remove-network|update-vlan|vnet|remove-vnet|subnet|remove-subnet|disk|attach|detach|remove-disk|nic|update-nic|remove-nic|attach-nic|detach-nic)$/);
       const route=req.url.match(/^\/api\/(?:persistent-vms|vms)\/([a-f0-9-]{36})\/(start|shutdown|reboot|console|configure|rdp|mount|eject|remove)$/);
       if(req.method==='POST' && (route||networkRoute||req.url==='/api/persistent-vms')){
         if(req.headers['x-virtufold-token']!==token)return json(403,{error:'Invalid request token'});
@@ -233,7 +235,7 @@ const server = http.createServer(async (req, res) => {
       if(req.url.startsWith('/api/'))return json(405,{error:'Unavailable on this backend'});
     }
     const host = req.url?.match(
-      /^\/api\/host\/(inventory|network|remove-network|vnet|update-vnet|remove-vnet|subnet|update-subnet|remove-subnet|disk|attach|detach|remove-disk)$/,
+      /^\/api\/host\/(inventory|network|remove-network|update-vlan|vnet|update-vnet|remove-vnet|subnet|update-subnet|remove-subnet|disk|attach|detach|remove-disk)$/,
     );
     if (host) {
       requireOperation(capabilities,"host",host[1]);

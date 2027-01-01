@@ -110,12 +110,12 @@ async function launch(row,dir){
 }
 export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=cachedWindowsBridgeStatus){
  if(action==='export-disk')return directExport(home,id,data,{list,qemuImg:binary('qemu-img')});
- requireOperation(contracts.direct,['inventory','network','remove-network','vnet','remove-vnet','subnet','remove-subnet','disk','attach','detach','remove-disk','nic','update-nic','remove-nic','attach-nic','detach-nic'].includes(action)?'host':'vm',action);
+ requireOperation(contracts.direct,['inventory','network','remove-network','update-vlan','vnet','remove-vnet','subnet','remove-subnet','disk','attach','detach','remove-disk','nic','update-nic','remove-nic','attach-nic','detach-nic'].includes(action)?'host':'vm',action);
  const rows=await list();
  if(action==='backup-create'||action==='backup-restore')return directBackups(home,action,id,data,{list,qemuImg:binary('qemu-img')});
  if(action==='list')return rows;
- if(['network','remove-network','vnet','remove-vnet','subnet','remove-subnet'].includes(action))return withNicRegistry(home,async()=>{
-  if(['remove-network','remove-subnet'].includes(action)&&(await readNics(home)).some(n=>n.network==='shared:'+String(data.id).replace(/^shared:/,'')))throw operationError('conflict','Detach or edit all independent NIC resources using this network first.');
+ if(['network','remove-network','update-vlan','vnet','remove-vnet','subnet','remove-subnet'].includes(action))return withNicRegistry(home,async()=>{
+  if(['remove-network','remove-subnet','update-vlan'].includes(action)&&(await readNics(home)).some(n=>n.network==='shared:'+String(data.id).replace(/^shared:/,'')))throw operationError('conflict','Detach or edit all independent NIC resources using this network first.');
   return changeNetwork(home,action,data,await list(),{bridgeAdapters:data.mode==='bridged'?(await windowsBridgeStatus(qemu)).adapters:[]});
  });
  if(['nic','update-nic','remove-nic'].includes(action))return withNicRegistry(home,async()=>changeNics(home,action,data,await list(),await readNetworks(home),config=>checkHardware(qemu,config,promisify(execFile))));
@@ -169,7 +169,7 @@ export async function direct(action,id,data,probe=probeAccelerators,bridgeProbe=
   const bridgePrerequisites=await bridgePromise;
   const networkRows=sharedNetworks.map((n,i)=>{
    const adapter=bridgePrerequisites.adapters.find(item=>item.id===n.bridgeAdapterId);
-   return {id:'shared:'+n.id,name:'shared:'+n.id,label:(n.vnetId?(vnets.find(v=>v.id===n.vnetId)?.name+' / '):'')+n.name,managed:statuses[i].state!=='Ownership unresolved',...statuses[i],...(n.mode==='bridged'&&statuses[i].active&&!adapter?.available?{state:'Gateway running; external uplink unavailable'}:{}),mode:n.mode==='bridged'?'Bridged LAN - external addressing':n.mode==='nat'?'Shared NAT / DHCP':'Shared isolated Ethernet - static guest addresses',nic:n.mode==='bridged'?(adapter?adapter.name+' → '+adapter.uplinks.join(', '):'Missing TAP adapter '+n.bridgeAdapterId):'Local switch',ranges:n.cidr?[{cidr:n.cidr,gateway:n.mode==='nat'?natSettings(n.cidr).gateway:'None (isolated)',dhcp:n.mode==='nat'?natSettings(n.cidr).dhcp+'–'+natSettings(n.cidr).dhcpEnd:'None (static addresses)'}]:[]};
+   return {id:'shared:'+n.id,name:'shared:'+n.id,label:(n.vnetId?(vnets.find(v=>v.id===n.vnetId)?.name+' / '):'')+n.name,managed:statuses[i].state!=='Ownership unresolved',...statuses[i],...(n.mode==='bridged'&&statuses[i].active&&!adapter?.available?{state:'Gateway running; external uplink unavailable'}:{}),...(n.mode==='vlan'?{vlanTags:[String(n.vlan)]}:{}),mode:n.mode==='vlan'?'Host-local access VLAN':n.mode==='bridged'?'Bridged LAN - external addressing':n.mode==='nat'?'Shared NAT / DHCP':'Shared isolated Ethernet - static guest addresses',nic:n.mode==='bridged'?(adapter?adapter.name+' → '+adapter.uplinks.join(', '):'Missing TAP adapter '+n.bridgeAdapterId):'Local switch',ranges:n.cidr?[{cidr:n.cidr,gateway:n.mode==='nat'?natSettings(n.cidr).gateway:'None (isolated)',dhcp:n.mode==='nat'?natSettings(n.cidr).dhcp+'–'+natSettings(n.cidr).dhcpEnd:'None (static addresses)'}]:[]};
   });
   const subnets=sharedNetworks.filter(n=>n.vnetId).map(n=>{
    const actual=networkRows.find(r=>r.id==='shared:'+n.id);

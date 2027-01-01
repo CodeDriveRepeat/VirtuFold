@@ -1,5 +1,7 @@
 # VirtuFold user guides
 
+Manage VM network isolation with the [VLAN and LAN attachment guide](vlans.md).
+
 Start with the [VM workflow](vm-workflow.md): create or import, configure, run and connect, protect and recover, then automate. VirtuFold’s networks, disks and OS images serve your VMs; broader cloud services live in the separate [Hearthplane](https://github.com/CodeDriveRepeat/Hearthplane) project.
 
 Choose your language. Each guide follows the same illustrated workflows. Button names stay in English to match the app. Available controls depend on your host and installed components.

@@ -10,6 +10,7 @@ import uuid
 import xml.etree.ElementTree as ET
 
 import libvirt
+import lan_attachments
 import network_groups
 import vm_settings
 
@@ -47,37 +48,54 @@ def describe(network):
         block = ipaddress.IPv4Network(ip.get('address')+'/'+ip.get('prefix',ip.get('netmask','24')), strict=False)
         ranges.append(dict(cidr=str(block),gateway=ip.get('address'),dhcp=', '.join(
             r.get('start')+' – '+r.get('end') for r in ip.findall('dhcp/range'))))
+    mode = forward.get('mode', 'nat') if forward is not None else 'internal'
+    nic = forward.get('dev', '') if forward is not None else ''
+    if mode == 'bridge':
+        if root.find('bridge') is not None:
+            nic = root.find('bridge').get('name', '')
+        elif forward.find('interface') is not None:
+            mode, nic = 'macvtap', forward.find('interface').get('dev', '')
+    tags = [tag.get('id') for tag in root.findall('vlan/tag') if tag.get('id')]
     return dict(name=network.name(), id=network.UUIDString(), active=bool(network.isActive()),
-                mode=forward.get('mode','nat') if forward is not None else 'internal',
-                nic=forward.get('dev','') if forward is not None else '', ranges=ranges,
+                mode=mode,
+                nic=nic, vlanTags=tags, ranges=ranges,
                 managed=network_owned(root,network.UUIDString()))
 
 
 def create_network(conn, data):
     name, mode = data['name'], data['mode']
-    if not re.fullmatch('[A-Za-z][A-Za-z0-9_-]{0,50}', name) or mode not in ('internal','nat'):
+    if not re.fullmatch('[A-Za-z][A-Za-z0-9_-]{0,50}', name) or mode not in ('internal','nat','bridge','macvtap'):
         raise ValueError('Invalid name or network mode.')
-    block = subnet(data['cidr'])
-    devices, routes = uplinks()
-    nic = data.get('nic')
-    if nic and (mode != 'nat' or nic not in devices):
-        raise ValueError('Choose a current outbound interface.')
-    for net in conn.listAllNetworks():
-        if net.name() == name or any(block.overlaps(ipaddress.ip_network(r['cidr'])) for r in describe(net)['ranges']):
-            raise ValueError('Network name or address range already in use.')
-    for route in routes:
-        if route['dst'] != 'default' and block.overlaps(ipaddress.ip_network(route['dst'])):
-            raise ValueError('Subnet overlaps an existing host route.')
+    if data.get('vlan') is not None and mode != 'bridge':
+        raise ValueError('Assign an access VLAN on a prepared VLAN-filtering bridge.')
     root = ET.Element('network')
     ET.SubElement(root,'name').text = name
     ET.SubElement(root,'uuid').text = str(uuid.uuid4())
     ET.SubElement(ET.SubElement(root,'metadata'),MARK)
-    if mode == 'nat':
-        ET.SubElement(root,'forward',mode='nat',**({'dev':nic} if nic else {}))
+    if mode in ('bridge', 'macvtap'):
+        if data.get('cidr'):
+            raise ValueError('Prepared LAN attachments use external addressing.')
+        lan_attachments.attach(root, data, lan_attachments.prepared(conn))
+        if any(n.name() == name for n in conn.listAllNetworks()):
+            raise ValueError('Network name already in use.')
     else:
-        ET.SubElement(root,'dns',enable='no')
-    ip = ET.SubElement(root,'ip',address=str(block[1]),netmask=str(block.netmask))
-    ET.SubElement(ET.SubElement(ip,'dhcp'),'range',start=str(block[2]),end=str(block[-2]))
+        block = subnet(data['cidr'])
+        devices, routes = uplinks()
+        nic = data.get('nic')
+        if nic and (mode != 'nat' or nic not in devices):
+            raise ValueError('Choose a current outbound interface.')
+        for net in conn.listAllNetworks():
+            if net.name() == name or any(block.overlaps(ipaddress.ip_network(r['cidr'])) for r in describe(net)['ranges']):
+                raise ValueError('Network name or address range already in use.')
+        for route in routes:
+            if route['dst'] != 'default' and block.overlaps(ipaddress.ip_network(route['dst'])):
+                raise ValueError('Subnet overlaps an existing host route.')
+        if mode == 'nat':
+            ET.SubElement(root,'forward',mode='nat',**({'dev':nic} if nic else {}))
+        else:
+            ET.SubElement(root,'dns',enable='no')
+        ip = ET.SubElement(root,'ip',address=str(block[1]),netmask=str(block.netmask))
+        ET.SubElement(ET.SubElement(ip,'dhcp'),'range',start=str(block[2]),end=str(block[-2]))
     records = STATE/'networks'
     records.mkdir(mode=0o700,parents=True,exist_ok=True)
     net = conn.networkDefineXML(ET.tostring(root,encoding='unicode'))
@@ -128,7 +146,7 @@ def inventory(conn):
     networks = [describe(n) for n in conn.listAllNetworks()]
     groups = network_groups.inventory(STATE, networks)
     return dict(**groups,capabilities={**CAPABILITIES, **({'description': CAPABILITIES['description']+' '+pool_error} if pool_error else {})},machines=sorted(machines,key=lambda v:v['name']),disks=disks,volumes=volumes,
-                networks=networks,nics=uplinks()[0])
+                networks=networks,nics=uplinks()[0],lanAttachments=lan_attachments.prepared(conn))
 
 
 STATE = Path(os.getenv('XDG_STATE_HOME') or Path.home()/'.local/state')/'virtufold'
@@ -212,10 +230,7 @@ def data_disk(conn, action, data):
     return True
 
 
-def remove_network(conn,key):
-    net = conn.networkLookupByUUIDString(key)
-    if not describe(net)['managed']:
-        raise ValueError('Only VirtuFold networks can be removed.')
+def assert_detached(conn,net):
     for vm in conn.listAllDomains():
         for xml in definitions(vm):
             if any(n.get('network') == net.name() for n in xml.findall('devices/interface/source')):
@@ -223,6 +238,47 @@ def remove_network(conn,key):
     if net.isActive():
         if net.listAllPorts():
             raise ValueError('Network still has connected devices.')
+
+def update_vlan(conn,data):
+    net = conn.networkLookupByUUIDString(str(uuid.UUID(data['id'])))
+    row = describe(net)
+    if not row['managed'] or row['mode'] != 'bridge' or row['vlanTags'] != [str(data.get('previousVlan'))]:
+        raise ValueError('Refresh and choose an owned single-tag access network.')
+    verified = ET.Element('network')
+    lan_attachments.attach(verified, dict(mode='bridge',nic=row['nic'],vlan=data['vlan']), lan_attachments.prepared(conn))
+    if verified.find('vlan/tag') is None:
+        raise ValueError('Choose an access VLAN ID.')
+    assert_detached(conn,net)
+    active = net.isActive()
+    original = net.XMLDesc(libvirt.VIR_NETWORK_XML_INACTIVE if active else 0)
+    xml = ET.fromstring(original)
+    if (xml.findtext('uuid') != row['id'] or xml.find('metadata/'+MARK) is None or
+            [tag.get('id') for tag in xml.findall('vlan/tag')] != row['vlanTags'] or
+            xml.find('bridge') is None or xml.find('bridge').get('name') != row['nic']):
+        raise ValueError('Persistent network configuration changed. Refresh before editing.')
+    if xml.find('vlan').get('trunk') == 'yes':
+        raise ValueError('Trunk networks require a separate workflow.')
+    xml.find('vlan/tag').set('id', str(data['vlan']))
+    if active:
+        net.destroy()
+    try:
+        changed = conn.networkDefineXML(ET.tostring(xml, encoding='unicode'))
+        if active:
+            changed.create()
+    except Exception:
+        restored = conn.networkDefineXML(original)
+        if active:
+            restored.create()
+        raise
+    return describe(changed)
+
+
+def remove_network(conn,key):
+    net = conn.networkLookupByUUIDString(key)
+    if not describe(net)['managed']:
+        raise ValueError('Only VirtuFold networks can be removed.')
+    assert_detached(conn,net)
+    if net.isActive():
         net.destroy()
     net.undefine()
     (STATE/'networks'/key).unlink()
@@ -243,6 +299,8 @@ def execute(conn,action,data):
         return True
     if action == 'inventory':
         return inventory(conn)
+    if action == 'update-vlan':
+        return update_vlan(conn,data)
     if action == 'network':
         return create_network(conn,data)
     if action == 'remove-network':
