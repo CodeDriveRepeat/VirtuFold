@@ -1,5 +1,7 @@
 # A cloud-style workflow for VMs
 
+For separate access VLANs, see [create, attach, edit and remove VLAN networks](vlans.md), including host-local and prepared-LAN limits.
+
 VirtuFold is a local VM workspace with resource pages, guided provisioning, a browser console and repeatable automation. Your computer supplies the compute and storage; the portal manages VMs and the resources they need.
 
 ## 1. Create or import

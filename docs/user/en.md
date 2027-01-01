@@ -144,6 +144,8 @@ Shut down the VM, select **Delete** beside the unwanted recovery point and confi
 
 ## 20. Create a virtual network
 
+For host-local access VLANs or prepared Linux LAN VLANs, follow the [VLAN creation, attachment and ID-management guide](vlans.md).
+
 Open **Virtual Networks → Create**. Enter a name and private address space, for example `10.40.0.0/16`. Select **Create VNet**. Avoid ranges already used by your LAN or VPN.
 
 ![Create a virtual network](images/workflows/create-vnet.png)
