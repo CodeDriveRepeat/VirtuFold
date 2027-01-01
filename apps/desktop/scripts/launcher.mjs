@@ -9,7 +9,7 @@ const autostart = process.argv.includes('--autostart');
 const disable = process.argv.includes('--disable-autostart');
 async function save(file, text, mode = 0o644) { await mkdir(path.dirname(file), { recursive: true }); await writeFile(file, text, { mode }); console.log(file); }
 if (process.platform === 'linux') {
- const entry = `[Desktop Entry]\nType=Application\nName=VirtuFold\nComment=Local virtualization manager\nExec=${quote(process.execPath)} ${quote(script)}\nIcon=computer\nTerminal=false\nCategories=System;\n`;
+ const entry = `[Desktop Entry]\nType=Application\nName=VirtuFold\nComment=Local virtualization manager\nExec=${quote(process.execPath)} ${quote(script)}\nIcon=${fileURLToPath(new URL('../dist/virtufold.svg', import.meta.url))}\nTerminal=false\nCategories=System;\n`;
  await save(path.join(home, '.local/share/applications/virtufold.desktop'), entry);
  const startup = path.join(home, '.config/autostart/virtufold.desktop');
  if (autostart) await save(startup, entry);

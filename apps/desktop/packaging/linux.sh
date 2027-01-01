@@ -78,7 +78,7 @@ cat > "$stage/usr/share/applications/virtufold.desktop" <<'ENTRY'
 [Desktop Entry]
 Type=Application
 Name=VirtuFold
-Icon=computer
+Icon=/opt/virtufold/dist/virtufold.svg
 Exec=/usr/bin/virtufold
 Terminal=false
 Categories=System;
@@ -87,7 +87,7 @@ cat > "$stage/usr/share/applications/virtufold-qemu.desktop" <<'ENTRY'
 [Desktop Entry]
 Type=Application
 Name=VirtuFold (QEMU)
-Icon=computer
+Icon=/opt/virtufold/dist/virtufold.svg
 Exec=/usr/bin/virtufold --backend=direct
 Terminal=false
 Categories=System;
