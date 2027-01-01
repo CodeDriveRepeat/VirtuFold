@@ -32,14 +32,19 @@ async function save(home,name,rows){
  await writeFile(path.join(home,name+'.tmp'),JSON.stringify(rows),{mode:0o600});
  await rename(path.join(home,name+'.tmp'),path.join(home,name+'.json'));
 }
+const validVlan=id=>Number.isInteger(id)&&id>=1&&id<=4094;
+function checkVlan(rows,tag,exceptId){
+ if(!validVlan(tag))throw Error('Choose a VLAN ID from 1 to 4094.');
+ if(rows.some(row=>row.mode==='vlan'&&row.vlan===tag&&row.id!==exceptId))throw operationError('conflict','This host-local VLAN ID already exists.');
+}
 export async function readNetworks(home){
  let rows;
  try{rows=JSON.parse(await readFile(path.join(home,'networks.json'),'utf8'));}catch(error){if(error.code==='ENOENT')return [];throw Error('Cannot read shared network registry: '+error.message);}
- if(!Array.isArray(rows) || rows.some(n=>!uuid.test(n.id)||typeof n.name!=='string'))throw Error('Invalid shared network registry; restore networks.json from backup.');
+ if(!Array.isArray(rows) || rows.some(n=>!uuid.test(n.id)||typeof n.name!=='string'||(n.mode==='vlan'&&!validVlan(n.vlan))))throw Error('Invalid shared network registry; restore networks.json from backup.');
  return rows;
 }
 export async function changeNetwork(home,action,data,machines,{bridgeAdapters=[]}={}){
- if(action==='remove-network'&&typeof data.id==='string')data={...data,id:data.id.replace(/^shared:/,'')};
+ if(['remove-network','update-vlan'].includes(action)&&typeof data.id==='string')data={...data,id:data.id.replace(/^shared:/,'')};
  const lock=path.join(home,'.networks.lock');
  const lease=await acquireOwnedLock(lock).catch(error=>{if(error.code==='EEXIST')throw operationError('conflict','Another manager is editing shared networks, or lock ownership cannot be verified. Retry after it completes.');throw error;});
  try{
@@ -60,8 +65,13 @@ export async function changeNetwork(home,action,data,machines,{bridgeAdapters=[]
   if(action==='network'||action==='subnet'){
    if(typeof data.name!=='string'||!/^[A-Za-z][A-Za-z0-9_-]{0,62}$/.test(data.name))throw Error('Use a network name starting with a letter, followed by up to 62 letters, digits, underscores or hyphens.');
    if(rows.some(n=>n.name===data.name))throw operationError('conflict','Choose a unique network name.');
-   if(!['isolated','internal','nat','bridged'].includes(data.mode))throw operationError('unsupported','Choose isolated, shared NAT, or a validated prepared Windows TAP bridge.');
+   if(!['isolated','internal','nat','bridged','vlan'].includes(data.mode))throw operationError('unsupported','Choose isolated, shared NAT, or a validated prepared Windows TAP bridge.');
+   if(data.vlan!==undefined&&data.mode!=='vlan')throw Error('Choose access VLAN mode to assign a VLAN ID.');
    const network={id:randomUUID(),name:data.name,transport:'tcp'};
+   if(data.mode==='vlan'){
+    if(action!=='network'||data.cidr)throw Error('Create a host-local VLAN as a layer 2 network.');
+    checkVlan(rows,data.vlan);Object.assign(network,{mode:'vlan',vlan:data.vlan});
+   }
    if(data.mode==='bridged'){
     if(action==='subnet')throw operationError('unsupported','Bridged LANs use external addressing, not a VNet CIDR. Create a bridged VM network instead.');
     if(!uuid.test(data.bridgeAdapterId)||!bridgeAdapters.some(adapter=>adapter.id===data.bridgeAdapterId&&adapter.available))throw operationError('unsupported','Select a verified prepared TAP bridge with an active Ethernet uplink. Recheck the host prerequisites.');
@@ -82,10 +92,16 @@ export async function changeNetwork(home,action,data,machines,{bridgeAdapters=[]
   }else {
    if(!rows.some(n=>n.id===data.id))throw Error('Unknown shared network');
    if(machines.some(m=>m.state==='unknown'||m.hardware?.nics.some(n=>n.network==='shared:'+data.id)))throw operationError('conflict','Detach this network from all VMs first. Unknown VM profiles also block removal.');
+   if(action==='update-vlan'){
+    const current=rows.find(n=>n.id===data.id);
+    if(current.mode!=='vlan'||current.vlan!==data.previousVlan)throw operationError('conflict','Refresh the VLAN before editing it.');
+    checkVlan(rows,data.vlan,current.id);
+   }else if(!['remove-network','remove-subnet'].includes(action))throw Error('Unknown network action.');
    const dir=path.join(home,'networks',data.id);
    await recoverOwnedLock(path.join(dir,'running.lock'));
    await contact(dir,data.id,'shutdown').catch(error=>{if(error.code!=='ENOENT')throw error;});
-   rows=rows.filter(n=>n.id!==data.id);
+   if(action==='update-vlan')rows.find(n=>n.id===data.id).vlan=data.vlan;
+   else rows=rows.filter(n=>n.id!==data.id);
   }
   await save(home,'networks',rows);
   return {accepted:true,...(['network','subnet'].includes(action)?{id:rows.at(-1).id}:{})};
@@ -111,6 +127,7 @@ export async function ensureNetwork(home,network,binary){
   try{
    const status=await contact(dir,network.id);
    if(status.state!=='running')throw Error(status.error||'Shared network is not running');
+   if(network.mode==='vlan'&&status.vlan!==network.vlan)throw Error('The running switch VLAN differs from its saved configuration.');
    if(network.mode==='bridged'&&status.bridgeAdapterId!==network.bridgeAdapterId)throw Error('The surviving bridge worker does not match the selected adapter. Preserve its state and reconcile the network before restarting it.');
    if(network.mode==='bridged'&&surviving){const bridge=await windowsBridgeStatus(binary);if(!bridge.adapters.some(adapter=>adapter.id===network.bridgeAdapterId&&adapter.available))throw operationError('unsupported','The configured TAP bridge is unavailable. '+bridge.reason);}
    if(!Number.isInteger(status.dataPort)||status.dataPort<1||status.dataPort>65535)throw Error('Invalid network switch data port');
