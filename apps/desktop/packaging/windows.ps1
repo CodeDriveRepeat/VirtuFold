@@ -17,6 +17,7 @@ try {
   $payload = Join-Path $stage 'payload'
   New-Item -ItemType Directory "$payload/qemu", "$stage/output" | Out-Null
   Copy-Item -Recurse dist,scripts,tools,../../docs/user $payload
+  Copy-Item -LiteralPath packaging/VirtuFold.ico -Destination "$payload/dist/VirtuFold.ico"
   New-Item -ItemType Directory "$payload/node_modules" | Out-Null
   & node scripts/stage-runtime.mjs $payload
   if ($LASTEXITCODE -ne 0) { throw 'Runtime dependency staging failed' }

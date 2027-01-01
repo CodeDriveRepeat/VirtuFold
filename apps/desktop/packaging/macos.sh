@@ -140,8 +140,9 @@ cd "$(dirname "$0")/../Resources"
 exec ./node scripts/serve.mjs "$@"
 LAUNCH
 chmod +x "$app/MacOS/VirtuFold"
+cp packaging/VirtuFold.icns "$app/Resources/VirtuFold.icns"
 cat > "$app/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
-<plist version="1.0"><dict><key>CFBundleName</key><string>VirtuFold</string><key>CFBundleExecutable</key><string>VirtuFold</string><key>CFBundleIdentifier</key><string>org.codedriverepeat.virtufold</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleVersion</key><string>$numeric_version</string><key>CFBundleShortVersionString</key><string>$numeric_version</string><key>VirtuFoldVersion</key><string>$version</string></dict></plist>
+<plist version="1.0"><dict><key>CFBundleIconFile</key><string>VirtuFold.icns</string><key>CFBundleName</key><string>VirtuFold</string><key>CFBundleExecutable</key><string>VirtuFold</string><key>CFBundleIdentifier</key><string>org.codedriverepeat.virtufold</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleVersion</key><string>$numeric_version</string><key>CFBundleShortVersionString</key><string>$numeric_version</string><key>VirtuFoldVersion</key><string>$version</string></dict></plist>
 PLIST
 pkgbuild --root "$stage/payload" --install-location /Applications --identifier org.codedriverepeat.virtufold --version "$numeric_version" "$output/VirtuFold-$version-macOS-$(uname -m).pkg"
