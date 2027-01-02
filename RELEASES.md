@@ -8,6 +8,18 @@ Close VirtuFold before updating and keep backups of important guests. Current in
 
 The workspace, browser tab and platform launchers use the new overlapping-monitor emblem. The illustrated workflow guides show the updated header in light mode. This beta also includes host-local VLAN management and the illustrated networking guide. Close the manager and back up important guests before updating. Windows installers are unsigned and macOS packages are unnotarized.
 
+[Download this beta](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.9-beta.1) · [Release-tagged guides](https://github.com/CodeDriveRepeat/VirtuFold/tree/v0.3.9-beta.1/docs/user)
+
+The release source also includes these VM workflows developed since the earlier beta:
+
+- Independent verified backups and original-identity restore for supported stopped VMs; offline schedules and retention while the manager is open.
+- Restricted stopped-BIOS cloning and system-disk growth, plus verified QCOW2/raw system-disk export. UEFI/TPM, extra-device and cloud-init cloning remain unsupported.
+- Managed OpenTofu saved-plan previews, apply/teardown and provider 0.5.0 independent disks/NICs, attachments, readiness and ordered power on direct QEMU.
+- Guided Ubuntu provisioning and host/network readiness diagnostics.
+- Access VLANs on host-local direct-QEMU switches; prepared Linux LAN VLANs require libvirt 11 or newer and an eligible VLAN-filtering bridge.
+
+See [VM operations](docs/user/vm-operations.md), [automation](docs/user/opentofu.md) and [VLANs](docs/user/vlans.md) for backend and host prerequisites. These source capabilities do not close the [native and final-package stable qualification gates](docs/release/stable-readiness.md). Online screenshots may be refreshed after the release; use its bundled guide ZIP for the original illustrations.
+
 ## 0.3.8-beta.3+installers.1 — Intel Mac installer
 
 [Download this release](https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.8-beta.3%2Binstallers.1).

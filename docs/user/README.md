@@ -14,7 +14,9 @@ Choose your language. Each guide follows the same illustrated workflows. Button 
 
 All five guides cover source selection, destination settings and review for disk and VM definition imports; powered-off snapshot creation, restore and deletion; supported formats, backend limits and recovery precautions.
 
-The screenshots use example resources in the English interface. Older screenshots may label **VM overview** as **Lab Overview**. Host-specific controls may differ.
+The refreshed workflow screenshots render the current English interface with synthetic example resources. They show the available controls, not a real guest or a successful native recovery test. Host-specific controls may differ. Read the [capture scope and reproduction steps](screenshots.md).
+
+The current beta is **0.3.9-beta.1**. Start with [VM lifecycle operations](vm-operations.md) for cloning, growth, independent offline backups, manager-open schedules and disk export, or [OpenTofu automation](opentofu.md) for provider 0.5.0 device and ordered-power workflows. Read [current features](../features.md) for backend/platform limits. Exact release guides are included with the installers; this online index follows main.
 
 Installed guides are available at `/opt/virtufold/help` on Linux, `<installation>/user` on Windows and `VirtuFold.app/Contents/Resources/user` on macOS.
 

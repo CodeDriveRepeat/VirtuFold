@@ -10,6 +10,10 @@ Backups protect guest state; application rollback protects application files. Ro
 4. Select **Create verified backup** and keep VirtuFold open until completion.
 5. Keep the complete folder, including `manifest.json` and `files/`. Use **Verify backup** after copying it elsewhere.
 
+![Example verified offline backup and schedule controls](images/workflows/backup-verified.png)
+
+For periodic copies, use **Scheduled offline backups** on the same VM page. Set the interval and recovery-point count. Schedules require an open manager and a confirmed stopped guest; running or unresolved guests wait for another attempt. See [schedule behavior and retention](vm-operations.md#protect-and-recover). These local copies do not protect against loss of the host disk.
+
 Bundles contain independent copies, a versioned manifest, byte counts and SHA256 digests. Files and supported directory metadata are flushed before publication. Failed or interrupted copies do not appear as completed backups and never replace an existing bundle. Space checks are conservative, including direct-QEMU virtual disk capacities and a free-space reserve.
 
 Backups are **not encrypted**. They can contain guest credentials, firmware, TPM state and cloud-init keys. Choose access-controlled or externally encrypted storage. Checksums detect corruption; they do not authenticate an untrusted author.
@@ -28,6 +32,10 @@ Backups are **not encrypted**. They can contain guest credentials, firmware, TPM
 3. Review identity, backend and date, then select **Restore stopped VM**. The original UUID/name must be absent. Existing guests, volumes and destination folders are never overwritten.
 4. Review configuration before starting. The target runtime must support the saved accelerator, firmware, devices and guest profile; restore does not downgrade security settings to adapt to a new host.
 5. Test the guest and keep the original backup until restoration is verified.
+
+![Restore review with the original identity still present](images/workflows/restore-review.png)
+
+This synthetic example keeps the original VM present, so restore is disabled. Do not delete a working guest merely to try the control. Integrity verification checks the bundle's files; it does not establish that the target runtime, network dependencies or guest boot are ready. Review the supported scope and test on a disposable compatible host.
 
 Test on an isolated compatible host before depending on a backup. Never run two copies with the same MAC, IP, UUID or cloud identity on the same network. Do not delete a working guest just to test a backup.
 
