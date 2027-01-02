@@ -22,6 +22,8 @@ Create, restore and delete snapshots of powered-off managed VMs. Direct-QEMU sna
 
 Create virtual networks and subnets and connect VM network interfaces to them. Shared NAT subnets provide outbound access. Isolated direct-QEMU subnets use static guest addresses. Routing between subnets and compatible Windows TAP bridges require host configuration.
 
+Manage access VLANs under **Virtual Networks → VLANs**. Direct QEMU uses separate host-local switches without physical uplinks or DHCP; Linux LAN access VLANs require libvirt 11 or newer and an eligible prepared VLAN-filtering bridge. VLAN membership alone does not establish connectivity or effective isolation. See the [illustrated VLAN and LAN guide](user/vlans.md).
+
 Create independent data disks and attach them to stopped VMs. Detaching preserves the disk. Deleting an unattached independent disk permanently removes it.
 
 ## VM viewing
@@ -71,4 +73,4 @@ See [VM operations and limits](user/vm-operations.md). Native platform and final
 
 The sidebar’s OpenTofu automation workspace supports saved-plan change previews, reviewed apply, teardown previews, convergence checks and retained operation history. New sample readiness and deployment gates run during apply so offline guests do not block cleanup. See [OpenTofu automation](user/opentofu.md) for scope, recovery and migration.
 
-Source builds with provider 0.5.0 can manage direct-QEMU independent data disks, NICs and attachments through OpenTofu, with a separate power resource for ordered startup/teardown. Device changes require a stopped VM. See [the device workflow](user/opentofu.md#independent-devices-and-ordered-power-provider-050) and the [single-host parity program](engineering/single-host-parity.md) for remaining gaps; the complete capability target remains open.
+The 0.3.9-beta.1 source tag includes provider 0.5.0, which manages direct-QEMU independent data disks, NICs and attachments through OpenTofu, with a separate power resource for ordered startup/teardown. Device changes require a stopped VM. See [the device workflow](user/opentofu.md#independent-devices-and-ordered-power-provider-050) and the [single-host parity program](engineering/single-host-parity.md) for remaining gaps; the complete capability target remains open.
