@@ -46,10 +46,14 @@ See the [VM workflow guide](docs/user/vm-workflow.md) for the available controls
 - Use the local terminal and bundled OpenTofu to deploy VM/network configurations, including an automated two-VM Ubuntu lab.
 - Check host deployment budgets on the dashboard and configure CPU, memory and disk headroom in Settings.
 - Create Windows guests with UEFI and persistent TPM state where the installed runtime supports them. Windows 11 requires its supported Secure Boot and TPM configuration.
+- Verify independent offline backups and restore a supported VM's original identity; schedule offline copies with retention while the manager is open.
+- Clone or grow supported stopped BIOS VMs, and export a standalone system disk as verified QCOW2 or raw.
+- Manage access VLANs, with separate host-local switches on direct QEMU or eligible prepared Linux LAN bridges.
+- Preview and apply saved OpenTofu plans, including independently owned disks, NICs, attachments and ordered VM power with provider 0.5.0.
 
 ![VirtuFold dashboard with host capacity and network topology](docs/user/images/workflows/lab-overview.png)
 
-The workflow screenshots use example resources in the English interface. Older screenshots may label **VM overview** as **Lab Overview**.
+The workflow screenshots render the current English interface with synthetic example resources. They illustrate controls, not native guest or recovery qualification. See the [capture scope and reproduction steps](docs/user/screenshots.md).
 
 ### Create and install a VM
 
@@ -89,6 +93,24 @@ Open the VM’s screen during installation and return to its desktop whenever it
 
 ![Windows 11 guest desktop](docs/user/images/windows11-desktop.png)
 
+### Back up, verify and recover
+
+Open a stopped VM's **Backups** page to create an independent copy outside managed storage. Schedules require an open manager and a confirmed stopped guest. Backups are unencrypted and can include credentials and TPM state; use private storage and test restoration. See [backup scope](docs/user/backup-and-updates.md) and [scheduling limits](docs/user/vm-operations.md#protect-and-recover).
+
+![Verified offline backup and manager-open schedule](docs/user/images/workflows/backup-verified.png)
+
+### Review automation before applying it
+
+Use **OpenTofu automation** to preview a saved plan before applying changes. Provider 0.5.0 manages direct-QEMU independent disks, NICs, attachments and ordered power. Destroying managed infrastructure can delete guest data; review teardown and protect important disks.
+
+![OpenTofu saved-plan review with example network changes](docs/user/images/workflows/opentofu-plan.png)
+
+### Configure access VLANs
+
+Host-local VLANs connect guests on separate local switches without a physical uplink or DHCP. Linux LAN access VLANs require libvirt 11 or newer and a prepared VLAN-filtering bridge. Follow the [illustrated VLAN guide](docs/user/vlans.md) for attachment, addressing and verification.
+
+![Host-local Studio and Backup access VLANs](docs/user/images/workflows/vlan-management.png)
+
 ## Get started
 
 1. Install VirtuFold for Windows, Linux or macOS, then open it from your applications menu.
@@ -127,10 +149,10 @@ Keep backups of important guests. Before removing a VM, save any data and recove
 
 Project-owned code uses [Apache-2.0](LICENSE); [third-party components](licenses/third-party/README.md) retain their own terms.
 
-[VM lifecycle operations](docs/user/vm-operations.md) covers diagnostics, automated Ubuntu provisioning, cloning, disk growth, scheduled offline backups and disk portability in current source builds.
+[VM lifecycle operations](docs/user/vm-operations.md) covers diagnostics, automated Ubuntu provisioning, restricted cloning, disk growth, scheduled offline backups and disk portability. These workflows are in the 0.3.9-beta.1 source tag; older installers differ, and native stable-release qualification remains open.
 
 ### OpenTofu automation
 
-Source builds with provider 0.4.0 add **OpenTofu automation** in the sidebar to open a persistent workspace, preview changes, apply a reviewed saved plan and preview teardown. The bundled provider manages VMs and networking; the Ubuntu sample includes OS setup and apply-time guest readiness. Repeat previews report convergence, and native state locking protects concurrent commands. See the [workflow and recovery guide](docs/user/opentofu.md). Teardown deletes infrastructure; use snapshots or backups for guest-data recovery.
+**OpenTofu automation** in the sidebar opens a persistent workspace, previews changes, applies a reviewed saved plan and previews teardown. The 0.3.9 beta source bundles provider 0.5.0, including independent-device and ordered-power workflows. The Ubuntu sample includes OS setup and apply-time guest readiness. Repeat previews report convergence, and native state locking protects concurrent commands. See the [workflow and recovery guide](docs/user/opentofu.md). Teardown deletes infrastructure; use snapshots or backups for guest-data recovery.
 
 Single-host VM management is the current parity target. The [capability goals and delivery plan](docs/engineering/single-host-parity.md) records implemented limits, planned work and acceptance gates. Provider 0.5.0 adds independent disks/NICs, attachments and dependency-ordered power; full feature parity and native release qualification remain open.
