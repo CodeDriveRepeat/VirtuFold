@@ -1,0 +1,57 @@
+{
+  "scope": "Public site screenshots rendered with synthetic API data; no host/guest operations or native acceptance",
+  "apiMocked": true,
+  "realHostMutations": false,
+  "guestOsBooted": false,
+  "credentialsCaptured": false,
+  "created": "2027-01-02T13:44:00.774Z",
+  "sourceRevision": "14e4d7008a133bb612bb2b2b276ac039bccfa65358934fdd33bc75b75481129a",
+  "sourceFiles": {
+    "apps/desktop/src/main.tsx": "88fb1d65b0b46e4f1c4cc7e74371e2c71c86f796f5169bc1dde62517a09a3e9b",
+    "apps/desktop/src/style.css": "e67f105e48cac066a1686b1674e4ca3378e658c8ebbbad851d21325b490b27f9",
+    "apps/desktop/src/HostCapacity.tsx": "dd7070721bcd43ac864ca77f290121953fa74a3d456b093d9150451e79934278",
+    "apps/desktop/src/VmImport.tsx": "1f1ad8b801830b9bd0bc61e25f36d97ab8c778fe211c2d486b22f665bb941eae",
+    "apps/desktop/src/VmSnapshots.tsx": "0ea45e16f2d6faf0b2f9bd5863b07ad0ba6f77bcd75660dd4b9ab335f2317b4a",
+    "apps/desktop/src/VmBackups.tsx": "bf349348420f95dc46f0105ed393bc85958f97b60e76e81be7ce9c344e39dc23",
+    "apps/desktop/src/VmLifecycleActions.tsx": "2cb81576d06db8f3489e25f53290eb7b1ef6f62e7a212d7e15168c47156a3df1",
+    "apps/desktop/src/VmSchedules.tsx": "0f0de5834666be4b2ff96f37ed82b83a41629ef104293e84c454d48718584fa7",
+    "apps/desktop/src/HostNetworkOptions.tsx": "6b82b56aa243c0003fe41490dce8c1c7a21b543b98e50f7154faf3c210234854",
+    "apps/desktop/src/IacPanel.tsx": "bf072f789477b09d116c03b68a27438c28ddcf87b6a02dfb79662ae5d5a53004",
+    "apps/desktop/src/CloudShell.tsx": "fbbe11e99242c17ca18bc4a96b33b9b4f714d6e1c1e877f2cca8ee841858ea09",
+    "apps/desktop/tests/capture-user-guides.mjs": "72c948a9400a5c6b526e8e0a8fe6f37a54b95aa3c3bbc1776a8c8043842971bc"
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "images": [
+    {
+      "file": "backup-verified.png",
+      "sha256": "c324e1d4a83d4cbaa6a641dee798a15f01a169dbbb1df2fe28bc3d369dc9f894"
+    },
+    {
+      "file": "clone-review.png",
+      "sha256": "e9627425dd5c004030d2abc0087fbf1ae7b4b86d911a9c9ec7f70f3ac9372a1c"
+    },
+    {
+      "file": "create-review.png",
+      "sha256": "a39ba1685a36e2ebdc79cb8dd6a8043848901d12451b7ed1bd76ca2bb71c5351"
+    },
+    {
+      "file": "opentofu-plan.png",
+      "sha256": "288444e07883fe1b195b10c1cf16a6e9d497a4a9d29bfe60c33cf8b480304da6"
+    },
+    {
+      "file": "snapshots-list.png",
+      "sha256": "dc2549cc35e2f1ca6500b13691d23d99adcf143c82f269d96e20d3b68b32c1dc"
+    },
+    {
+      "file": "vlan-management.png",
+      "sha256": "78e0d7b5b8da9f198ac0065071964585b541b736837718027d51522dbb04d2c6"
+    },
+    {
+      "file": "vm-overview.png",
+      "sha256": "47b976f34b5008159f2634d4bca8630442b28a54d04661cd3615577b8b76bb2b"
+    }
+  ]
+}

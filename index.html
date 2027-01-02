@@ -1,14 +1,77 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102c55"><meta name="description" content="Create, connect to and protect virtual machines on your computer. Download VirtuFold for Windows, Linux or macOS and explore the illustrated guides."><title>VirtuFold — Desktop virtual machine manager</title><link rel="icon" href="assets/virtufold.svg"><link rel="stylesheet" href="styles.css"><script type="module" src="site.js"></script></head>
-<body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="./"><img src="assets/virtufold.svg" alt="" width="38" height="38">VirtuFold</a><nav aria-label="Main"><a href="#downloads">Downloads</a><a href="#guides">User guides</a><a href="https://github.com/CodeDriveRepeat/VirtuFold">GitHub ↗</a></nav></div></header>
-<main id="main"><section class="hero"><div class="hero-inner"><div class="hero-text"><p class="kicker">Desktop virtualization</p><h1>Your virtual <br>machine<br><em>workspace.</em></h1><p class="intro">Create, connect to and protect virtual machines on your own computer. Manage disks, networks and recovery points from one local portal.</p><a class="button" href="#downloads">Download VirtuFold <span aria-hidden="true">↓</span></a><a class="hero-guide" href="#guides">Explore the guides →</a></div>
-<figure class="preview"><div class="frame"><div class="frame-top"><span>VirtuFold</span><span>VM overview</span></div><a href="assets/vm-overview.png"><img src="assets/vm-overview.png" width="1440" height="1000" alt="Light-mode VM overview showing the guest’s power state, CPU, memory, network and storage"></a></div><figcaption>VM overview <span>·</span> Select the screenshot to view full size</figcaption></figure></div></section>
-<section class="section" id="downloads"><p class="kicker">Install</p><h2>Download for your OS</h2><p>Choose your host operating system and processor. Each link opens the latest available VirtuFold installer for that platform, including beta releases.</p>
-<div class="downloads"><div class="download"><div><h3>Windows</h3><p>x64</p></div><a data-os="windows" href="https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.9-beta.1/VirtuFold-0.3.9-beta.1-Windows-x64.exe" aria-label="Download VirtuFold for Windows x64">Download .exe ↓</a><small>v0.3.9-beta.1</small></div>
-<div class="download"><div><h3>Linux</h3><p>Debian / Ubuntu · x64</p></div><a data-os="linux" href="https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.9-beta.1/virtufold_0.3.9-beta.1_amd64.deb" aria-label="Download VirtuFold for Linux Debian / Ubuntu · x64">Download .deb ↓</a><small>v0.3.9-beta.1</small></div>
-<div class="download"><div><h3>macOS</h3><p>Intel</p></div><a data-os="intel" href="https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.9-beta.1/VirtuFold-0.3.9-beta.1-macOS-x86_64.pkg" aria-label="Download VirtuFold for macOS Intel">Download .pkg ↓</a><small>v0.3.9-beta.1</small></div>
-<div class="download"><div><h3>macOS</h3><p>Apple Silicon</p></div><a data-os="arm" href="https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.9-beta.1/VirtuFold-0.3.9-beta.1-macOS-arm64.pkg" aria-label="Download VirtuFold for macOS Apple Silicon">Download .pkg ↓</a><small>v0.3.9-beta.1</small></div></div>
-<p class="small">The 0.3.9 beta installers are unsigned. The macOS packages are unnotarized, and the Apple Silicon build runs x86-64 guests through software emulation. Back up important guests before updating.</p><p><a href="https://github.com/CodeDriveRepeat/VirtuFold/releases">All releases, checksums and release notes →</a></p></section>
-<section id="guides" class="guide-section"><div class="section"><p class="kicker">User guides</p><h2>Work through a VM lifecycle</h2><div class="guides"><article><a href="assets/create-review.png"><img src="assets/create-review.png" width="1440" height="1000" loading="lazy" alt="Light-mode VM creation wizard showing the configuration review"></a><h3>Create and configure</h3><p>Choose installation media, size your VM, attach its network and review the configuration before starting.</p><a href="https://github.com/CodeDriveRepeat/VirtuFold/blob/main/docs/user/vm-workflow.md">Read the VM workflow →</a></article><article><a href="assets/snapshots-list.png"><img src="assets/snapshots-list.png" width="1440" height="1000" loading="lazy" alt="Light-mode Snapshots view with a recovery point named Before system update"></a><h3>Protect and recover</h3><p>Create a recovery point before a guest change. Use independent backups when you need to restore a VM after disk loss.</p><a href="https://github.com/CodeDriveRepeat/VirtuFold/blob/main/docs/user/backup-and-updates.md">Read the backup guide →</a></article></div>
-<p class="more"><a href="https://github.com/CodeDriveRepeat/VirtuFold/tree/main/docs/user">All illustrated user guides →</a><a href="https://github.com/CodeDriveRepeat/VirtuFold/blob/main/docs/user/opentofu.md">OpenTofu automation →</a><a href="https://github.com/CodeDriveRepeat/VirtuFold/blob/main/docs/user/vlans.md">Access VLANs →</a></p><p class="small">The online guides follow the current source. Release-specific guides are available with the installers.</p></div></section></main>
-<footer><div class="bar"><a class="brand" href="./"><img src="assets/virtufold.svg" alt="" width="30" height="30">VirtuFold</a><a href="https://github.com/CodeDriveRepeat/VirtuFold">Source on GitHub ↗</a></div></footer></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102c55">
+  <meta name="description" content="Create, connect to, protect and automate virtual machines on your computer. Explore VirtuFold’s backups, access VLANs and OpenTofu workflows for Windows, Linux and macOS.">
+  <title>VirtuFold — Your virtual machine workspace</title>
+  <link rel="icon" href="assets/virtufold.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar">
+  <a class="brand" href="./"><img src="assets/virtufold.svg" alt="" width="38" height="38">VirtuFold</a>
+  <nav aria-label="Main"><a href="#workflows">Workflows</a><a href="#downloads">Downloads</a><a href="#guides">User guides</a><a href="https://github.com/CodeDriveRepeat/VirtuFold">GitHub ↗</a></nav>
+</div></header>
+<main id="main">
+  <section class="hero"><div class="hero-inner">
+    <div class="hero-text">
+      <p class="kicker">Desktop virtualization</p>
+      <h1>Your virtual <br>machine<br><em>workspace.</em></h1>
+      <p class="intro">Create, connect to, protect and automate virtual machines on your own computer. Manage compute, disks, networks and recovery points from one local portal.</p>
+      <a class="button" href="#downloads">Download VirtuFold <span aria-hidden="true">↓</span></a>
+      <a class="hero-guide" href="#workflows">Explore the workflows →</a>
+    </div>
+    <figure class="preview">
+      <div class="frame"><div class="frame-top"><span>VirtuFold</span><span>VM overview</span></div><a href="assets/vm-overview.png"><img src="assets/vm-overview.png" width="1440" height="1000" alt="VM overview with power, CPU, memory, networking and restricted clone and disk-growth controls"></a></div>
+      <figcaption>Current interface with example resources. Select any screenshot to view full size.</figcaption>
+    </figure>
+  </div></section>
+
+  <section class="section" id="workflows">
+    <p class="kicker">One VM lifecycle</p><h2>From installation to repeatable infrastructure</h2>
+    <p>Create or import a VM, review its resources, install the OS and return to its console. Protect supported guests with offline snapshots and independent backups, or define repeatable environments with OpenTofu.</p>
+    <div class="capabilities">
+      <article><span class="step">01 / Prepare</span><h3>Create and reuse</h3><p>Download an OS installer or import a supported standalone disk. Clone or grow supported stopped BIOS VMs; export a system disk as verified QCOW2 or raw.</p></article>
+      <article><span class="step">02 / Connect</span><h3>Networks that serve your VMs</h3><p>Manage VNets, subnets, independent NICs and access VLANs. Shared NAT provides outbound access; host-local VLANs use separate switches without DHCP or a physical uplink.</p></article>
+      <article><span class="step">03 / Protect</span><h3>Independent recovery copies</h3><p>Verify offline backups and restore original VM identities without overwriting existing resources. Scheduled copies and retention require an open manager and a stopped guest.</p></article>
+      <article><span class="step">04 / Automate</span><h3>Review, apply, repeat</h3><p>Preview saved OpenTofu plans before applying them. Provider 0.5.0 adds independent disks, NICs, attachments and dependency-ordered power on direct QEMU.</p></article>
+    </div>
+    <p class="small">Controls vary by host and backend. Clone/growth requires a supported single-system-disk BIOS profile; templates, general OVA import and live backups are not included. <a href="https://github.com/CodeDriveRepeat/VirtuFold/blob/main/docs/features.md">Read current features and limits →</a></p>
+  </section>
+
+  <section class="download-section"><div class="section" id="downloads">
+    <p class="kicker">Install</p><h2>Download for your OS</h2>
+    <p>Current guide baseline: <strong>0.3.9-beta.1</strong>. Choose your host OS and processor. Download links check for newer published installers, including betas; each platform shows its version.</p>
+    <div class="downloads">
+      <div class="download"><h3>Windows</h3><p>x64</p><a data-os="windows" href="https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.9-beta.1/VirtuFold-0.3.9-beta.1-Windows-x64.exe" aria-label="Download VirtuFold for Windows x64">Download .exe ↓</a><small>v0.3.9-beta.1</small></div>
+      <div class="download"><h3>Linux</h3><p>Debian / Ubuntu · x64</p><a data-os="linux" href="https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.9-beta.1/virtufold_0.3.9-beta.1_amd64.deb" aria-label="Download VirtuFold for Linux Debian or Ubuntu x64">Download .deb ↓</a><small>v0.3.9-beta.1</small></div>
+      <div class="download"><h3>macOS</h3><p>Intel</p><a data-os="intel" href="https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.9-beta.1/VirtuFold-0.3.9-beta.1-macOS-x86_64.pkg" aria-label="Download VirtuFold for macOS Intel">Download .pkg ↓</a><small>v0.3.9-beta.1</small></div>
+      <div class="download"><h3>macOS</h3><p>Apple Silicon</p><a data-os="arm" href="https://github.com/CodeDriveRepeat/VirtuFold/releases/download/v0.3.9-beta.1/VirtuFold-0.3.9-beta.1-macOS-arm64.pkg" aria-label="Download VirtuFold for macOS Apple Silicon">Download .pkg ↓</a><small>v0.3.9-beta.1</small></div>
+    </div>
+    <p class="small">The 0.3.9 beta installers are unsigned; macOS packages are unnotarized. Apple Silicon runs x86-64 guests through software emulation. Windows 11 guests require the supported Windows x64 runtime. Back up important guests before updating.</p>
+    <p><a href="https://github.com/CodeDriveRepeat/VirtuFold/releases/tag/v0.3.9-beta.1">0.3.9 beta checksums and release notes →</a> · <a href="https://github.com/CodeDriveRepeat/VirtuFold/releases">All releases →</a></p>
+    <p class="small">Published downloads remain beta. <a href="https://github.com/CodeDriveRepeat/VirtuFold/blob/main/docs/release/stable-readiness.md">Native guest, recovery and final signed-package qualification is tracked separately.</a></p>
+  </div></section>
+
+  <section id="guides" class="guide-section"><div class="section">
+    <p class="kicker">Illustrated workflows</p><h2>See the controls before you start</h2>
+    <p>These screenshots render the current English interface with synthetic example resources. They illustrate the workflow, not a real guest session or recovery test. Online guides follow current source; use the release-tagged guides for your installed version.</p>
+    <div class="guides">
+      <article><a href="assets/create-review.png"><img src="assets/create-review.png" width="1440" height="1000" loading="lazy" alt="VM creation review showing resources, network and installation media"></a><h3>Create and configure</h3><p>Choose installation media, size the VM, attach its network and review settings before starting.</p><a href="https://github.com/CodeDriveRepeat/VirtuFold/blob/main/docs/user/vm-workflow.md">Read the VM workflow →</a></article>
+      <article><a href="assets/backup-verified.png"><img src="assets/backup-verified.png" width="1440" height="1532" loading="lazy" alt="Example verified offline backup with schedule interval and retention controls"></a><h3>Back up and recover</h3><p>Keep an independent offline copy. Restore requires a compatible backend, the original network dependencies and an absent VM identity. Backups are unencrypted.</p><a href="https://github.com/CodeDriveRepeat/VirtuFold/blob/main/docs/user/backup-and-updates.md">Read the backup guide →</a></article>
+      <article><a href="assets/opentofu-plan.png"><img src="assets/opentofu-plan.png" width="1440" height="1519" loading="lazy" alt="OpenTofu workspace with a saved-plan preview of example network changes"></a><h3>Review your automation</h3><p>Preview changes, apply a reviewed saved plan and inspect teardown. Keep state and lock files; destroying infrastructure can delete guest data.</p><a href="https://github.com/CodeDriveRepeat/VirtuFold/blob/main/docs/user/opentofu.md">Read the OpenTofu guide →</a></article>
+      <article><a href="assets/vlan-management.png"><img src="assets/vlan-management.png" width="1440" height="1000" loading="lazy" alt="Host-local Studio VLAN 42 and Backup VLAN 43 with attachment and edit controls"></a><h3>Connect access VLANs</h3><p>Manage host-local access networks or supported prepared Linux LAN VLANs. Physical uplinks, addressing and routing have their own prerequisites.</p><a href="https://github.com/CodeDriveRepeat/VirtuFold/blob/main/docs/user/vlans.md">Read the VLAN and LAN guide →</a></article>
+      <article><a href="assets/clone-review.png"><img src="assets/clone-review.png" width="843" height="550" loading="lazy" alt="Clone review requesting a new name and confirmation of guest identity generalization"></a><h3>Clone and grow</h3><p>Reuse a generalized stopped BIOS guest or enlarge its system disk. UEFI/TPM, cloud-init and additional-device clones are outside this workflow.</p><a href="https://github.com/CodeDriveRepeat/VirtuFold/blob/main/docs/user/vm-operations.md">Read VM operations and limits →</a></article>
+      <article><a href="assets/snapshots-list.png"><img src="assets/snapshots-list.png" width="1440" height="1000" loading="lazy" alt="Powered-off snapshot named Before system update with restore and delete controls"></a><h3>Save a recovery point</h3><p>Capture supported powered-off VM state before a change. Snapshots restore the same VM; keep separate backups for disk or host loss.</p><a href="https://github.com/CodeDriveRepeat/VirtuFold/blob/main/docs/user/en.md#17-create-a-snapshot">Read the snapshot steps →</a></article>
+    </div>
+    <p class="more"><a href="https://github.com/CodeDriveRepeat/VirtuFold/tree/v0.3.9-beta.1/docs/user">0.3.9 beta guides →</a><a href="https://github.com/CodeDriveRepeat/VirtuFold/tree/main/docs/user">Current guides in five languages →</a><a href="https://github.com/CodeDriveRepeat/VirtuFold/blob/main/docs/features.md">Features and platform support →</a></p>
+    <p class="small">Screenshots refreshed from source 14e4d70. Capture uses example data and performs no real host or guest operations.</p>
+  </div></section>
+</main>
+<footer><div class="bar"><a class="brand" href="./"><img src="assets/virtufold.svg" alt="" width="30" height="30">VirtuFold</a><a href="https://github.com/CodeDriveRepeat/VirtuFold">Source on GitHub ↗</a></div></footer>
+</body>
+</html>
